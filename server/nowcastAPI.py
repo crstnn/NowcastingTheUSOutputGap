@@ -14,24 +14,27 @@ engine = create_engine(
 def mainData():
     return 'hello world'
 
+def fetchAndConcatenateData(tableName):
+    ret = ''
+    table = pd.read_sql_table(table_name=tableName, con=populateDatabase.URI, index_col='obsIndex')
+    for index, row in table.iterrows():
+        ret += ','.join(map(str, row.values)) + '\n'
+    return ret
 
 @app.route('/tabularData/monthly', methods=['GET'])
 def serveMontlyData():
-    ret = ','.join(populateDatabase.MdfColumnNames)
-    Mdf = pd.DataFrame(columns=populateDatabase.MdfColumnNames)
-    Mdf = Mdf.read_sql(populateDatabase.monthlyDataTableName, con=engine, index_col='obsIndex',
-                       coerce_float=True).sort_values('obsIndex')
-    for index, row in Mdf.iterrows():
-        ret += ','.join(row.values)
+    return ','.join(populateDatabase.MdfColumnNames) + '\n' + \
+           fetchAndConcatenateData(populateDatabase.monthlyDataTableName)
 
-    return ret
-
+print(serveMontlyData())
 
 @app.route('/tabularData/monthlySpread', methods=['GET'])
 def serveMontlySpreadData():
-    return 'hello world'
+    return ','.join(populateDatabase.MSdfColumnNames) + '\n' + \
+           fetchAndConcatenateData(populateDatabase.monthlySpreadDataTableName)
 
 
 @app.route('/tabularData/quarterly', methods=['GET'])
 def serveQuarterlyData():
-    return 'hello world'
+    return ','.join(populateDatabase.MSdfColumnNames) + '\n' + fetchAndConcatenateData(
+        populateDatabase.quarterlyDataTableName)
