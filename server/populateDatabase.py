@@ -11,6 +11,14 @@ import calendar
 
 DATE_TODAY = datetime.date.today()
 
+URI = 'REMOVED'
+monthlyDataTableName = 'monthlyData'
+monthlySpreadDataTableName = 'monthlySpreadData'
+quarterlyDataTableName = 'quarterlyData'
+MdfColumnNames = ["FEDFUNDS", "UMCSENT", "UNRATE", "CPIAUCSL", "INDPRO", "HOUST", "SP500"]
+MSdfColumnNames = ["BAA", "AAA", "DGS10", "DGS1"]
+QdfColumnNames = ["GDPC1"]
+
 FRED_API_KEY = 'REMOVED'
 QUANDL_API_KEY = 'REMOVED'
 FREQUENCY_M = 'm'
@@ -193,12 +201,12 @@ def scrape_data():
     FRED_quarterly_data_observations = list(map(convertFREDRequestListToObservationJSON, FRED_quarterly_data))
 
     engine = create_engine(
-        'REMOVED',
+        URI,
         echo=False)
 
-    Mdf = pd.DataFrame(columns=["FEDFUNDS", "UMCSENT", "UNRATE", "CPIAUCSL", "INDPRO", "HOUST", "SP500"])
-    MSdf = pd.DataFrame(columns=["BAA", "AAA", "DGS10", "DGS1"])
-    Qdf = pd.DataFrame(columns=["GDPC1"])
+    Mdf = pd.DataFrame(columns=MdfColumnNames)
+    MSdf = pd.DataFrame(columns=MSdfColumnNames)
+    Qdf = pd.DataFrame(columns=QdfColumnNames)
 
     get_consumer_sentiment_by_year_month = process_consumer_sentiment(UMCSENT_QUANDL_req, get_latest_consumer_sentiment_values())
     get_s_and_p_500_by_str_date = process_SANDP500()
@@ -227,11 +235,11 @@ def scrape_data():
         Qdf = Qdf.append(rowEntry, ignore_index=True)
 
 
-    Mdf.to_sql('monthlyData', con=engine, if_exists='replace', index_label='obsIndex')
+    Mdf.to_sql(monthlyDataTableName, con=engine, if_exists='replace', index_label='obsIndex')
 
-    MSdf.to_sql('monthlySpreadData', con=engine, if_exists='replace', index_label='obsIndex')
+    MSdf.to_sql(monthlySpreadDataTableName, con=engine, if_exists='replace', index_label='obsIndex')
 
-    Qdf.to_sql('quarterlyData', con=engine, if_exists='replace', index_label='obsIndex')
+    Qdf.to_sql(quarterlyDataTableName, con=engine, if_exists='replace', index_label='obsIndex')
 
 scrape_data()
 

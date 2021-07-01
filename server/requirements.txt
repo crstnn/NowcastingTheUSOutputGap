@@ -2,3 +2,11 @@ flask
 gunicorn
 sqlalchemy
 psycopg2
+requests
+datetime
+bs4
+lxml
+yfinance
+pandas
+numpy
+calendar
