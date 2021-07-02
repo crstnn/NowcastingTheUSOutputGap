@@ -15,26 +15,26 @@ def mainData():
     return 'hello world'
 
 def fetchAndConcatenateData(tableName):
-    ret = ''
+    ret = '<html><body>'
     table = pd.read_sql_table(table_name=tableName, con=populateDatabase.URI, index_col='obsIndex')
     for index, row in table.iterrows():
-        ret += ','.join(map(str, row.values)) + '\n'
-    return ret
+        ret += ','.join(map(str, row.values)) + '<br>'
+    return ret + '</html></body>'
 
 @app.route('/tabularData/monthly', methods=['GET'])
 def serveMontlyData():
-    return ','.join(populateDatabase.MdfColumnNames) + '\n' + \
+    return ','.join(populateDatabase.MdfColumnNames) + '<br>' + \
            fetchAndConcatenateData(populateDatabase.monthlyDataTableName)
 
 print(serveMontlyData())
 
 @app.route('/tabularData/monthlySpread', methods=['GET'])
 def serveMontlySpreadData():
-    return ','.join(populateDatabase.MSdfColumnNames) + '\n' + \
+    return ','.join(populateDatabase.MSdfColumnNames) + '<br>' + \
            fetchAndConcatenateData(populateDatabase.monthlySpreadDataTableName)
 
 
 @app.route('/tabularData/quarterly', methods=['GET'])
 def serveQuarterlyData():
-    return ','.join(populateDatabase.MSdfColumnNames) + '\n' + fetchAndConcatenateData(
+    return ','.join(populateDatabase.MSdfColumnNames) + '<br>' + fetchAndConcatenateData(
         populateDatabase.quarterlyDataTableName)
