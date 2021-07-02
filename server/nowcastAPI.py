@@ -10,9 +10,11 @@ engine = create_engine(
     populateDatabase.URI,
     echo=False)
 
+
 @app.route('/gap', methods=['GET'])
 def mainData():
     return 'hello world'
+
 
 def fetchAndConcatenateData(columnNames, tableName):
     ret = '<html><body>'
@@ -21,11 +23,11 @@ def fetchAndConcatenateData(columnNames, tableName):
         ret += ','.join(map(str, row.values)) + '<br>'
     return ','.join(columnNames) + '<br>' + ret + '</html></body>'
 
+
 @app.route('/tabularData/monthly', methods=['GET'])
 def serveMontlyData():
     return fetchAndConcatenateData(populateDatabase.MdfColumnNames, populateDatabase.monthlyDataTableName)
 
-print(serveMontlyData())
 
 @app.route('/tabularData/monthlySpread', methods=['GET'])
 def serveMontlySpreadData():
