@@ -1,3 +1,5 @@
+import random
+
 import flask
 from flask import request
 import populateDatabase
@@ -10,6 +12,7 @@ engine = create_engine(
     populateDatabase.URI,
     echo=False)
 
+count = 0
 
 @app.route('/gap', methods=['GET'])
 def mainData():
@@ -19,9 +22,10 @@ def mainData():
 def fetchAndConcatenateData(columnNames, tableName):
     ret = '<html><body>'
     table = pd.read_sql_table(table_name=tableName, con=populateDatabase.URI, index_col='obsIndex')
+    r = random.randrange(0, 50000)
     for index, row in table.iterrows():
         ret += ','.join(map(str, row.values)) + '<br>'
-    return ','.join(columnNames) + '<br>' + ret + '</html></body>'
+    return ','.join(columnNames) + str(r) + '<br>' + ret + '</html></body>'
 
 
 @app.route('/tabularData/monthly', methods=['GET'])
