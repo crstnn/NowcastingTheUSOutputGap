@@ -1,7 +1,7 @@
 import requests
 
 try:
-    r = requests.get('https://nowcasting-the-us-output-gap.herokuapp.com/tabularData/monthly')
+    r = requests.get('https://nowcasting-the-us-output-gap.herokuapp.com/test')
     if r.status_code == requests.codes.ok:
         print("keepAlive ping status: ALIVE")
     else:

@@ -17,6 +17,11 @@ def mainData():
     return 'test'
 
 
+@app.route('/test', methods=['GET'])
+def test():
+    return 'test'
+
+
 def fetchAndConcatenateData(columnNames, tableName):
     ret = '<html><body>'
     table = pd.read_sql_table(table_name=tableName, con=populateDatabase.URI, index_col='obsIndex')
