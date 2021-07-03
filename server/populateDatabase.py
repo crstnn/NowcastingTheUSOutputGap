@@ -244,6 +244,8 @@ def scrape_data():
 
     Qdf.to_sql(quarterlyDataTableName, con=engine, if_exists='replace', index_label='obsIndex')
 
+    print("population of database successful")
+
 scrape_data()
 
 

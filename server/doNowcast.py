@@ -1,24 +1,20 @@
 import populateDatabase
 from sqlalchemy import create_engine
 import pandas as pd
-import ctypes
+from ctypes import *
 
-populateDatabase.scrape_data()
+# populateDatabase.scrape_data()
 
 engine = create_engine(
     populateDatabase.URI,
     echo=False)
 
-Mdf = pd.DataFrame(columns=populateDatabase.MdfColumnNames)
-MSdf = pd.DataFrame(columns=populateDatabase.MSdfColumnNames)
-Qdf = pd.DataFrame(columns=populateDatabase.QdfColumnNames)
 
-
-Mdf = Mdf.read_sql(populateDatabase.monthlyDataTableName, con=engine, index_col='obsIndex',
+Mdf = pd.read_sql(populateDatabase.monthlyDataTableName, con=engine, index_col='obsIndex',
                    coerce_float=True).sort_values('obsIndex')
-MSdf = MSdf.read_sql(populateDatabase.monthlySpreadDataTableName, con=engine, index_col='obsIndex',
+MSdf = pd.read_sql(populateDatabase.monthlySpreadDataTableName, con=engine, index_col='obsIndex',
                      coerce_float=True).sort_values('obsIndex')
-Qdf = Qdf.read_sql(populateDatabase.quarterlyDataTableName, con=engine, index_col='obsIndex',
+Qdf = pd.read_sql(populateDatabase.quarterlyDataTableName, con=engine, index_col='obsIndex',
                    coerce_float=True).sort_values('obsIndex')
 
 monthlyArgs = []
@@ -34,4 +30,9 @@ for col in populateDatabase.MSdfColumnNames:
 for col in populateDatabase.QdfColumnNames:
     quarterlyArgs.append(Qdf[col].tolist())
 
+nowcastAlg = cdll.LoadLibrary('/codegen/dll/RUN_ME.dll')
 
+nowcastAlg.RUN_ME.argtypes = [POINTER(POINTER(c_double))] * 12
+nowcastAlg.RUN_ME.restype = [POINTER(POINTER(c_double))] * 2
+
+nowcastAlg.RUN_ME(*[monthlyArgs, monthlySpreadArgs, quarterlyArgs])
