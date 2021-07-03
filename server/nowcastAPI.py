@@ -14,7 +14,7 @@ engine = create_engine(
 
 @app.route('/gap', methods=['GET'])
 def mainData():
-    return 'hello world'
+    return 'test'
 
 
 def fetchAndConcatenateData(columnNames, tableName):
