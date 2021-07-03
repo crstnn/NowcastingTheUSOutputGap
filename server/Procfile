@@ -1,1 +1,1 @@
-web: gunicorn nowcastAPI:app --preload
+web: gunicorn --preload --workers=5 --threads=4 nowcastAPI:app
