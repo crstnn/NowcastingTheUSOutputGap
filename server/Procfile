@@ -1,1 +1,1 @@
-web: gunicorn nowcastAPI:app
+web: gunicorn nowcastAPI:app --preload
