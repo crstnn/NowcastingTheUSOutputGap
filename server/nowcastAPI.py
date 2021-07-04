@@ -1,5 +1,3 @@
-import random
-
 import flask
 from flask import request
 import populateDatabase

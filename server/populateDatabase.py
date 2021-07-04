@@ -246,6 +246,7 @@ def scrape_data():
 
     print("population of database successful")
 
-scrape_data()
+if __name__ == "__main__":
+    scrape_data()
 
 
