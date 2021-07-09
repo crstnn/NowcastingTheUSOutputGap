@@ -10,5 +10,5 @@ yfinance
 pandas
 numpy
 matlab
-pylab
+matplotlib
 -e ./outputGapPythonPackage/
