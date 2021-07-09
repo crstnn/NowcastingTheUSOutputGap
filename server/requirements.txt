@@ -10,4 +10,4 @@ yfinance
 pandas
 numpy
 matlab
-./outputGapPythonPackage/
+-e ./outputGapPythonPackage/

@@ -1,8 +1,8 @@
 import populateDatabase
 from sqlalchemy import create_engine
 import pandas as pd
-import nowcaster
 import matlab
+import nowcaster
 
 # populateDatabase.scrape_data()
 
