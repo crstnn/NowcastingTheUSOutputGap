@@ -1,9 +1,8 @@
-import ctypes
 import populateDatabase
 from sqlalchemy import create_engine
 import pandas as pd
-from ctypes import *
-import os
+import nowcaster
+import matlab
 
 # populateDatabase.scrape_data()
 
@@ -12,30 +11,52 @@ engine = create_engine(
     echo=False)
 
 Mdf = pd.read_sql(populateDatabase.monthlyDataTableName, con=engine, index_col='obsIndex',
-                  coerce_float=True).sort_values('obsIndex')
+                  coerce_float=True).sort_values('obsIndex').replace('', float('nan')).replace('#NA', float('nan')).dropna(how='all')
 MSdf = pd.read_sql(populateDatabase.monthlySpreadDataTableName, con=engine, index_col='obsIndex',
-                   coerce_float=True).sort_values('obsIndex')
+                   coerce_float=True).sort_values('obsIndex').replace('', float('nan')).replace('#NA', float('nan')).dropna(how='all')
 Qdf = pd.read_sql(populateDatabase.quarterlyDataTableName, con=engine, index_col='obsIndex',
-                  coerce_float=True).sort_values('obsIndex')
+                  coerce_float=True).sort_values('obsIndex').replace('', float('nan')).replace('#NA', float('nan')).dropna(how='all')
 
 monthlyArgs = []
 monthlySpreadArgs = []
 quarterlyArgs = []
 
+
+def preProcNAN(a):
+    for idx in range(len(a)):
+        if a[idx] == "#NA" or a[idx] == "":
+            a[idx] = float("nan")
+        elif not isinstance(a[idx], float):
+            a[idx] = float(a[idx])
+    return a
+
+
 for col in populateDatabase.MdfColumnNames:
-    monthlyArgs.append(Mdf[col].tolist())
+    t = preProcNAN(Mdf[col].tolist())
+    monthlyArgs.append((matlab.double(t, size=(len(t), 1))))
 
 for col in populateDatabase.MSdfColumnNames:
-    monthlySpreadArgs.append(MSdf[col].tolist())
+    t = preProcNAN(MSdf[col].tolist())
+    monthlySpreadArgs.append((matlab.double(t, size=(len(t), 1))))
 
 for col in populateDatabase.QdfColumnNames:
-    quarterlyArgs.append(Qdf[col].tolist())
+    t = preProcNAN(Qdf[col].tolist())
+    quarterlyArgs.append((matlab.double(t, size=(len(t), 1))))
 
-os.add_dll_directory(str(os.getcwd()) + '\codegen')
+nowcasterAlg = nowcaster.initialize()
 
-nowcastAlg = ctypes.cdll.LoadLibrary(r'.\codegen\dll\RUN_ME\RUN_ME.dll')
+outputArgs = nowcasterAlg.gap_calc(*(quarterlyArgs + monthlyArgs + monthlySpreadArgs))
 
-nowcastAlg.RUN_ME.argtypes = [POINTER(POINTER(c_double))] * 12
-nowcastAlg.RUN_ME.restype = [POINTER(POINTER(c_double))] * 2
+nowcasterAlg.terminate()
 
-nowcastAlg.RUN_ME(*[monthlyArgs, monthlySpreadArgs, quarterlyArgs])
+gapdfColumns = ["gapPercentage"]
+
+gapdf = pd.DataFrame(columns=gapdfColumns)
+
+for obs_idx in range(len(outputArgs)):
+    rowEntry = pd.Series(outputArgs[obs_idx], index=gapdfColumns)
+    gapdf = gapdf.append(rowEntry, ignore_index=True)
+
+gapdf.to_sql("gap", con=engine, if_exists='replace', index_label='obsIndex')
+
+

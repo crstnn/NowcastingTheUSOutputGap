@@ -1,7 +1,20 @@
 from ctypes.util import find_library
 import ctypes
 
-theDll = find_library('.dll')
-print(theDll)
+a = ctypes.cdll.LoadLibrary("C:/WINDOWS/system32/kernel32.dll")
+c = ctypes.cdll.LoadLibrary("C:/WINDOWS/system32/MSVCRT.dll")
+b = ctypes.cdll.LoadLibrary("C:/Users/crstn/Ccompiler/bin/libgcc_s_seh-1.dll")
+d = ctypes.cdll.LoadLibrary("C:/Users/crstn/Ccompiler/bin/libstdc++-6.dll")
 
-nowcastAlg = ctypes.CDLL('./codegen/dll/RUN_ME/RUN_ME.dll')
+p = './codegen/dll/RUN_ME/RUN_ME.dll'
+p2 = "C:\\Users\\crstn\\Desktop\\outputGapProject\\MATLAB_code_v2\\codegen\\dll\\RUN_ME\\RUN_ME.dll"
+p3 = "C:\\Users\\crstn\\Desktop\\outputGapProject\\nowcastingTheUSOutputGap\\codegen\\dll\\RUN_ME\\RUN_ME.dll"
+
+nowcastAlg = ctypes.cdll.LoadLibrary(p2)
+
+#os.add_dll_directory(str(os.getcwd()) + '\codegen')
+
+# nowcastAlg.RUN_ME.argtypes = [POINTER(POINTER(c_double))] * 12
+# nowcastAlg.RUN_ME.restype = [POINTER(POINTER(c_double))] * 2
+#
+# nowcastAlg.RUN_ME(*[monthlyArgs, monthlySpreadArgs, quarterlyArgs])
