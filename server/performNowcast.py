@@ -1,10 +1,27 @@
 import GLOBAL_VARS
 from sqlalchemy import create_engine
 import pandas as pd
-import matlab
-import nowcaster
+import ctypes
+import numpy
 
-def doNowcast():
+class DataStruct(ctypes.Structure):
+    _fields_ = [
+        ('data', ctypes.POINTER(ctypes.c_double)),
+        ('size', ctypes.POINTER(ctypes.c_int)),
+        ('allocatedSize', ctypes.c_int),
+        ('numDimensions', ctypes.c_int),
+        ('canFreeData', ctypes.c_bool)
+    ]
+
+def create_EMX_array(arr):
+    array = arr.ctypes.data_as(ctypes.POINTER(ctypes.c_double))  # fairly sure is right
+    size = ctypes.pointer(ctypes.c_int(len(arr)))
+    allocatedSize = ctypes.c_int(len(arr)).value
+    numDimensions = 2
+    canFreeData = True
+    return ctypes.pointer(DataStruct(array, size, allocatedSize, numDimensions, canFreeData))
+
+def performNowcast():
 
     # populateDatabase.scrape_data()
 
@@ -34,30 +51,27 @@ def doNowcast():
 
 
     for col in GLOBAL_VARS.MdfColumnNames:
-        t = preProcNAN(Mdf[col].tolist())
-        monthlyArgs.append((matlab.double(t, size=(len(t), 1))))
+        t = Mdf[col].to_numpy()
+        monthlyArgs.append(create_EMX_array(t))
 
     for col in GLOBAL_VARS.MSdfColumnNames:
-        t = preProcNAN(MSdf[col].tolist())
-        monthlySpreadArgs.append((matlab.double(t, size=(len(t), 1))))
+        t = MSdf[col].to_numpy()
+        monthlySpreadArgs.append(create_EMX_array(t))
 
     for col in GLOBAL_VARS.QdfColumnNames:
-        t = preProcNAN(Qdf[col].tolist())
-        quarterlyArgs.append((matlab.double(t, size=(len(t), 1))))
+        t = Qdf[col].to_numpy()
+        quarterlyArgs.append(create_EMX_array(t))
 
-    nowcasterAlg = nowcaster.initialize()
+    nowcastAlg = ctypes.cdll.LoadLibrary('./codegen/dll/gap_calc/gap_calc.dll')
 
-    outputArgs = nowcasterAlg.gap_calc(*(quarterlyArgs + monthlyArgs + monthlySpreadArgs))
+    nowcastAlg.gap_calc.argtypes = [ctypes.POINTER(DataStruct) for _ in range(12)]
+    nowcastAlg.gap_calc.restype = None
 
-    nowcasterAlg.terminate()
+    retVal = create_EMX_array(numpy.array([]))
 
-    gapdf = pd.DataFrame(columns=GLOBAL_VARS.gapdfColumns)
+    nowcastAlg.gap_calc(*(monthlyArgs + monthlySpreadArgs + quarterlyArgs), retVal)
 
-    for obs_idx in range(len(outputArgs)):
-        rowEntry = pd.Series(outputArgs[obs_idx], index=GLOBAL_VARS.gapdfColumns)
-        gapdf = gapdf.append(rowEntry, ignore_index=True)
-
-    gapdf.to_sql(GLOBAL_VARS.gapTableName, con=engine, if_exists='replace', index_label='obsIndex')
+    t = retVal
 
 if __name__ == "__main__":
-    doNowcast()
+    performNowcast()
