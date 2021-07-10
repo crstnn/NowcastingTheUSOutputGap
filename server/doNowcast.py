@@ -4,10 +4,11 @@ import pandas as pd
 import matlab
 import nowcaster
 
+gapTableName = "gap"
+gapdfColumns = ["gapPercentage"]
+
 def doNowcast():
     # populateDatabase.scrape_data()
-
-    gapTableName = "gap"
 
     engine = create_engine(
         populateDatabase.URI,
@@ -51,8 +52,6 @@ def doNowcast():
     outputArgs = nowcasterAlg.gap_calc(*(quarterlyArgs + monthlyArgs + monthlySpreadArgs))
 
     nowcasterAlg.terminate()
-
-    gapdfColumns = ["gapPercentage"]
 
     gapdf = pd.DataFrame(columns=gapdfColumns)
 
