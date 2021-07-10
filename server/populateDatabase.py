@@ -7,17 +7,11 @@ import yfinance as yf
 import pandas as pd
 import numpy as np
 import calendar
+import GLOBAL_VARS
 
 
 DATE_TODAY = datetime.date.today()
 
-URI = 'REMOVED'
-monthlyDataTableName = 'monthlyData'
-monthlySpreadDataTableName = 'monthlySpreadData'
-quarterlyDataTableName = 'quarterlyData'
-MdfColumnNames = ["FEDFUNDS", "UMCSENT", "UNRATE", "CPIAUCSL", "INDPRO", "HOUST", "SP500"]
-MSdfColumnNames = ["BAA", "AAA", "DGS10", "DGS1"]
-QdfColumnNames = ["GDPC1"]
 
 FRED_API_KEY = 'REMOVED'
 QUANDL_API_KEY = 'REMOVED'
@@ -204,12 +198,12 @@ def scrape_data():
     FRED_quarterly_data_observations = list(map(convertFREDRequestListToObservationJSON, FRED_quarterly_data))
 
     engine = create_engine(
-        URI,
+        GLOBAL_VARS.URI,
         echo=False)
 
-    Mdf = pd.DataFrame(columns=MdfColumnNames)
-    MSdf = pd.DataFrame(columns=MSdfColumnNames)
-    Qdf = pd.DataFrame(columns=QdfColumnNames)
+    Mdf = pd.DataFrame(columns=GLOBAL_VARS.MdfColumnNames)
+    MSdf = pd.DataFrame(columns=GLOBAL_VARS.MSdfColumnNames)
+    Qdf = pd.DataFrame(columns=GLOBAL_VARS.QdfColumnNames)
 
     get_consumer_sentiment_by_year_month = process_consumer_sentiment(UMCSENT_QUANDL_req, get_latest_consumer_sentiment_values())
     get_s_and_p_500_by_str_date = process_SANDP500()
@@ -238,11 +232,11 @@ def scrape_data():
         Qdf = Qdf.append(rowEntry, ignore_index=True)
 
 
-    Mdf.to_sql(monthlyDataTableName, con=engine, if_exists='replace', index_label='obsIndex')
+    Mdf.to_sql(GLOBAL_VARS.monthlyDataTableName, con=engine, if_exists='replace', index_label='obsIndex')
 
-    MSdf.to_sql(monthlySpreadDataTableName, con=engine, if_exists='replace', index_label='obsIndex')
+    MSdf.to_sql(GLOBAL_VARS.monthlySpreadDataTableName, con=engine, if_exists='replace', index_label='obsIndex')
 
-    Qdf.to_sql(quarterlyDataTableName, con=engine, if_exists='replace', index_label='obsIndex')
+    Qdf.to_sql(GLOBAL_VARS.quarterlyDataTableName, con=engine, if_exists='replace', index_label='obsIndex')
 
     print("population of database successful")
 

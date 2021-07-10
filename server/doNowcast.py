@@ -1,24 +1,22 @@
-import populateDatabase
+import GLOBAL_VARS
 from sqlalchemy import create_engine
 import pandas as pd
-
-gapTableName = "gap"
-gapdfColumns = ["gapPercentage"]
+import matlab
+import nowcaster
 
 def doNowcast():
-    import matlab
-    import nowcaster
+
     # populateDatabase.scrape_data()
 
     engine = create_engine(
-        populateDatabase.URI,
+        GLOBAL_VARS.URI,
         echo=False)
 
-    Mdf = pd.read_sql(populateDatabase.monthlyDataTableName, con=engine, index_col='obsIndex',
+    Mdf = pd.read_sql(GLOBAL_VARS.monthlyDataTableName, con=engine, index_col='obsIndex',
                       coerce_float=True).sort_values('obsIndex').replace('', float('nan')).replace('#NA', float('nan')).dropna(how='all')
-    MSdf = pd.read_sql(populateDatabase.monthlySpreadDataTableName, con=engine, index_col='obsIndex',
+    MSdf = pd.read_sql(GLOBAL_VARS.monthlySpreadDataTableName, con=engine, index_col='obsIndex',
                        coerce_float=True).sort_values('obsIndex').replace('', float('nan')).replace('#NA', float('nan')).dropna(how='all')
-    Qdf = pd.read_sql(populateDatabase.quarterlyDataTableName, con=engine, index_col='obsIndex',
+    Qdf = pd.read_sql(GLOBAL_VARS.quarterlyDataTableName, con=engine, index_col='obsIndex',
                       coerce_float=True).sort_values('obsIndex').replace('', float('nan')).replace('#NA', float('nan')).dropna(how='all')
 
     monthlyArgs = []
@@ -35,15 +33,15 @@ def doNowcast():
         return a
 
 
-    for col in populateDatabase.MdfColumnNames:
+    for col in GLOBAL_VARS.MdfColumnNames:
         t = preProcNAN(Mdf[col].tolist())
         monthlyArgs.append((matlab.double(t, size=(len(t), 1))))
 
-    for col in populateDatabase.MSdfColumnNames:
+    for col in GLOBAL_VARS.MSdfColumnNames:
         t = preProcNAN(MSdf[col].tolist())
         monthlySpreadArgs.append((matlab.double(t, size=(len(t), 1))))
 
-    for col in populateDatabase.QdfColumnNames:
+    for col in GLOBAL_VARS.QdfColumnNames:
         t = preProcNAN(Qdf[col].tolist())
         quarterlyArgs.append((matlab.double(t, size=(len(t), 1))))
 
@@ -53,13 +51,13 @@ def doNowcast():
 
     nowcasterAlg.terminate()
 
-    gapdf = pd.DataFrame(columns=gapdfColumns)
+    gapdf = pd.DataFrame(columns=GLOBAL_VARS.gapdfColumns)
 
     for obs_idx in range(len(outputArgs)):
-        rowEntry = pd.Series(outputArgs[obs_idx], index=gapdfColumns)
+        rowEntry = pd.Series(outputArgs[obs_idx], index=GLOBAL_VARS.gapdfColumns)
         gapdf = gapdf.append(rowEntry, ignore_index=True)
 
-    gapdf.to_sql(gapTableName, con=engine, if_exists='replace', index_label='obsIndex')
+    gapdf.to_sql(GLOBAL_VARS.gapTableName, con=engine, if_exists='replace', index_label='obsIndex')
 
 if __name__ == "__main__":
     doNowcast()
