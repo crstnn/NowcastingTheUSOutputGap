@@ -14,7 +14,7 @@ nowcastAlg = ctypes.cdll.LoadLibrary(p3)
 
 #os.add_dll_directory(str(os.getcwd()) + '\codegen')
 
-# nowcastAlg.RUN_ME.argtypes = [POINTER(POINTER(c_double))] * 12
-# nowcastAlg.RUN_ME.restype = [POINTER(POINTER(c_double))] * 2
+# nowcastAlg.gap_calc.argtypes = [POINTER(POINTER(c_double))] * 12
+# nowcastAlg.gap_calc.restype = [POINTER(POINTER(c_double))] * 2
 #
 # nowcastAlg.RUN_ME(*[monthlyArgs, monthlySpreadArgs, quarterlyArgs])
