@@ -1,5 +1,7 @@
 import flask
 from flask import request
+
+import doNowcast
 import populateDatabase
 import pandas as pd
 from sqlalchemy import create_engine
@@ -41,3 +43,7 @@ def serveMontlySpreadData():
 @app.route('/tabularData/quarterly', methods=['GET'])
 def serveQuarterlyData():
     return fetchAndConcatenateData(populateDatabase.QdfColumnNames, populateDatabase.quarterlyDataTableName)
+
+@app.route('/tabularData/gap', methods=['GET'])
+def serveGapData():
+    return fetchAndConcatenateData(doNowcast.gapdfColumns, doNowcast.gapTableName)

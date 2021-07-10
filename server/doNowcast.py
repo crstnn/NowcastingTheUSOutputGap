@@ -6,6 +6,8 @@ import nowcaster
 
 # populateDatabase.scrape_data()
 
+gapTableName = "gap"
+
 engine = create_engine(
     populateDatabase.URI,
     echo=False)
@@ -57,6 +59,6 @@ for obs_idx in range(len(outputArgs)):
     rowEntry = pd.Series(outputArgs[obs_idx], index=gapdfColumns)
     gapdf = gapdf.append(rowEntry, ignore_index=True)
 
-gapdf.to_sql("gap", con=engine, if_exists='replace', index_label='obsIndex')
+gapdf.to_sql(gapTableName, con=engine, if_exists='replace', index_label='obsIndex')
 
 
