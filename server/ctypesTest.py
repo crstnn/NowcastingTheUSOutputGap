@@ -10,7 +10,7 @@ p = './codegen/dll/RUN_ME/RUN_ME.dll'
 p2 = "C:\\Users\\crstn\\Desktop\\outputGapProject\\MATLAB_code_v2\\codegen\\dll\\RUN_ME\\RUN_ME.dll"
 p3 = "C:\\Users\\crstn\\Desktop\\outputGapProject\\nowcastingTheUSOutputGap\\codegen\\dll\\RUN_ME\\RUN_ME.dll"
 
-nowcastAlg = ctypes.cdll.LoadLibrary(p2)
+nowcastAlg = ctypes.cdll.LoadLibrary(p3)
 
 #os.add_dll_directory(str(os.getcwd()) + '\codegen')
 
