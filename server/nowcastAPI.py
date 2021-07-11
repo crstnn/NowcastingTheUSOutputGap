@@ -1,5 +1,5 @@
 import flask
-# from flask import request, jsonify
+from flask import request, jsonify
 import GLOBAL_VARS
 import pandas as pd
 from sqlalchemy import create_engine
@@ -24,13 +24,13 @@ def fetchDataAsText(columnNames, tableName):
     return '<html><body>' + ','.join(columnNames) + '<br>' + ret + '</html></body>'
 
 
-# def fetchDataAsJSON(columnNames, tableName):
-#     table = pd.read_sql_table(table_name=tableName, con=GLOBAL_VARS.URI, index_col='obsIndex')
-#     d = dict()
-#     for index, row in table.iterrows():
-#         r = map(str, row.values)
-#         d[index] = dict(zip(columnNames, r))
-#     return d
+def fetchDataAsJSON(columnNames, tableName):
+    table = pd.read_sql_table(table_name=tableName, con=GLOBAL_VARS.URI, index_col='obsIndex')
+    d = dict()
+    for index, row in table.iterrows():
+        r = map(str, row.values)
+        d[index] = dict(zip(columnNames, r))
+    return d
 
 
 @app.route('/tabular-data/monthly', methods=['GET'])
@@ -47,11 +47,14 @@ def serveMontlySpreadData():
 def serveQuarterlyData():
     return fetchDataAsText(GLOBAL_VARS.QdfColumnNames, GLOBAL_VARS.quarterlyDataTableName)
 
-# @app.route('/tabular-data/gap/', methods=['GET'])
-# def serveGapData():
-#     t = request.args.get('file-type')
-#     if t == 'json':
-#         return jsonify({'nowcast_run_UTC': '',
-#                         'observations': fetchDataAsJSON(GLOBAL_VARS.gapdfColumns, GLOBAL_VARS.gapTableName)
-#                         })
-#     return fetchDataAsText(GLOBAL_VARS.gapdfColumns, GLOBAL_VARS.gapTableName)
+
+@app.route('/tabular-data/gap/json', methods=['GET'])
+def serveGapDataJSON():
+    return jsonify({'nowcast_run_UTC': '',
+                        'observations': fetchDataAsJSON(GLOBAL_VARS.gapdfColumnNames, GLOBAL_VARS.gapTableName)
+                        })
+
+
+@app.route('/tabular-data/gap/text', methods=['GET'])
+def serveGapDataText():
+    return fetchDataAsText(GLOBAL_VARS.gapdfColumnNames, GLOBAL_VARS.gapTableName)
