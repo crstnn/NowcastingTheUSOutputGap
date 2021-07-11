@@ -30,7 +30,6 @@ def fetchDataAsJSON(columnNames, tableName):
     for index, row in table.iterrows():
         r = map(str, row.values)
         d[index] = {zip(columnNames, r)}
-
     return d
 
 
@@ -51,10 +50,9 @@ def serveQuarterlyData():
 
 @app.route('/tabular-data/gap', methods=['GET'])
 def serveGapData():
-    t = request.args = ['file-type']
-    if t == 'text':
-        return fetchDataAsText(GLOBAL_VARS.gapdfColumns, GLOBAL_VARS.gapTableName)
-    elif t == 'json':
+    t = request.args['file-type']
+    if t == 'json':
         return jsonify({'nowcast_run_UTC': '',
                         'observations': fetchDataAsJSON(GLOBAL_VARS.gapdfColumns, GLOBAL_VARS.gapTableName)
                         })
+    return fetchDataAsText(GLOBAL_VARS.gapdfColumns, GLOBAL_VARS.gapTableName)
