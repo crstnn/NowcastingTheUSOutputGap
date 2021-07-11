@@ -33,22 +33,22 @@ def fetchDataAsJSON(columnNames, tableName):
     return d
 
 
-@app.route('/tabular-data/monthly', methods=['GET'])
+@app.route('/tabular-data/monthly/', methods=['GET'])
 def serveMontlyData():
     return fetchDataAsText(GLOBAL_VARS.MdfColumnNames, GLOBAL_VARS.monthlyDataTableName)
 
 
-@app.route('/tabular-data/monthly-spread', methods=['GET'])
+@app.route('/tabular-data/monthly-spread/', methods=['GET'])
 def serveMontlySpreadData():
     return fetchDataAsText(GLOBAL_VARS.MSdfColumnNames, GLOBAL_VARS.monthlySpreadDataTableName)
 
 
-@app.route('/tabular-data/quarterly', methods=['GET'])
+@app.route('/tabular-data/quarterly/', methods=['GET'])
 def serveQuarterlyData():
     return fetchDataAsText(GLOBAL_VARS.QdfColumnNames, GLOBAL_VARS.quarterlyDataTableName)
 
 
-@app.route('/tabular-data/gap', methods=['GET'])
+@app.route('/tabular-data/gap/', methods=['GET', 'POST'])
 def serveGapData():
     t = request.args['file-type']
     if t == 'json':
