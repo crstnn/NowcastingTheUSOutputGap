@@ -40,7 +40,7 @@ def fetchDataAsCSV(fileName, tableName):
        "attachment; filename=" + fileName + ".csv"})
 
 
-@app.route('/tabular-data/monthly', methods=['GET'])
+@app.route('/tabular-data/monthly/', methods=['GET'])
 def serveMontlyDataCSV():
     typeF = request.args.get("type")
     if typeF == 'csv':
@@ -53,7 +53,7 @@ def serveMontlyDataCSV():
 #     t = request.args.get("file-type")
 #     return t
 
-@app.route('/tabular-data/monthly-spread', methods=['GET'])
+@app.route('/tabular-data/monthly-spread/', methods=['GET'])
 def serveMontlySpreadData():
     typeF = request.args.get("type")
     if typeF == 'csv':
@@ -62,7 +62,7 @@ def serveMontlySpreadData():
         return fetchDataAsText(GLOBAL_VARS.MSdfColumnNames, GLOBAL_VARS.monthlySpreadDataTableName)
 
 
-@app.route('/tabular-data/quarterly', methods=['GET'])
+@app.route('/tabular-data/quarterly/', methods=['GET'])
 def serveQuarterlyDataCSV():
     typeF = request.args.get("type")
     if typeF == 'csv':
@@ -71,7 +71,7 @@ def serveQuarterlyDataCSV():
         return fetchDataAsText(GLOBAL_VARS.QdfColumnNames, GLOBAL_VARS.quarterlyDataTableName)
 
 
-@app.route('/tabular-data/gap', methods=['GET'])
+@app.route('/tabular-data/gap/', methods=['GET'])
 def serveGapDataJSON():
     typeF = request.args.get("type")
     if typeF == 'json':
