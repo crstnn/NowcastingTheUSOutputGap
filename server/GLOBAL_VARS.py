@@ -6,4 +6,4 @@ gapTableName = "gap"
 MdfColumnNames = ["FEDFUNDS", "UMCSENT", "UNRATE", "CPIAUCSL", "INDPRO", "HOUST", "SP500"]
 MSdfColumnNames = ["BAA", "AAA", "DGS10", "DGS1"]
 QdfColumnNames = ["GDPC1"]
-gapdfColumns = ["gapPercentage"]
+gapdfColumnNames = ["gapPercentage"]
