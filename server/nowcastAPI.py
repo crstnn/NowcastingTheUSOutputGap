@@ -15,7 +15,6 @@ engine = create_engine(
 def test():
     return 'test'
 
-
 def fetchDataAsText(columnNames, tableName):
     ret = ''
     table = pd.read_sql_table(table_name=tableName, con=GLOBAL_VARS.URI, index_col='obsIndex')
@@ -32,8 +31,6 @@ def fetchDataAsJSON(columnNames, tableName):
         d[index] = dict(zip(columnNames, r))
     return d
 
-print(fetchDataAsJSON(GLOBAL_VARS.gapdfColumns, GLOBAL_VARS.gapTableName)[2])
-
 @app.route('/tabular-data/monthly', methods=['GET'])
 def serveMontlyData():
     return fetchDataAsText(GLOBAL_VARS.MdfColumnNames, GLOBAL_VARS.monthlyDataTableName)
@@ -49,11 +46,11 @@ def serveQuarterlyData():
     return fetchDataAsText(GLOBAL_VARS.QdfColumnNames, GLOBAL_VARS.quarterlyDataTableName)
 
 
-@app.route('/tabular-data/gap/', methods=['GET'])
-def serveGapData():
-    t = request.args.get('file-type')
-    if t == 'json':
-        return jsonify({'nowcast_run_UTC': '',
-                        'observations': fetchDataAsJSON(GLOBAL_VARS.gapdfColumns, GLOBAL_VARS.gapTableName)
-                        })
-    return fetchDataAsText(GLOBAL_VARS.gapdfColumns, GLOBAL_VARS.gapTableName)
+# @app.route('/tabular-data/gap/', methods=['GET'])
+# def serveGapData():
+#     t = request.args.get('file-type')
+#     if t == 'json':
+#         return jsonify({'nowcast_run_UTC': '',
+#                         'observations': fetchDataAsJSON(GLOBAL_VARS.gapdfColumns, GLOBAL_VARS.gapTableName)
+#                         })
+#     return fetchDataAsText(GLOBAL_VARS.gapdfColumns, GLOBAL_VARS.gapTableName)
