@@ -3,6 +3,7 @@ from flask import Response, jsonify, request
 import GLOBAL_VARS
 import pandas as pd
 from sqlalchemy import create_engine
+import dicttoxml
 
 app = flask.Flask(__name__)
 
@@ -24,62 +25,66 @@ def fetchDataAsText(columnNames, tableName):
     return '<html><body>' + ','.join(columnNames) + '<br>' + ret + '</html></body>'
 
 
-def fetchDataAsJSON(columnNames, tableName):
+def fetchDataAsDict(columnNames, tableName):
     table = pd.read_sql_table(table_name=tableName, con=GLOBAL_VARS.URI, index_col='obsIndex')
     d = dict()
     for index, row in table.iterrows():
         r = map(str, row.values)
-        d[index] = dict(zip(columnNames, r))
+        d[str(index)] = dict(zip(columnNames, r))
     return d
+
 
 def fetchDataAsCSV(fileName, tableName):
     return Response(pd.read_sql_table(table_name=tableName, con=GLOBAL_VARS.URI, index_col='obsIndex').
-                    to_csv(index = False, header = False),
-       mimetype="text/csv",
-       headers={"Content-disposition":
-       "attachment; filename=" + fileName + ".csv"})
+                    to_csv(index=False, header=False),
+                    mimetype="text/csv",
+                    headers={"Content-disposition":
+                                 "attachment; filename=" + fileName + ".csv"})
+
+
+def fetchData(typeF, text, dict=None, csv=None):
+    if typeF == 'json' and dict is not None:
+        return jsonify(dict)
+    elif typeF == 'xml' and dict is not None:
+        return dicttoxml.dicttoxml(dict)
+    elif typeF == 'csv' and csv is not None:
+        return csv
+    else:  # typeF == 'text'
+        return text
 
 
 @app.route('/tabular-data/monthly/', methods=['GET'])
-def serveMontlyDataCSV():
-    typeF = request.args.get("type")
-    if typeF == 'csv':
-        return fetchDataAsCSV("monthly", GLOBAL_VARS.monthlyDataTableName)
-    else:  # typeF == 'text'
-        return fetchDataAsText(GLOBAL_VARS.MdfColumnNames, GLOBAL_VARS.monthlyDataTableName)
+def serveMontlyData():
+    return fetchData(typeF=request.args.get("type"),
+              text=fetchDataAsText(GLOBAL_VARS.MdfColumnNames, GLOBAL_VARS.monthlyDataTableName),
+              dict=fetchDataAsDict(GLOBAL_VARS.QdfColumnNames, GLOBAL_VARS.quarterlyDataTableName),
+              csv=fetchDataAsCSV("monthly", GLOBAL_VARS.monthlyDataTableName))
 
-# @app.route('/test', methods=['GET'])
-# def serveMontlyData2():
-#     t = request.args.get("file-type")
-#     return t
 
 @app.route('/tabular-data/monthly-spread/', methods=['GET'])
 def serveMontlySpreadData():
-    typeF = request.args.get("type")
-    if typeF == 'csv':
-        return fetchDataAsCSV("monthly_spread", GLOBAL_VARS.monthlySpreadDataTableName)
-    else:  # typeF == 'text'
-        return fetchDataAsText(GLOBAL_VARS.MSdfColumnNames, GLOBAL_VARS.monthlySpreadDataTableName)
+    return fetchData(typeF=request.args.get("type"),
+              text=fetchDataAsText(GLOBAL_VARS.MSdfColumnNames, GLOBAL_VARS.monthlySpreadDataTableName),
+              csv=fetchDataAsCSV("monthly_spread", GLOBAL_VARS.monthlySpreadDataTableName),
+              dict=fetchDataAsDict(GLOBAL_VARS.QdfColumnNames, GLOBAL_VARS.quarterlyDataTableName))
 
 
 @app.route('/tabular-data/quarterly/', methods=['GET'])
-def serveQuarterlyDataCSV():
-    typeF = request.args.get("type")
-    if typeF == 'csv':
-        return fetchDataAsCSV("quarterly", GLOBAL_VARS.quarterlyDataTableName)
-    else:  # typeF == 'text'
-        return fetchDataAsText(GLOBAL_VARS.QdfColumnNames, GLOBAL_VARS.quarterlyDataTableName)
+def serveQuarterlyData():
+    return fetchData(typeF=request.args.get("type"),
+              text=fetchDataAsText(GLOBAL_VARS.QdfColumnNames, GLOBAL_VARS.quarterlyDataTableName),
+              csv=fetchDataAsCSV("quarterly", GLOBAL_VARS.quarterlyDataTableName),
+              dict=fetchDataAsDict(GLOBAL_VARS.QdfColumnNames, GLOBAL_VARS.quarterlyDataTableName))
 
 
 @app.route('/tabular-data/gap/', methods=['GET'])
-def serveGapDataJSON():
-    typeF = request.args.get("type")
-    if typeF == 'json':
-        return jsonify({'nowcast_run_UTC': '',
-                            'observations': fetchDataAsJSON(GLOBAL_VARS.gapdfColumnNames, GLOBAL_VARS.gapTableName)
-                            })
-    else:  # typeF == 'text'
-        return fetchDataAsText(GLOBAL_VARS.gapdfColumnNames, GLOBAL_VARS.gapTableName)
+def serveGapData():
+    return fetchData(typeF=request.args.get("type"),
+              text=fetchDataAsText(GLOBAL_VARS.gapdfColumnNames, GLOBAL_VARS.gapTableName),
+              dict={'nowcast_run_UTC': '',
+                    'observations': fetchDataAsDict(GLOBAL_VARS.gapdfColumnNames, GLOBAL_VARS.gapTableName)
+                    },
+              csv=fetchDataAsCSV("gap", GLOBAL_VARS.gapTableName))
 
 # @app.route('/gap/', methods=['GET'])
 # def serveGapf():
