@@ -26,12 +26,13 @@ def fetchDataAsText(columnNames, tableName):
 
 def fetchDataAsJSON(columnNames, tableName):
     table = pd.read_sql_table(table_name=tableName, con=GLOBAL_VARS.URI, index_col='obsIndex')
-    d = {}
+    d = dict()
     for index, row in table.iterrows():
         r = map(str, row.values)
-        d[index] = {zip(columnNames, r)}
+        d[index] = dict(zip(columnNames, r))
     return d
 
+print(fetchDataAsJSON(GLOBAL_VARS.gapdfColumns, GLOBAL_VARS.gapTableName)[2])
 
 @app.route('/tabular-data/monthly/', methods=['GET'])
 def serveMontlyData():
@@ -50,7 +51,7 @@ def serveQuarterlyData():
 
 @app.route('/tabular-data/gap/', methods=['GET', 'POST'])
 def serveGapData():
-    t = request.args['file-type']
+    t = request.args.get('file-type')
     if t == 'json':
         return jsonify({'nowcast_run_UTC': '',
                         'observations': fetchDataAsJSON(GLOBAL_VARS.gapdfColumns, GLOBAL_VARS.gapTableName)
