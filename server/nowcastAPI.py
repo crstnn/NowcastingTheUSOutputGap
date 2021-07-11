@@ -49,7 +49,7 @@ def serveQuarterlyData():
     return fetchDataAsText(GLOBAL_VARS.QdfColumnNames, GLOBAL_VARS.quarterlyDataTableName)
 
 
-@app.route('/tabular-data/gap/', methods=['GET', 'POST'])
+@app.route('/tabular-data/gap/', methods=['GET'])
 def serveGapData():
     t = request.args.get('file-type')
     if t == 'json':
