@@ -34,17 +34,17 @@ def fetchDataAsJSON(columnNames, tableName):
 
 print(fetchDataAsJSON(GLOBAL_VARS.gapdfColumns, GLOBAL_VARS.gapTableName)[2])
 
-@app.route('/tabular-data/monthly/', methods=['GET'])
+@app.route('/tabular-data/monthly', methods=['GET'])
 def serveMontlyData():
     return fetchDataAsText(GLOBAL_VARS.MdfColumnNames, GLOBAL_VARS.monthlyDataTableName)
 
 
-@app.route('/tabular-data/monthly-spread/', methods=['GET'])
+@app.route('/tabular-data/monthly-spread', methods=['GET'])
 def serveMontlySpreadData():
     return fetchDataAsText(GLOBAL_VARS.MSdfColumnNames, GLOBAL_VARS.monthlySpreadDataTableName)
 
 
-@app.route('/tabular-data/quarterly/', methods=['GET'])
+@app.route('/tabular-data/quarterly', methods=['GET'])
 def serveQuarterlyData():
     return fetchDataAsText(GLOBAL_VARS.QdfColumnNames, GLOBAL_VARS.quarterlyDataTableName)
 
