@@ -51,12 +51,13 @@ def fetchData(typeF, tableName, columnNames, fileName, singletonTableName, singl
     if typeF != 'csv':
         latestRunUTC = fetchProcessingDateTime(singletonTableColumnNames,
                                                singletonTableName)
-        d = {'latest_run_UTC': latestRunUTC,
-             'observations': fetchDataAsDict(columnNames, tableName)}
-        if typeF == 'json':
-            return jsonify(d)
-        elif typeF == 'xml':
-            return dicttoxml.dicttoxml(d)
+        if typeF in ['json', 'xml']:
+            d = {'latest_run_UTC': latestRunUTC,
+                 'observations': fetchDataAsDict(columnNames, tableName)}
+            if typeF == 'json':
+                return jsonify(d)
+            elif typeF == 'xml':
+                return dicttoxml.dicttoxml(d)
         else:  # typeF == 'text'
             return fetchDataAsText(columnNames, tableName, latestRunUTC)
     else:  # typeF == 'csv'
