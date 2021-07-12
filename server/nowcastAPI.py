@@ -39,7 +39,6 @@ def fetchDataAsDict(columnNames, tableName):
         d[str(index)] = dict(zip(columnNames, r))
     return d
 
-
 def fetchDataAsCSV(fileName, tableName):
     return Response(pd.read_sql_table(table_name=tableName, con=GLOBAL_VARS.URI, index_col='obsIndex').
                     to_csv(index=False, header=False),
@@ -48,70 +47,57 @@ def fetchDataAsCSV(fileName, tableName):
                                  "attachment; filename=" + fileName + ".csv"})
 
 
-def fetchData2(typeF, text, dict=None, csv=None):
-    if typeF == 'json' and dict is not None:
-        return jsonify(dict)
-    elif typeF == 'xml' and dict is not None:
-        return dicttoxml.dicttoxml(dict)
-    elif typeF == 'csv' and csv is not None:
-        return csv
-    else:  # typeF == 'text'
-        return text
-
-
-def fetchData(typeF, latestRunUTC, tableName, columnNames, fileName):
-    if typeF in ['json', 'xml']:
+def fetchData(typeF, tableName, columnNames, fileName, singletonTableName, singletonTableColumnNames):
+    if typeF != 'csv':
+        latestRunUTC = fetchProcessingDateTime(singletonTableColumnNames,
+                                               singletonTableName)
         d = {'latest_run_UTC': latestRunUTC,
              'observations': fetchDataAsDict(columnNames, tableName)}
         if typeF == 'json':
             return jsonify(d)
         elif typeF == 'xml':
             return dicttoxml.dicttoxml(d)
-    elif typeF == 'csv':
+        else:  # typeF == 'text'
+            return fetchDataAsText(columnNames, tableName, latestRunUTC)
+    else:  # typeF == 'csv'
         return fetchDataAsCSV(fileName, tableName)
-    else:  # typeF == 'text'
-        return fetchDataAsText(columnNames, tableName, latestRunUTC)
 
 
 @app.route('/time-series-data/monthly/', methods=['GET'])
 def serveMontlyData():
-    latestRunUTC = fetchProcessingDateTime(GLOBAL_VARS.LUDdfColumnNames,
-                                           GLOBAL_VARS.latestDataUpdateSingletonTableName)
     return fetchData(typeF=request.args.get("type"),
-                     latestRunUTC=latestRunUTC,
                      tableName=GLOBAL_VARS.monthlyDataTableName,
                      columnNames=GLOBAL_VARS.MdfColumnNames,
+                     singletonTableColumnNames=GLOBAL_VARS.LUDdfColumnNames,
+                     singletonTableName=GLOBAL_VARS.latestDataUpdateSingletonTableName,
                      fileName="monthly")
 
 
 @app.route('/time-series-data/monthly-spread/', methods=['GET'])
 def serveMontlySpreadData():
-    latestRunUTC = fetchProcessingDateTime(GLOBAL_VARS.LUDdfColumnNames,
-                                           GLOBAL_VARS.latestDataUpdateSingletonTableName)
     return fetchData(typeF=request.args.get("type"),
-                     latestRunUTC=latestRunUTC,
                      tableName=GLOBAL_VARS.monthlySpreadDataTableName,
                      columnNames=GLOBAL_VARS.MSdfColumnNames,
+                     singletonTableColumnNames=GLOBAL_VARS.LUDdfColumnNames,
+                     singletonTableName=GLOBAL_VARS.latestDataUpdateSingletonTableName,
                      fileName="monthly_spread")
 
 
 @app.route('/time-series-data/quarterly/', methods=['GET'])
 def serveQuarterlyData():
-    latestRunUTC = fetchProcessingDateTime(GLOBAL_VARS.LUDdfColumnNames,
-                                           GLOBAL_VARS.latestDataUpdateSingletonTableName)
     return fetchData(typeF=request.args.get("type"),
-                     latestRunUTC=latestRunUTC,
                      tableName=GLOBAL_VARS.quarterlyDataTableName,
                      columnNames=GLOBAL_VARS.QdfColumnNames,
+                     singletonTableColumnNames=GLOBAL_VARS.LUDdfColumnNames,
+                     singletonTableName=GLOBAL_VARS.latestDataUpdateSingletonTableName,
                      fileName="quarterly")
 
 
 @app.route('/time-series-data/gap/', methods=['GET'])
 def serveGapData():
-    latestRunUTC = fetchProcessingDateTime(GLOBAL_VARS.LUNdfColumnNames,
-                                           GLOBAL_VARS.latestNowcasterUpdateSingletonTableName)
     return fetchData(typeF=request.args.get("type"),
-                     latestRunUTC=latestRunUTC,
                      tableName=GLOBAL_VARS.gapTableName,
                      columnNames=GLOBAL_VARS.gapdfColumnNames,
+                     singletonTableColumnNames=GLOBAL_VARS.LUNdfColumnNames,
+                     singletonTableName=GLOBAL_VARS.latestNowcasterUpdateSingletonTableName,
                      fileName="gap")
