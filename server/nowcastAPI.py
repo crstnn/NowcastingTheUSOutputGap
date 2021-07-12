@@ -103,7 +103,7 @@ def serveQuarterlyData():
                      latestRunUTC=latestRunUTC,
                      tableName=GLOBAL_VARS.quarterlyDataTableName,
                      columnNames=GLOBAL_VARS.QdfColumnNames,
-                     fileName="monthly_spread")
+                     fileName="quarterly")
 
 
 @app.route('/time-series-data/gap/', methods=['GET'])
@@ -114,4 +114,4 @@ def serveGapData():
                      latestRunUTC=latestRunUTC,
                      tableName=GLOBAL_VARS.gapTableName,
                      columnNames=GLOBAL_VARS.gapdfColumnNames,
-                     fileName="monthly_spread")
+                     fileName="gap")
