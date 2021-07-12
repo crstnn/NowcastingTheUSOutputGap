@@ -53,7 +53,7 @@ def fetchData(typeF, text, dict=None, csv=None):
         return text
 
 
-@app.route('/tabular-data/monthly/', methods=['GET'])
+@app.route('/time-series-data/monthly/', methods=['GET'])
 def serveMontlyData():
     return fetchData(typeF=request.args.get("type"),
               text=fetchDataAsText(GLOBAL_VARS.MdfColumnNames, GLOBAL_VARS.monthlyDataTableName),
@@ -61,7 +61,7 @@ def serveMontlyData():
               csv=fetchDataAsCSV("monthly", GLOBAL_VARS.monthlyDataTableName))
 
 
-@app.route('/tabular-data/monthly-spread/', methods=['GET'])
+@app.route('/time-series-data/monthly-spread/', methods=['GET'])
 def serveMontlySpreadData():
     return fetchData(typeF=request.args.get("type"),
               text=fetchDataAsText(GLOBAL_VARS.MSdfColumnNames, GLOBAL_VARS.monthlySpreadDataTableName),
@@ -69,7 +69,7 @@ def serveMontlySpreadData():
               dict=fetchDataAsDict(GLOBAL_VARS.QdfColumnNames, GLOBAL_VARS.quarterlyDataTableName))
 
 
-@app.route('/tabular-data/quarterly/', methods=['GET'])
+@app.route('/time-series-data/quarterly/', methods=['GET'])
 def serveQuarterlyData():
     return fetchData(typeF=request.args.get("type"),
               text=fetchDataAsText(GLOBAL_VARS.QdfColumnNames, GLOBAL_VARS.quarterlyDataTableName),
@@ -77,7 +77,7 @@ def serveQuarterlyData():
               dict=fetchDataAsDict(GLOBAL_VARS.QdfColumnNames, GLOBAL_VARS.quarterlyDataTableName))
 
 
-@app.route('/tabular-data/gap/', methods=['GET'])
+@app.route('/time-series-data/gap/', methods=['GET'])
 def serveGapData():
     return fetchData(typeF=request.args.get("type"),
               text=fetchDataAsText(GLOBAL_VARS.gapdfColumnNames, GLOBAL_VARS.gapTableName),
