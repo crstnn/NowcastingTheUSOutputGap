@@ -21,12 +21,14 @@ def fetchProcessingDateTime(columnNames, tableName):
     table = pd.read_sql_table(table_name=tableName, con=GLOBAL_VARS.URI, index_col='obsIndex')
     return table[columnNames[0]].iloc[0]
 
+
 def fetchDataAsText(columnNames, tableName, latestRunUTC):
     ret = ''
     table = pd.read_sql_table(table_name=tableName, con=GLOBAL_VARS.URI, index_col='obsIndex')
     for index, row in table.iterrows():
         ret += ','.join(map(str, row.values)) + '<br>'
-    return '<html><body>' + ','.join(columnNames) + " || Latest Run (UTC): " + latestRunUTC + " " + '<br>' + ret + '</html></body>'
+    return '<html><body>' + ','.join(
+        columnNames) + " || Latest Run (UTC): " + latestRunUTC + " " + '<br>' + ret + '</html></body>'
 
 
 def fetchDataAsDict(columnNames, tableName):
@@ -46,7 +48,7 @@ def fetchDataAsCSV(fileName, tableName):
                                  "attachment; filename=" + fileName + ".csv"})
 
 
-def fetchData(typeF, text, dict=None, csv=None):
+def fetchData2(typeF, text, dict=None, csv=None):
     if typeF == 'json' and dict is not None:
         return jsonify(dict)
     elif typeF == 'xml' and dict is not None:
@@ -57,15 +59,29 @@ def fetchData(typeF, text, dict=None, csv=None):
         return text
 
 
+def fetchData(typeF, latestRunUTC, tableName, columnNames, fileName):
+    if typeF in ['json', 'csv']:
+        d = {'latest_run_UTC': latestRunUTC,
+             'observations': fetchDataAsDict(columnNames, tableName)}
+        if typeF == 'json':
+            return jsonify(d)
+        elif typeF == 'xml':
+            return dicttoxml.dicttoxml(d)
+    elif typeF == 'csv':
+        return fetchDataAsCSV(fileName, tableName)
+    else:  # typeF == 'text'
+        return fetchDataAsText(columnNames, tableName, latestRunUTC)
+
+
 @app.route('/time-series-data/monthly/', methods=['GET'])
 def serveMontlyData():
     latestRunUTC = fetchProcessingDateTime(GLOBAL_VARS.LUDdfColumnNames,
                                            GLOBAL_VARS.latestDataUpdateSingletonTableName)
     return fetchData(typeF=request.args.get("type"),
-              text=fetchDataAsText(GLOBAL_VARS.MdfColumnNames, GLOBAL_VARS.monthlyDataTableName, latestRunUTC),
-              csv=fetchDataAsCSV("monthly", GLOBAL_VARS.monthlyDataTableName),
-              dict={'latest_run_UTC': latestRunUTC,
-                    'observations': fetchDataAsDict(GLOBAL_VARS.MdfColumnNames, GLOBAL_VARS.monthlyDataTableName)})
+                     latestRunUTC=latestRunUTC,
+                     tableName=GLOBAL_VARS.monthlyDataTableName,
+                     columnNames=GLOBAL_VARS.MdfColumnNames,
+                     fileName="monthly")
 
 
 @app.route('/time-series-data/monthly-spread/', methods=['GET'])
@@ -73,10 +89,10 @@ def serveMontlySpreadData():
     latestRunUTC = fetchProcessingDateTime(GLOBAL_VARS.LUDdfColumnNames,
                                            GLOBAL_VARS.latestDataUpdateSingletonTableName)
     return fetchData(typeF=request.args.get("type"),
-              text=fetchDataAsText(GLOBAL_VARS.MSdfColumnNames, GLOBAL_VARS.monthlySpreadDataTableName, latestRunUTC),
-              csv=fetchDataAsCSV("monthly_spread", GLOBAL_VARS.monthlySpreadDataTableName),
-              dict={'latest_run_UTC': latestRunUTC,
-                    'observations': fetchDataAsDict(GLOBAL_VARS.MSdfColumnNames, GLOBAL_VARS.monthlySpreadDataTableName)})
+                     latestRunUTC=latestRunUTC,
+                     tableName=GLOBAL_VARS.monthlySpreadDataTableName,
+                     columnNames=GLOBAL_VARS.MSdfColumnNames,
+                     fileName="monthly_spread")
 
 
 @app.route('/time-series-data/quarterly/', methods=['GET'])
@@ -84,10 +100,10 @@ def serveQuarterlyData():
     latestRunUTC = fetchProcessingDateTime(GLOBAL_VARS.LUDdfColumnNames,
                                            GLOBAL_VARS.latestDataUpdateSingletonTableName)
     return fetchData(typeF=request.args.get("type"),
-              text=fetchDataAsText(GLOBAL_VARS.QdfColumnNames, GLOBAL_VARS.quarterlyDataTableName, latestRunUTC),
-              csv=fetchDataAsCSV("quarterly", GLOBAL_VARS.quarterlyDataTableName),
-              dict={'latest_run_UTC': latestRunUTC,
-                    'observations': fetchDataAsDict(GLOBAL_VARS.QdfColumnNames, GLOBAL_VARS.quarterlyDataTableName)})
+                     latestRunUTC=latestRunUTC,
+                     tableName=GLOBAL_VARS.quarterlyDataTableName,
+                     columnNames=GLOBAL_VARS.QdfColumnNames,
+                     fileName="monthly_spread")
 
 
 @app.route('/time-series-data/gap/', methods=['GET'])
@@ -95,9 +111,7 @@ def serveGapData():
     latestRunUTC = fetchProcessingDateTime(GLOBAL_VARS.LUNdfColumnNames,
                                            GLOBAL_VARS.latestNowcasterUpdateSingletonTableName)
     return fetchData(typeF=request.args.get("type"),
-              text=fetchDataAsText(GLOBAL_VARS.gapdfColumnNames, GLOBAL_VARS.gapTableName, latestRunUTC),
-              dict={'latest_run_UTC': latestRunUTC,
-                    'observations': fetchDataAsDict(GLOBAL_VARS.gapdfColumnNames, GLOBAL_VARS.gapTableName)
-                    },
-              csv=fetchDataAsCSV("gap", GLOBAL_VARS.gapTableName))
-
+                     latestRunUTC=latestRunUTC,
+                     tableName=GLOBAL_VARS.gapTableName,
+                     columnNames=GLOBAL_VARS.gapdfColumnNames,
+                     fileName="monthly_spread")
