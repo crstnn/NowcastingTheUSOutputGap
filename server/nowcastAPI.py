@@ -60,7 +60,7 @@ def fetchData2(typeF, text, dict=None, csv=None):
 
 
 def fetchData(typeF, latestRunUTC, tableName, columnNames, fileName):
-    if typeF in ['json', 'csv']:
+    if typeF in ['json', 'xml']:
         d = {'latest_run_UTC': latestRunUTC,
              'observations': fetchDataAsDict(columnNames, tableName)}
         if typeF == 'json':
