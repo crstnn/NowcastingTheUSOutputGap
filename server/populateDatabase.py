@@ -9,12 +9,8 @@ import numpy as np
 import calendar
 import GLOBAL_VARS
 
-
 DATE_TODAY = datetime.date.today()
 
-
-FRED_API_KEY = 'REMOVED'
-QUANDL_API_KEY = 'REMOVED'
 FREQUENCY_M = 'm'
 FREQUENCY_Q = 'q'
 OBSERVATION_START = "1967-01-01"
@@ -39,8 +35,10 @@ class MONTHLY_SERIES_ID:
 class QUARTERLY_SERIES_ID:
     RGDP = 'GDPC1'  # FRED
 
+
 class Y_CHARTS_URL:
     UMCSENT = "https://ycharts.com/indicators/us_consumer_sentiment_index"
+
 
 class MONTHLY_SPREAD_SERIES_ID:
     BAA_CORP_BOND = 'BAA'  # FRED
@@ -48,11 +46,20 @@ class MONTHLY_SPREAD_SERIES_ID:
     TEN_YEAR_CONST_MATURITY_RATE = 'DGS10'  # FRED
     ONE_YEAR_CONST_MATURITY_RATE = 'DGS1'  # FRED
 
+
 convertFREDRequestListToObservationJSON = lambda o: o.json()['observations']
-getCurrFREDObservationList = lambda ob_idx: lambda o: o[ob_idx]['value'] if ob_idx < len(o) and o[ob_idx]['value'] != '.' else ''
+getCurrFREDObservationList = lambda ob_idx: lambda o: o[ob_idx]['value'] if ob_idx < len(o) and o[ob_idx][
+    'value'] != '.' else ''
 getQUANDLData = lambda q: q.json()['dataset']['data']
 
-def FREDAPIGET(serieID, apiKey, frequency, limit = FRED_OB_LIMIT, sort_order = FRED_OB_ORD, obStart = OBSERVATION_START):
+def updateSingletonUpdateTime(eng, LUDdf, currUTCTimeStr):
+    dataRow = [currUTCTimeStr]
+    rowEntry = pd.Series(dataRow, index=LUDdf.columns)
+    LUDdf = LUDdf.append(rowEntry, ignore_index=True)
+    LUDdf.to_sql(GLOBAL_VARS.latestDataUpdateSingletonTableName, con=eng, if_exists='replace', index_label='obsIndex')
+
+
+def FREDAPIGET(serieID, apiKey, frequency, limit=FRED_OB_LIMIT, sort_order=FRED_OB_ORD, obStart=OBSERVATION_START):
     parameters = {
         'series_id': serieID,
         'api_key': apiKey,
@@ -69,9 +76,7 @@ def FREDAPIGET(serieID, apiKey, frequency, limit = FRED_OB_LIMIT, sort_order = F
 
 
 def QUANDLAPIGET(serieID, apiKey, obStart=OBSERVATION_START, obEnd=False):
-
     QUANDLapiBaseURL = 'https://www.quandl.com/api/v3/datasets/'
-
 
     parameters = {
         'api_key': apiKey,
@@ -85,6 +90,7 @@ def QUANDLAPIGET(serieID, apiKey, obStart=OBSERVATION_START, obEnd=False):
 
     return req
 
+
 def pack_month_string(m):
     m_int = int(m)
     if m_int <= 9:
@@ -92,12 +98,14 @@ def pack_month_string(m):
     else:
         return str(m_int)
 
+
 def increment_month_string(m):
     m_int = int(m)
     if m_int <= 8:
         return '0' + str(m_int + 1)
     else:
         return str(m_int + 1)
+
 
 def increment_month_date(year_month):
     month_string = year_month[5:7]
@@ -112,7 +120,6 @@ def process_consumer_sentiment(QUANDL_req, latest_scraped_values_dict):
     for v in list(latest_scraped_values_dict.keys()):
         if v is not None:
             d[v] = latest_scraped_values_dict[v]
-
 
     def get_consumer_sentiment(year_month):
         """Expecting in the form of yyyy-mm """
@@ -129,14 +136,17 @@ def process_SANDP500():
     s_and_p = yf.Ticker('^GSPC')
     s_data = s_and_p.history(period="max")
     s_data = s_data.Close
+
     def get_sandp_by_year_month(obs_date):
         if (obs_date == str(DATE_TODAY)[:7] and \
-                str(DATE_TODAY)[8:] != str(calendar.monthrange(int(str(DATE_TODAY)[:4]), int(str(DATE_TODAY)[5:7]))[1])): return ''
+                str(DATE_TODAY)[8:] != str(
+                    calendar.monthrange(int(str(DATE_TODAY)[:4]), int(str(DATE_TODAY)[5:7]))[1])): return ''
         try:
             curr_month = s_data[obs_date]
             return curr_month[curr_month.last_valid_index()]
         except KeyError:
             return ''
+
     return get_sandp_by_year_month
 
 
@@ -151,14 +161,17 @@ def get_latest_consumer_sentiment_values():
             if 'Historical Data' in d.text:
                 data_table = d.find('table', class_='table').find_all('tr')
                 try:
-                    latest_consumer_sentiment_date = str(datetime.datetime.strptime(data_table[1].find('td').text, '%B %d, %Y'))[:7]
+                    latest_consumer_sentiment_date = str(
+                        datetime.datetime.strptime(data_table[1].find('td').text, '%B %d, %Y'))[:7]
                     latest_consumer_sentiment_value = str(float(data_table[1].find('td', class_='text-right').text))
                 except:
                     latest_consumer_sentiment_date = latest_consumer_sentiment_value = None
 
                 try:
-                    second_latest_consumer_sentiment_date = str(datetime.datetime.strptime(data_table[2].find('td').text, '%B %d, %Y'))[:7]
-                    second_latest_consumer_sentiment_value = str(float(data_table[2].find('td', class_='text-right').text))
+                    second_latest_consumer_sentiment_date = str(
+                        datetime.datetime.strptime(data_table[2].find('td').text, '%B %d, %Y'))[:7]
+                    second_latest_consumer_sentiment_value = str(
+                        float(data_table[2].find('td', class_='text-right').text))
                 except:
                     second_latest_consumer_sentiment_date = second_latest_consumer_sentiment_value = None
                 break
@@ -169,24 +182,31 @@ def get_latest_consumer_sentiment_values():
         second_latest_consumer_sentiment_date: second_latest_consumer_sentiment_value
     }
 
-def scrape_data():
-    # Monthly Data
-    FEDFUNDS_req = FREDAPIGET(MONTHLY_SERIES_ID.EFFECTIVE_FED_FUND_RATE, FRED_API_KEY, FREQUENCY_M)
-    UNRATE_req = FREDAPIGET(MONTHLY_SERIES_ID.UNEMPLOYMENT_RATE, FRED_API_KEY, FREQUENCY_M)
-    CPIAUCSL_req = FREDAPIGET(MONTHLY_SERIES_ID.CONSUMER_PRICE_INDEX_FOR_ALL_URBAN_CONSUMERS, FRED_API_KEY, FREQUENCY_M)
-    INDPRO_req = FREDAPIGET(MONTHLY_SERIES_ID.INDUSTRIAL_PRODUCTION_INDEX, FRED_API_KEY, FREQUENCY_M)
-    HOUST_req = FREDAPIGET(MONTHLY_SERIES_ID.HOUSING_STARTS, FRED_API_KEY, FREQUENCY_M)
 
-    UMCSENT_QUANDL_req = QUANDLAPIGET(MONTHLY_SERIES_QUANDL_ID.CONSUMER_SENTIMENT, QUANDL_API_KEY, OBSERVATION_START)
+def scrape_data():
+    currUTCTimeStr = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
+
+    # Monthly Data
+    FEDFUNDS_req = FREDAPIGET(MONTHLY_SERIES_ID.EFFECTIVE_FED_FUND_RATE, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
+    UNRATE_req = FREDAPIGET(MONTHLY_SERIES_ID.UNEMPLOYMENT_RATE, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
+    CPIAUCSL_req = FREDAPIGET(MONTHLY_SERIES_ID.CONSUMER_PRICE_INDEX_FOR_ALL_URBAN_CONSUMERS, GLOBAL_VARS.FRED_API_KEY,
+                              FREQUENCY_M)
+    INDPRO_req = FREDAPIGET(MONTHLY_SERIES_ID.INDUSTRIAL_PRODUCTION_INDEX, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
+    HOUST_req = FREDAPIGET(MONTHLY_SERIES_ID.HOUSING_STARTS, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
+
+    UMCSENT_QUANDL_req = QUANDLAPIGET(MONTHLY_SERIES_QUANDL_ID.CONSUMER_SENTIMENT, GLOBAL_VARS.QUANDL_API_KEY,
+                                      OBSERVATION_START)
 
     # Monthly Spread Data
-    BAA_CORP_B_req = FREDAPIGET(MONTHLY_SPREAD_SERIES_ID.BAA_CORP_BOND, FRED_API_KEY, FREQUENCY_M)
-    AAA_CORP_B_req = FREDAPIGET(MONTHLY_SPREAD_SERIES_ID.AAA_CORP_BOND, FRED_API_KEY, FREQUENCY_M)
-    TEN_M_R_req = FREDAPIGET(MONTHLY_SPREAD_SERIES_ID.TEN_YEAR_CONST_MATURITY_RATE, FRED_API_KEY, FREQUENCY_M)
-    ONE_M_R_req = FREDAPIGET(MONTHLY_SPREAD_SERIES_ID.ONE_YEAR_CONST_MATURITY_RATE, FRED_API_KEY, FREQUENCY_M)
+    BAA_CORP_B_req = FREDAPIGET(MONTHLY_SPREAD_SERIES_ID.BAA_CORP_BOND, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
+    AAA_CORP_B_req = FREDAPIGET(MONTHLY_SPREAD_SERIES_ID.AAA_CORP_BOND, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
+    TEN_M_R_req = FREDAPIGET(MONTHLY_SPREAD_SERIES_ID.TEN_YEAR_CONST_MATURITY_RATE, GLOBAL_VARS.FRED_API_KEY,
+                             FREQUENCY_M)
+    ONE_M_R_req = FREDAPIGET(MONTHLY_SPREAD_SERIES_ID.ONE_YEAR_CONST_MATURITY_RATE, GLOBAL_VARS.FRED_API_KEY,
+                             FREQUENCY_M)
 
     # Quarterly Data
-    RGDP_req = FREDAPIGET(QUARTERLY_SERIES_ID.RGDP, FRED_API_KEY, FREQUENCY_Q)
+    RGDP_req = FREDAPIGET(QUARTERLY_SERIES_ID.RGDP, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_Q)
 
     FRED_monthly_data = [FEDFUNDS_req, UNRATE_req, CPIAUCSL_req, INDPRO_req, HOUST_req]
     FRED_monthly_spread_data = [BAA_CORP_B_req, AAA_CORP_B_req, TEN_M_R_req, ONE_M_R_req]
@@ -204,20 +224,22 @@ def scrape_data():
     Mdf = pd.DataFrame(columns=GLOBAL_VARS.MdfColumnNames)
     MSdf = pd.DataFrame(columns=GLOBAL_VARS.MSdfColumnNames)
     Qdf = pd.DataFrame(columns=GLOBAL_VARS.QdfColumnNames)
+    LUDdf = pd.DataFrame(columns=GLOBAL_VARS.LUDdfColumnNames)
 
-    get_consumer_sentiment_by_year_month = process_consumer_sentiment(UMCSENT_QUANDL_req, get_latest_consumer_sentiment_values())
+    get_consumer_sentiment_by_year_month = process_consumer_sentiment(UMCSENT_QUANDL_req,
+                                                                      get_latest_consumer_sentiment_values())
     get_s_and_p_500_by_str_date = process_SANDP500()
     curr_year_month = OBSERVATION_START[:7]
 
-    for obs_idx in range(((int(str(DATE_TODAY)[:4])-int(str(OBSERVATION_START)[:4]))*12 + int(str(DATE_TODAY)[5:7]))):
+    for obs_idx in range(
+            ((int(str(DATE_TODAY)[:4]) - int(str(OBSERVATION_START)[:4])) * 12 + int(str(DATE_TODAY)[5:7]))):
         dataRow = (list(map(getCurrFREDObservationList(obs_idx), FRED_monthly_data_observations[:1])) +
-                        [get_consumer_sentiment_by_year_month[0](curr_year_month)] + list(
-            map(getCurrFREDObservationList(obs_idx), FRED_monthly_data_observations[1:])) +
-                        [get_s_and_p_500_by_str_date(curr_year_month)])
+                   [get_consumer_sentiment_by_year_month[0](curr_year_month)] + list(
+                    map(getCurrFREDObservationList(obs_idx), FRED_monthly_data_observations[1:])) +
+                   [get_s_and_p_500_by_str_date(curr_year_month)])
         rowEntry = pd.Series(dataRow, index=Mdf.columns)
         Mdf = Mdf.append(rowEntry, ignore_index=True)
         curr_year_month = increment_month_date(curr_year_month)
-
 
     observation_length = max(len(ds) for ds in (FRED_monthly_spread_observations))
     for obs_idx in range(observation_length):
@@ -225,12 +247,10 @@ def scrape_data():
         rowEntry = pd.Series(dataRow, index=MSdf.columns)
         MSdf = MSdf.append(rowEntry, ignore_index=True)
 
-
     for obs_idx in range(max(len(ds) for ds in FRED_quarterly_data_observations)):
         dataRow = (list(map(getCurrFREDObservationList(obs_idx), FRED_quarterly_data_observations)))
         rowEntry = pd.Series(dataRow, index=Qdf.columns)
         Qdf = Qdf.append(rowEntry, ignore_index=True)
-
 
     Mdf.to_sql(GLOBAL_VARS.monthlyDataTableName, con=engine, if_exists='replace', index_label='obsIndex')
 
@@ -238,9 +258,10 @@ def scrape_data():
 
     Qdf.to_sql(GLOBAL_VARS.quarterlyDataTableName, con=engine, if_exists='replace', index_label='obsIndex')
 
+    updateSingletonUpdateTime(engine, LUDdf, currUTCTimeStr)
+
     print("population of database successful")
+
 
 if __name__ == "__main__":
     scrape_data()
-
-

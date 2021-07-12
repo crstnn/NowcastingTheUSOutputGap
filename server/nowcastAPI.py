@@ -17,12 +17,16 @@ def test():
     return 'test'
 
 
-def fetchDataAsText(columnNames, tableName):
+def fetchProcessingDateTime(columnNames, tableName):
+    table = pd.read_sql_table(table_name=tableName, con=GLOBAL_VARS.URI, index_col='obsIndex')
+    return table[columnNames[0]].iloc[0]
+
+def fetchDataAsText(columnNames, tableName, latestRunUTC):
     ret = ''
     table = pd.read_sql_table(table_name=tableName, con=GLOBAL_VARS.URI, index_col='obsIndex')
     for index, row in table.iterrows():
         ret += ','.join(map(str, row.values)) + '<br>'
-    return '<html><body>' + ','.join(columnNames) + '<br>' + ret + '</html></body>'
+    return '<html><body>' + ','.join(columnNames) + "date/time ran (UTC): " + latestRunUTC + " " + '<br>' + ret + '</html></body>'
 
 
 def fetchDataAsDict(columnNames, tableName):
@@ -55,42 +59,41 @@ def fetchData(typeF, text, dict=None, csv=None):
 
 @app.route('/time-series-data/monthly/', methods=['GET'])
 def serveMontlyData():
+    latestRunUTC = fetchProcessingDateTime(GLOBAL_VARS.MdfColumnNames,
+                                           GLOBAL_VARS.latestDataUpdateSingletonTableName)
     return fetchData(typeF=request.args.get("type"),
-              text=fetchDataAsText(GLOBAL_VARS.MdfColumnNames, GLOBAL_VARS.monthlyDataTableName),
+              text=fetchDataAsText(GLOBAL_VARS.MdfColumnNames, GLOBAL_VARS.monthlyDataTableName, latestRunUTC),
               dict=fetchDataAsDict(GLOBAL_VARS.QdfColumnNames, GLOBAL_VARS.quarterlyDataTableName),
               csv=fetchDataAsCSV("monthly", GLOBAL_VARS.monthlyDataTableName))
 
 
 @app.route('/time-series-data/monthly-spread/', methods=['GET'])
 def serveMontlySpreadData():
+    latestRunUTC = fetchProcessingDateTime(GLOBAL_VARS.MSdfColumnNames,
+                                           GLOBAL_VARS.latestDataUpdateSingletonTableName)
     return fetchData(typeF=request.args.get("type"),
-              text=fetchDataAsText(GLOBAL_VARS.MSdfColumnNames, GLOBAL_VARS.monthlySpreadDataTableName),
+              text=fetchDataAsText(GLOBAL_VARS.MSdfColumnNames, GLOBAL_VARS.monthlySpreadDataTableName, latestRunUTC),
               csv=fetchDataAsCSV("monthly_spread", GLOBAL_VARS.monthlySpreadDataTableName),
               dict=fetchDataAsDict(GLOBAL_VARS.QdfColumnNames, GLOBAL_VARS.quarterlyDataTableName))
 
 
 @app.route('/time-series-data/quarterly/', methods=['GET'])
 def serveQuarterlyData():
+    latestRunUTC = fetchProcessingDateTime(GLOBAL_VARS.QdfColumnNames,
+                                           GLOBAL_VARS.latestDataUpdateSingletonTableName)
     return fetchData(typeF=request.args.get("type"),
-              text=fetchDataAsText(GLOBAL_VARS.QdfColumnNames, GLOBAL_VARS.quarterlyDataTableName),
+              text=fetchDataAsText(GLOBAL_VARS.QdfColumnNames, GLOBAL_VARS.quarterlyDataTableName, latestRunUTC),
               csv=fetchDataAsCSV("quarterly", GLOBAL_VARS.quarterlyDataTableName),
               dict=fetchDataAsDict(GLOBAL_VARS.QdfColumnNames, GLOBAL_VARS.quarterlyDataTableName))
 
 
 @app.route('/time-series-data/gap/', methods=['GET'])
 def serveGapData():
+    latestRunUTC = fetchProcessingDateTime(GLOBAL_VARS.LUNdfColumnNames, GLOBAL_VARS.latestNowcasterUpdateSingletonTableName)
     return fetchData(typeF=request.args.get("type"),
-              text=fetchDataAsText(GLOBAL_VARS.gapdfColumnNames, GLOBAL_VARS.gapTableName),
-              dict={'nowcast_run_UTC': '',
+              text=fetchDataAsText(GLOBAL_VARS.gapdfColumnNames, GLOBAL_VARS.gapTableName, latestRunUTC),
+              dict={'nowcast_run_UTC': latestRunUTC,
                     'observations': fetchDataAsDict(GLOBAL_VARS.gapdfColumnNames, GLOBAL_VARS.gapTableName)
                     },
               csv=fetchDataAsCSV("gap", GLOBAL_VARS.gapTableName))
 
-# @app.route('/gap/', methods=['GET'])
-# def serveGapf():
-#     filetype = Request.args["filetype"]
-#     if filetype == 'json':
-#         return jsonify({'nowcast_run_UTC': '',
-#                             'observations': fetchDataAsJSON(GLOBAL_VARS.gapdfColumnNames, GLOBAL_VARS.gapTableName)
-#                             })
-#     return fetchDataAsText(GLOBAL_VARS.gapdfColumnNames, GLOBAL_VARS.gapTableName)

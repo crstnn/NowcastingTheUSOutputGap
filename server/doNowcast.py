@@ -1,12 +1,22 @@
 import GLOBAL_VARS
 from sqlalchemy import create_engine
+import datetime
 import pandas as pd
 import matplotlib
 import matlab
 import nowcaster
 
+def updateSingletonUpdateTime(eng, LUNdf, currUTCTimeStr):
+    dataRow = [currUTCTimeStr]
+    rowEntry = pd.Series(dataRow, index=LUNdf.columns)
+    LUNdf = LUNdf.append(rowEntry, ignore_index=True)
+    LUNdf.to_sql(GLOBAL_VARS.latestNowcasterUpdateSingletonTableName, con=eng, if_exists='replace', index_label='obsIndex')
+
+
 def doNowcast():
     # populateDatabase.scrape_data()
+
+    currUTCTimeStr = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
 
     engine = create_engine(
         GLOBAL_VARS.URI,
@@ -61,6 +71,9 @@ def doNowcast():
 
     gapdf.to_sql(GLOBAL_VARS.gapTableName, con=engine, if_exists='replace', index_label='obsIndex')
 
+    LUNdf = pd.DataFrame(columns=GLOBAL_VARS.LUNdfColumnNames)
+
+    updateSingletonUpdateTime(engine, LUNdf, currUTCTimeStr)
 
 if __name__ == "__main__":
     doNowcast()
