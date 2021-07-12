@@ -26,7 +26,7 @@ def fetchDataAsText(columnNames, tableName, latestRunUTC):
     table = pd.read_sql_table(table_name=tableName, con=GLOBAL_VARS.URI, index_col='obsIndex')
     for index, row in table.iterrows():
         ret += ','.join(map(str, row.values)) + '<br>'
-    return '<html><body>' + ','.join(columnNames) + "latest run (UTC): " + latestRunUTC + " " + '<br>' + ret + '</html></body>'
+    return '<html><body>' + ','.join(columnNames) + " || Latest Run (UTC): " + latestRunUTC + " " + '<br>' + ret + '</html></body>'
 
 
 def fetchDataAsDict(columnNames, tableName):
@@ -63,9 +63,9 @@ def serveMontlyData():
                                            GLOBAL_VARS.latestDataUpdateSingletonTableName)
     return fetchData(typeF=request.args.get("type"),
               text=fetchDataAsText(GLOBAL_VARS.MdfColumnNames, GLOBAL_VARS.monthlyDataTableName, latestRunUTC),
+              csv=fetchDataAsCSV("monthly", GLOBAL_VARS.monthlyDataTableName),
               dict={'latest_run_UTC': latestRunUTC,
-                    'observations': fetchDataAsDict(GLOBAL_VARS.MdfColumnNames, GLOBAL_VARS.monthlyDataTableName)},
-              csv=fetchDataAsCSV("monthly", GLOBAL_VARS.monthlyDataTableName))
+                    'observations': fetchDataAsDict(GLOBAL_VARS.MdfColumnNames, GLOBAL_VARS.monthlyDataTableName)})
 
 
 @app.route('/time-series-data/monthly-spread/', methods=['GET'])
@@ -92,7 +92,8 @@ def serveQuarterlyData():
 
 @app.route('/time-series-data/gap/', methods=['GET'])
 def serveGapData():
-    latestRunUTC = fetchProcessingDateTime(GLOBAL_VARS.LUNdfColumnNames, GLOBAL_VARS.latestNowcasterUpdateSingletonTableName)
+    latestRunUTC = fetchProcessingDateTime(GLOBAL_VARS.LUNdfColumnNames,
+                                           GLOBAL_VARS.latestNowcasterUpdateSingletonTableName)
     return fetchData(typeF=request.args.get("type"),
               text=fetchDataAsText(GLOBAL_VARS.gapdfColumnNames, GLOBAL_VARS.gapTableName, latestRunUTC),
               dict={'latest_run_UTC': latestRunUTC,
