@@ -2,9 +2,9 @@ import GLOBAL_VARS
 from sqlalchemy import create_engine
 import datetime
 import pandas as pd
-import matplotlib
-import matlab
 import nowcaster
+import matlab
+
 
 def updateSingletonUpdateTime(eng, LUNdf, currUTCTimeStr):
     dataRow = [currUTCTimeStr]
