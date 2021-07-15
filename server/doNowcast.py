@@ -1,4 +1,5 @@
 import GLOBAL_VARS
+import populateDatabase
 from sqlalchemy import create_engine
 import datetime
 import pandas as pd
@@ -14,7 +15,7 @@ def updateSingletonUpdateTime(eng, LUNdf, currUTCTimeStr):
 
 
 def doNowcast():
-    # populateDatabase.scrape_data()
+    populateDatabase.scrape_data()
 
     currUTCTimeStr = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
 
@@ -47,7 +48,6 @@ def doNowcast():
     for col in GLOBAL_VARS.MdfColumnNames:
         t = preProcNAN(Mdf[col].tolist())
         monthlyArgs.append(matlab.double(t, size=(len(t), 1)))
-        print(monthlyArgs[-1].size)
 
     for col in GLOBAL_VARS.MSdfColumnNames:
         t = preProcNAN(MSdf[col].tolist())
@@ -74,6 +74,7 @@ def doNowcast():
     LUNdf = pd.DataFrame(columns=GLOBAL_VARS.LUNdfColumnNames)
 
     updateSingletonUpdateTime(engine, LUNdf, currUTCTimeStr)
+
 
 if __name__ == "__main__":
     doNowcast()
