@@ -260,6 +260,8 @@ def scrape_data():
 
     updateSingletonUpdateTime(engine, LUDdf, currUTCTimeStr)
 
+    engine.dispose()
+
     print("population of database successful")
 
 

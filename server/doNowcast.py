@@ -33,6 +33,8 @@ def doNowcast():
                       coerce_float=True).sort_values('obsIndex'). \
         replace('', float('nan')).replace('#NA', float('nan')).dropna(how='all')
 
+    engine.dispose()
+
     monthlyArgs = []
     monthlySpreadArgs = []
     quarterlyArgs = []
