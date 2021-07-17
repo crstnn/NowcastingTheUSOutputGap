@@ -6,25 +6,29 @@ from sqlalchemy import create_engine
 import dicttoxml
 
 app = flask.Flask(__name__)
-
-engine = create_engine(
-    GLOBAL_VARS.URI,
-    echo=False)
-
+#
+# engine = create_engine(
+#     GLOBAL_VARS.URI,
+#     echo=False)
 
 @app.route('/test', methods=['GET'])
 def test():
     return 'test'
 
+def fetchDataFrameFromDatabase(tableName):
+    engine = create_engine(GLOBAL_VARS.URI, echo=False)
+    df = pd.read_sql_table(table_name=tableName, con=GLOBAL_VARS.URI, index_col='obsIndex')
+    engine.dispose()
+    return df
 
 def fetchProcessingDateTime(columnNames, tableName):
-    table = pd.read_sql_table(table_name=tableName, con=GLOBAL_VARS.URI, index_col='obsIndex')
+    table = fetchDataFrameFromDatabase(tableName)
     return table[columnNames[0]].iloc[0]
 
 
 def fetchDataAsText(columnNames, tableName, latestRunUTC):
     ret = ''
-    table = pd.read_sql_table(table_name=tableName, con=GLOBAL_VARS.URI, index_col='obsIndex')
+    table = fetchDataFrameFromDatabase(tableName)
     for index, row in table.iterrows():
         ret += ','.join(map(str, row.values)) + '<br>'
     return '<html><body>' + ','.join(
@@ -32,7 +36,7 @@ def fetchDataAsText(columnNames, tableName, latestRunUTC):
 
 
 def fetchDataAsDict(columnNames, tableName):
-    table = pd.read_sql_table(table_name=tableName, con=GLOBAL_VARS.URI, index_col='obsIndex')
+    table = fetchDataFrameFromDatabase(tableName)
     d = dict()
     for index, row in table.iterrows():
         r = map(str, row.values)

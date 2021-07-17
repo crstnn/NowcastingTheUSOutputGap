@@ -20,10 +20,7 @@ def create_EMX_array(arr, isEmpty=False):
     cols = 1
     numEl = rows * cols
 
-    if isEmpty:
-        array = ctypes.POINTER(ctypes.c_double)()
-    else:
-        array = arr.ctypes.data_as(ctypes.POINTER(ctypes.c_double))
+    array = arr.ctypes.data_as(ctypes.POINTER(ctypes.c_double))
 
     size = numpy.array([rows, cols]).ctypes.data_as(ctypes.POINTER(ctypes.c_int))
     allocatedSize = numEl
@@ -53,25 +50,28 @@ def performNowcast():
     monthlySpreadArgs = []
     quarterlyArgs = []
 
-    def preProcNAN(a):
-        for idx in range(len(a)):
-            if a[idx] == "#NA" or a[idx] == "":
-                a[idx] = float("nan")
-            elif not isinstance(a[idx], float):
-                a[idx] = float(a[idx])
-        return a
+    # def preProcNAN(a):
+    #     for idx in range(len(a)):
+    #         if a[idx] == "#NA" or a[idx] == "":
+    #             a[idx] = float("nan")
+    #         elif not isinstance(a[idx], float):
+    #             a[idx] = float(a[idx])
+    #     return a
 
     for col in GLOBAL_VARS.MdfColumnNames:
         t = Mdf[col].to_numpy()
         monthlyArgs.append(create_EMX_array(t))
+        print(monthlyArgs[-1])
 
     for col in GLOBAL_VARS.MSdfColumnNames:
         t = MSdf[col].to_numpy()
         monthlySpreadArgs.append(create_EMX_array(t))
+        print(monthlySpreadArgs[-1])
 
     for col in GLOBAL_VARS.QdfColumnNames:
         t = Qdf[col].to_numpy()
         quarterlyArgs.append(create_EMX_array(t))
+        print(quarterlyArgs[-1])
 
     nowcastAlg = ctypes.cdll.LoadLibrary('./codegen/dll/gap_calc/gap_calc.dll').gap_calc
 
