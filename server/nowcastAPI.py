@@ -6,10 +6,7 @@ from sqlalchemy import create_engine
 import dicttoxml
 
 app = flask.Flask(__name__)
-#
-# engine = create_engine(
-#     GLOBAL_VARS.URI,
-#     echo=False)
+
 
 @app.route('/test', methods=['GET'])
 def test():
@@ -44,7 +41,7 @@ def fetchDataAsDict(columnNames, tableName):
     return d
 
 def fetchDataAsCSV(fileName, tableName):
-    return Response(pd.read_sql_table(table_name=tableName, con=GLOBAL_VARS.URI, index_col='obsIndex').
+    return Response(fetchDataFrameFromDatabase(tableName).
                     to_csv(index=False, header=False),
                     mimetype="text/csv",
                     headers={"Content-disposition":
