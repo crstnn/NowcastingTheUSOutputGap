@@ -1,5 +1,6 @@
 import flask
 from flask import Response, jsonify, request
+from sqlalchemy.pool import NullPool
 import GLOBAL_VARS
 import pandas as pd
 from sqlalchemy import create_engine
@@ -13,7 +14,7 @@ def test():
     return 'test'
 
 def fetchDataFrameFromDatabase(tableName):
-    engine = create_engine(GLOBAL_VARS.URI, echo=False)
+    engine = create_engine(GLOBAL_VARS.URI, echo=False, poolclass=NullPool)
     df = pd.read_sql_table(table_name=tableName, con=GLOBAL_VARS.URI, index_col='obsIndex')
     engine.dispose()
     return df
