@@ -15,7 +15,7 @@ def test():
 
 def fetchDataFrameFromDatabase(tableName):
     engine = create_engine(GLOBAL_VARS.URI, echo=False, poolclass=NullPool)
-    df = pd.read_sql_table(table_name=tableName, con=GLOBAL_VARS.URI, index_col='obsIndex')
+    df = pd.read_sql_table(table_name=tableName, con=engine, index_col='obsIndex')
     engine.dispose()
     return df
 
