@@ -69,7 +69,6 @@ def fetchData(typeF, tableName, columnNames, fileName, singletonTableName, singl
             if tableName == GLOBAL_VARS.gapTableName:
                 obsDict = fetchDataAsDict(columnNames, tableName, False)
                 dictToList = sorted(list(obsDict.items()), key=lambda k: k[0])
-                print(dictToList)
                 concreteObs = dict(dictToList[:-6])
                 nowcastForecastObs = dict(dictToList[-6:])
                 d = {'latestRunUTC': latestRunUTC,
