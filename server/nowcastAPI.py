@@ -16,11 +16,13 @@ app.config['CORS_HEADERS'] = 'Content-Type'
 def test():
     return 'test'
 
+
 def fetchDataFrameFromDatabase(tableName):
     engine = create_engine(GLOBAL_VARS.URI, echo=False, poolclass=NullPool)
     df = pd.read_sql_table(table_name=tableName, con=engine, index_col='obsIndex')
     engine.dispose()
     return df
+
 
 def fetchProcessingDateTime(columnNames, tableName):
     table = fetchDataFrameFromDatabase(tableName)
@@ -36,10 +38,11 @@ def fetchDataAsText(columnNames, tableName, latestRunUTC):
         columnNames) + " || Latest Run (UTC): " + latestRunUTC + " " + '<br>' + ret + '</html></body>'
 
 
-def fetchDataAsDict(columnNames, tableName, asString = True):
+def fetchDataAsDict(columnNames, tableName, asString=True, isMonthly=True):
     table = fetchDataFrameFromDatabase(tableName)
     d = dict()
     anchorYear = 1967
+    periodicity = 0.25 if isMonthly else 0.5
     for index, row in table.iterrows():
         if asString:
             r = map(str, row.values)
@@ -47,8 +50,9 @@ def fetchDataAsDict(columnNames, tableName, asString = True):
         else:
             r = map(float, row.values)
             d[anchorYear] = dict(zip(columnNames, r))
-            anchorYear += 0.25
+            anchorYear += periodicity
     return d
+
 
 def fetchDataAsCSV(fileName, tableName):
     return Response(fetchDataFrameFromDatabase(tableName).
@@ -63,11 +67,19 @@ def fetchData(typeF, tableName, columnNames, fileName, singletonTableName, singl
         latestRunUTC = fetchProcessingDateTime(singletonTableColumnNames, singletonTableName)
         if typeF in ['json', 'xml']:
             if tableName == GLOBAL_VARS.gapTableName:
-                asString = False
+                obsDict = fetchDataAsDict(columnNames, tableName, False)
+                dictToList = sorted(list(obsDict.items()), key=lambda k: k[0])
+                print(dictToList)
+                concreteObs = dict(dictToList[:-6])
+                nowcastForecastObs = dict(dictToList[-6:])
+                d = {'latestRunUTC': latestRunUTC,
+                     'concreteObservations': concreteObs,
+                     'nowcastForecastObservations': nowcastForecastObs
+                     }
             else:
-                asString = True
-            d = {'latestRunUTC': latestRunUTC,
-                 'observations': fetchDataAsDict(columnNames, tableName, asString)}
+                d = {'latestRunUTC': latestRunUTC,
+                     'observations': fetchDataAsDict(columnNames, tableName, True)}
+
             if typeF == 'json':
                 return jsonify(d)
             elif typeF == 'xml':
