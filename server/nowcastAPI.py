@@ -1,5 +1,6 @@
 import flask
 from flask import Response, jsonify, request
+from flask_cors import CORS, cross_origin
 from sqlalchemy.pool import NullPool
 import GLOBAL_VARS
 import pandas as pd
@@ -7,6 +8,8 @@ from sqlalchemy import create_engine
 import dicttoxml
 
 app = flask.Flask(__name__)
+cors = CORS(app)
+app.config['CORS_HEADERS'] = 'Content-Type'
 
 
 @app.route('/test', methods=['GET'])
@@ -51,8 +54,7 @@ def fetchDataAsCSV(fileName, tableName):
 
 def fetchData(typeF, tableName, columnNames, fileName, singletonTableName, singletonTableColumnNames):
     if typeF != 'csv':
-        latestRunUTC = fetchProcessingDateTime(singletonTableColumnNames,
-                                               singletonTableName)
+        latestRunUTC = fetchProcessingDateTime(singletonTableColumnNames, singletonTableName)
         if typeF in ['json', 'xml']:
             d = {'latest_run_UTC': latestRunUTC,
                  'observations': fetchDataAsDict(columnNames, tableName)}
@@ -97,6 +99,7 @@ def serveQuarterlyData():
 
 
 @app.route('/time-series-data/gap/', methods=['GET'])
+@cross_origin()
 def serveGapData():
     return fetchData(typeF=request.args.get("type"),
                      tableName=GLOBAL_VARS.gapTableName,

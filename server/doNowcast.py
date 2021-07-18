@@ -15,7 +15,7 @@ def updateSingletonUpdateTime(eng, LUNdf, currUTCTimeStr):
 
 
 def doNowcast():
-    #  populateDatabase.scrape_data()
+    populateDatabase.scrape_data()
 
     currUTCTimeStr = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
 
@@ -32,8 +32,6 @@ def doNowcast():
     Qdf = pd.read_sql(GLOBAL_VARS.quarterlyDataTableName, con=engine, index_col='obsIndex',
                       coerce_float=True).sort_values('obsIndex'). \
         replace('', float('nan')).replace('#NA', float('nan')).dropna(how='all')
-
-    engine.dispose()
 
     monthlyArgs = []
     monthlySpreadArgs = []
@@ -76,6 +74,8 @@ def doNowcast():
     LUNdf = pd.DataFrame(columns=GLOBAL_VARS.LUNdfColumnNames)
 
     updateSingletonUpdateTime(engine, LUNdf, currUTCTimeStr)
+
+    engine.dispose()
 
 
 if __name__ == "__main__":
