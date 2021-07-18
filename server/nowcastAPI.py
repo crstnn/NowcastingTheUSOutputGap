@@ -63,7 +63,7 @@ def fetchData(typeF, tableName, columnNames, fileName, singletonTableName, singl
                 valAsString = False
             else:
                 valAsString = True
-            d = {'latest_run_UTC': latestRunUTC,
+            d = {'latestRunUTC': latestRunUTC,
                  'observations': fetchDataAsDict(columnNames, tableName, valAsString)}
             if typeF == 'json':
                 return jsonify(d)
