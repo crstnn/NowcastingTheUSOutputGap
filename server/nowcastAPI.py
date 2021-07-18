@@ -36,18 +36,18 @@ def fetchDataAsText(columnNames, tableName, latestRunUTC):
         columnNames) + " || Latest Run (UTC): " + latestRunUTC + " " + '<br>' + ret + '</html></body>'
 
 
-def fetchDataAsDict(columnNames, tableName, valuesAsString = True):
+def fetchDataAsDict(columnNames, tableName, asString = True):
     table = fetchDataFrameFromDatabase(tableName)
     d = dict()
     anchorYear = 1967
     for index, row in table.iterrows():
-        if valuesAsString:
+        if asString:
             r = map(str, row.values)
             d[str(index)] = dict(zip(columnNames, r))
         else:
             r = map(float, row.values)
-            anchorYear += 0.25
             d[anchorYear] = dict(zip(columnNames, r))
+            anchorYear += 0.25
     return d
 
 def fetchDataAsCSV(fileName, tableName):
@@ -63,11 +63,11 @@ def fetchData(typeF, tableName, columnNames, fileName, singletonTableName, singl
         latestRunUTC = fetchProcessingDateTime(singletonTableColumnNames, singletonTableName)
         if typeF in ['json', 'xml']:
             if tableName == GLOBAL_VARS.gapTableName:
-                valAsString = False
+                asString = False
             else:
-                valAsString = True
+                asString = True
             d = {'latestRunUTC': latestRunUTC,
-                 'observations': fetchDataAsDict(columnNames, tableName, valAsString)}
+                 'observations': fetchDataAsDict(columnNames, tableName, asString)}
             if typeF == 'json':
                 return jsonify(d)
             elif typeF == 'xml':
