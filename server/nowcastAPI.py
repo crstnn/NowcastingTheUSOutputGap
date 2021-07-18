@@ -39,12 +39,15 @@ def fetchDataAsText(columnNames, tableName, latestRunUTC):
 def fetchDataAsDict(columnNames, tableName, valuesAsString = True):
     table = fetchDataFrameFromDatabase(tableName)
     d = dict()
+    anchorYear = 1967
     for index, row in table.iterrows():
         if valuesAsString:
             r = map(str, row.values)
+            d[str(index)] = dict(zip(columnNames, r))
         else:
             r = map(float, row.values)
-        d[str(index)] = dict(zip(columnNames, r))
+            anchorYear += 0.25
+            d[anchorYear] = dict(zip(columnNames, r))
     return d
 
 def fetchDataAsCSV(fileName, tableName):
