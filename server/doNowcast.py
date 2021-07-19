@@ -77,6 +77,7 @@ def doNowcast():
 
     engine.dispose()
 
+    print("nowcast model run successful")
 
 if __name__ == "__main__":
     doNowcast()
