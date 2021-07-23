@@ -7,6 +7,8 @@ import pandas as pd
 from sqlalchemy import create_engine
 import dicttoxml
 
+ANCHOR_YEAR = 1967
+
 app = flask.Flask(__name__)
 cors = CORS(app)
 app.config['CORS_HEADERS'] = 'Content-Type'
@@ -15,6 +17,12 @@ app.config['CORS_HEADERS'] = 'Content-Type'
 @app.route('/test', methods=['GET'])
 def test():
     return 'test'
+
+
+def calculateDate(idx, isQuarterly):
+    idx += 1
+    monthDivisor = 4 if isQuarterly else 12
+    return str(ANCHOR_YEAR + (idx // monthDivisor)) + '-' + str(idx % monthDivisor)
 
 
 def fetchDataFrameFromDatabase(tableName):
@@ -38,19 +46,21 @@ def fetchDataAsText(columnNames, tableName, latestRunUTC):
         columnNames) + " || Latest Run (UTC): " + latestRunUTC + " " + '<br>' + ret + '</html></body>'
 
 
-def fetchDataAsDict(columnNames, tableName, asString=True, isMonthly=True):
+def fetchDataAsDict(columnNames, tableName, isQuarterly=True, asString=True):
     table = fetchDataFrameFromDatabase(tableName)
     d = dict()
-    anchorYear = 1967
-    periodicity = 0.25 if isMonthly else 0.5
-    for index, row in table.iterrows():
+    year = ANCHOR_YEAR
+    periodicity = (1 / 4) if isQuarterly else (1 / 12)
+    idx = 0
+    for _, row in table.iterrows():
         if asString:
             r = map(str, row.values)
-            d[str(index)] = dict(zip(columnNames, r))
+            d[calculateDate(idx, isQuarterly)] = dict(zip(columnNames, r))
         else:
             r = map(float, row.values)
-            d[anchorYear] = dict(zip(columnNames, r))
-            anchorYear += periodicity
+            d[year] = dict(zip(columnNames, r))
+            year += periodicity
+        idx += 1
     return d
 
 
@@ -66,8 +76,12 @@ def fetchData(typeF, tableName, columnNames, fileName, singletonTableName, singl
     if typeF != 'csv':
         latestRunUTC = fetchProcessingDateTime(singletonTableColumnNames, singletonTableName)
         if typeF in ['json', 'xml']:
+            isQuarterly = False
+            if tableName == GLOBAL_VARS.quarterlyDataTableName or tableName == GLOBAL_VARS.gapTableName:
+                isQuarterly = True
+
             if tableName == GLOBAL_VARS.gapTableName:
-                obsDict = fetchDataAsDict(columnNames, tableName, False)
+                obsDict = fetchDataAsDict(columnNames, tableName, isQuarterly, False)
                 dictToList = sorted(list(obsDict.items()), key=lambda k: k[0])
                 concreteObs = dict(dictToList[:-6])
                 nowcastForecastObs = dict(dictToList[-6:])
@@ -77,7 +91,7 @@ def fetchData(typeF, tableName, columnNames, fileName, singletonTableName, singl
                      }
             else:
                 d = {'latestRunUTC': latestRunUTC,
-                     'observations': fetchDataAsDict(columnNames, tableName, True)}
+                     'observations': fetchDataAsDict(columnNames, tableName, isQuarterly, True)}
 
             if typeF == 'json':
                 return jsonify(d)
@@ -128,3 +142,14 @@ def serveGapData():
                      singletonTableColumnNames=GLOBAL_VARS.LUNdfColumnNames,
                      singletonTableName=GLOBAL_VARS.latestNowcasterUpdateSingletonTableName,
                      fileName="gap")
+
+
+@app.route('/time-series-data/monthly-last-5-months/', methods=['GET'])
+@cross_origin()
+def serveMontlyDataLast5Months():
+    return fetchData(typeF=request.args.get("type"),
+                     tableName=GLOBAL_VARS.last5MonthsMonthlyResultsTableName,
+                     columnNames=GLOBAL_VARS.MdfColumnNames,
+                     singletonTableColumnNames=GLOBAL_VARS.LUNdfColumnNames,
+                     singletonTableName=GLOBAL_VARS.latestNowcasterUpdateSingletonTableName,
+                     fileName="monthlyLast5months")

@@ -64,12 +64,14 @@ def doNowcast():
     nowcasterAlg.terminate()
 
     gapdf = pd.DataFrame(columns=GLOBAL_VARS.gapdfColumnNames)
+    last5MonthsMontlyResultsdf = Mdf.tail(5)
 
     for obs_idx in range(len(outputArgs)):
         rowEntry = pd.Series(outputArgs[obs_idx], index=GLOBAL_VARS.gapdfColumnNames)
         gapdf = gapdf.append(rowEntry, ignore_index=True)
 
     gapdf.to_sql(GLOBAL_VARS.gapTableName, con=engine, if_exists='replace', index_label='obsIndex')
+    last5MonthsMontlyResultsdf.to_sql(GLOBAL_VARS.last5MonthsMonthlyResultsTableName, con=engine, if_exists='replace', index_label='obsIndex')
 
     LUNdf = pd.DataFrame(columns=GLOBAL_VARS.LUNdfColumnNames)
 
