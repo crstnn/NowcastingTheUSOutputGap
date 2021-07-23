@@ -1,3 +1,5 @@
+import numpy as np
+
 import GLOBAL_VARS
 import populateDatabase
 from sqlalchemy import create_engine
@@ -15,7 +17,7 @@ def updateSingletonUpdateTime(eng, LUNdf, currUTCTimeStr):
 
 
 def doNowcast():
-    populateDatabase.scrape_data()
+    #populateDatabase.scrape_data()
 
     currUTCTimeStr = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
 
@@ -77,10 +79,12 @@ def doNowcast():
     last4MonthsDispResultsdf["RISKSPREAD"] = pd.to_numeric(MSdf["BAA"].iloc[-4:]) - pd.to_numeric(MSdf["AAA"].iloc[-4:])
     last4MonthsDispResultsdf["UMCSENT"] = Mdf["UMCSENT"].iloc[-4:]
     last4MonthsDispResultsdf["UNRATE"] = Mdf["UNRATE"].iloc[-4:]
-    last4MonthsDispResultsdf["CPIAUCSLPERC"] = pd.to_numeric(Mdf["CPIAUCSL"].iloc[-5:]).pct_change(fill_method=None).iloc[-4:] * 100
-    last4MonthsDispResultsdf["INDPROPERC"] = pd.to_numeric(Mdf["INDPRO"].iloc[-5:]).pct_change(fill_method=None).iloc[-4:] * 100
-    last4MonthsDispResultsdf["HOUSTPERC"] = pd.to_numeric(Mdf["HOUST"].iloc[-5:]).pct_change(fill_method=None).iloc[-4:] * 100
-    last4MonthsDispResultsdf["SP500PERC"] = pd.to_numeric(Mdf["SP500"].iloc[-5:]).pct_change(fill_method=None).iloc[-4:] * 100
+    last4MonthsDispResultsdf["CPIAUCSLPERC"] = (pd.to_numeric(Mdf["CPIAUCSL"].iloc[-5:]).pct_change(fill_method=None).iloc[-4:] * 100)
+    last4MonthsDispResultsdf["INDPROPERC"] = (pd.to_numeric(Mdf["INDPRO"].iloc[-5:]).pct_change(fill_method=None).iloc[-4:] * 100)
+    last4MonthsDispResultsdf["HOUSTPERC"] = (pd.to_numeric(Mdf["HOUST"].iloc[-5:]).pct_change(fill_method=None).iloc[-4:] * 100)
+    last4MonthsDispResultsdf["SP500PERC"] = (pd.to_numeric(Mdf["SP500"].iloc[-5:]).pct_change(fill_method=None).iloc[-4:] * 100)
+
+    last4MonthsDispResultsdf = last4MonthsDispResultsdf.replace(np.NaN, "None")
 
     last4MonthsDispResultsdf.to_sql(GLOBAL_VARS.last4MonthsDispResultsTableName, con=engine, if_exists='replace', index_label='obsIndex')
 
