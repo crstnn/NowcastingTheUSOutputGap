@@ -21,7 +21,7 @@ def test():
 
 def calculateDate(idx, isQuarterly):
     monthDivisor = 4 if isQuarterly else 12
-    d = {
+    toQuarter = {
         1: 1,
         2: 4,
         3: 7,
@@ -29,7 +29,7 @@ def calculateDate(idx, isQuarterly):
     }
     if isQuarterly:
         return str(ANCHOR_YEAR + (idx // monthDivisor)) + '-' + str(
-            GLOBAL_VARS.packMonthString(d[((idx % monthDivisor) + 1)]))
+            GLOBAL_VARS.packMonthString(toQuarter[((idx % monthDivisor) + 1)]))
     else:
         return str(ANCHOR_YEAR + (idx // monthDivisor)) + '-' + str(
             GLOBAL_VARS.packMonthString((idx % monthDivisor) + 1))
@@ -61,8 +61,7 @@ def fetchDataAsDict(columnNames, tableName, isQuarterly=True, asString=True):
     d = dict()
     year = ANCHOR_YEAR
     periodicity = (1 / 4) if isQuarterly else (1 / 12)
-    idx = 0
-    for _, row in table.iterrows():
+    for idx, row in table.iterrows():
         if asString:
             r = map(str, row.values)
             d[calculateDate(idx, isQuarterly)] = dict(zip(columnNames, r))
@@ -70,7 +69,6 @@ def fetchDataAsDict(columnNames, tableName, isQuarterly=True, asString=True):
             r = map(float, row.values)
             d[year] = dict(zip(columnNames, r))
             year += periodicity
-        idx += 1
     return d
 
 
