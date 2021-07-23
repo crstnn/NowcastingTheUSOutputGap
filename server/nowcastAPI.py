@@ -167,4 +167,4 @@ def serveMontlyDataLast4Months():
                      columnNames=GLOBAL_VARS.MdfColumnNames,
                      singletonTableColumnNames=GLOBAL_VARS.LUNdfColumnNames,
                      singletonTableName=GLOBAL_VARS.latestNowcasterUpdateSingletonTableName,
-                     fileName="monthlyLast5months")
+                     fileName="monthlyLast4months")
