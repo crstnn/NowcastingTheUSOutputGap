@@ -64,7 +64,7 @@ def doNowcast():
     nowcasterAlg.terminate()
 
     gapdf = pd.DataFrame(columns=GLOBAL_VARS.gapdfColumnNames)
-    last5MonthsMontlyResultsdf = Mdf.tail(5)
+    last5MonthsMontlyResultsdf = Mdf.tail(4)
 
     for obs_idx in range(len(outputArgs)):
         rowEntry = pd.Series(outputArgs[obs_idx], index=GLOBAL_VARS.gapdfColumnNames)
