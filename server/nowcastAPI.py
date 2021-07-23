@@ -20,9 +20,19 @@ def test():
 
 
 def calculateDate(idx, isQuarterly):
-    idx += 1
     monthDivisor = 4 if isQuarterly else 12
-    return str(ANCHOR_YEAR + (idx // monthDivisor)) + '-' + str(idx % monthDivisor)
+    d = {
+        1: 1,
+        2: 4,
+        3: 7,
+        4: 10
+    }
+    if isQuarterly:
+        return str(ANCHOR_YEAR + (idx // monthDivisor)) + '-' + str(
+            GLOBAL_VARS.packMonthString(d[((idx % monthDivisor) + 1)]))
+    else:
+        return str(ANCHOR_YEAR + (idx // monthDivisor)) + '-' + str(
+            GLOBAL_VARS.packMonthString((idx % monthDivisor) + 1))
 
 
 def fetchDataFrameFromDatabase(tableName):
