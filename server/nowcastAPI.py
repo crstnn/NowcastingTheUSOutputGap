@@ -159,11 +159,11 @@ def serveGapData():
                      fileName="gap")
 
 
-@app.route('/time-series-data/monthly-last-5-months-used-in-nowcast/', methods=['GET'])
+@app.route('/time-series-data/monthly-last-4-months-used-in-nowcast/', methods=['GET'])
 @cross_origin()
-def serveMontlyDataLast5Months():
+def serveMontlyDataLast4Months():
     return fetchData(typeF=request.args.get("type"),
-                     tableName=GLOBAL_VARS.last5MonthsMonthlyResultsTableName,
+                     tableName=GLOBAL_VARS.last4MonthsMonthlyResultsTableName,
                      columnNames=GLOBAL_VARS.MdfColumnNames,
                      singletonTableColumnNames=GLOBAL_VARS.LUNdfColumnNames,
                      singletonTableName=GLOBAL_VARS.latestNowcasterUpdateSingletonTableName,
