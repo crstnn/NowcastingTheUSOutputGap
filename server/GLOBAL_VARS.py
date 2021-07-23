@@ -16,9 +16,3 @@ LUDdfColumnNames = ["latestRunUTCDateTime"]
 LUNdfColumnNames = ["latestRunUTCDateTime"]
 
 
-def packMonthString(m):
-    m_int = int(m)
-    if m_int <= 9:
-        return '0' + str(m_int)
-    else:
-        return str(m_int)

@@ -19,6 +19,13 @@ def test():
     return 'test'
 
 
+def packMonthString(m):
+    m_int = int(m)
+    if m_int <= 9:
+        return '0' + str(m_int)
+    else:
+        return str(m_int)
+
 def calculateDate(idx, isQuarterly):
     monthDivisor = 4 if isQuarterly else 12
     toQuarter = {
@@ -29,10 +36,10 @@ def calculateDate(idx, isQuarterly):
     }
     if isQuarterly:
         return str(ANCHOR_YEAR + (idx // monthDivisor)) + '-' + str(
-            GLOBAL_VARS.packMonthString(toQuarter[((idx % monthDivisor) + 1)]))
+            packMonthString(toQuarter[((idx % monthDivisor) + 1)]))
     else:
         return str(ANCHOR_YEAR + (idx // monthDivisor)) + '-' + str(
-            GLOBAL_VARS.packMonthString((idx % monthDivisor) + 1))
+            packMonthString((idx % monthDivisor) + 1))
 
 
 def fetchDataFrameFromDatabase(tableName):
@@ -152,7 +159,7 @@ def serveGapData():
                      fileName="gap")
 
 
-@app.route('/time-series-data/monthly-last-5-months/', methods=['GET'])
+@app.route('/time-series-data/monthly-last-5-months-used-in-nowcast/', methods=['GET'])
 @cross_origin()
 def serveMontlyDataLast5Months():
     return fetchData(typeF=request.args.get("type"),
