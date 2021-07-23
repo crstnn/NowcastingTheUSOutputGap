@@ -64,17 +64,27 @@ def doNowcast():
     nowcasterAlg.terminate()
 
     gapdf = pd.DataFrame(columns=GLOBAL_VARS.gapdfColumnNames)
-    last5MonthsMontlyResultsdf = Mdf.tail(4)
+    last4MonthsDispResultsdf = pd.DataFrame(columns=GLOBAL_VARS.last4MonthsDispResultsColumnNames)
 
     for obs_idx in range(len(outputArgs)):
         rowEntry = pd.Series(outputArgs[obs_idx], index=GLOBAL_VARS.gapdfColumnNames)
         gapdf = gapdf.append(rowEntry, ignore_index=True)
 
     gapdf.to_sql(GLOBAL_VARS.gapTableName, con=engine, if_exists='replace', index_label='obsIndex')
-    last5MonthsMontlyResultsdf.to_sql(GLOBAL_VARS.last4MonthsMonthlyResultsTableName, con=engine, if_exists='replace', index_label='obsIndex')
+
+    last4MonthsDispResultsdf["FEDFUNDS"] = Mdf["FEDFUNDS"].iloc[-4:]
+    last4MonthsDispResultsdf["TERMSPREAD"] = pd.to_numeric(MSdf["DGS10"].iloc[-4:]) - pd.to_numeric(MSdf["DGS1"].iloc[-4:])
+    last4MonthsDispResultsdf["RISKSPREAD"] = pd.to_numeric(MSdf["BAA"].iloc[-4:]) - pd.to_numeric(MSdf["AAA"].iloc[-4:])
+    last4MonthsDispResultsdf["UMCSENT"] = Mdf["UMCSENT"].iloc[-4:]
+    last4MonthsDispResultsdf["UNRATE"] = Mdf["UNRATE"].iloc[-4:]
+    last4MonthsDispResultsdf["CPIAUCSLPERC"] = pd.to_numeric(Mdf["CPIAUCSL"].iloc[-5:]).pct_change(fill_method=None).iloc[-4:] * 100
+    last4MonthsDispResultsdf["INDPROPERC"] = pd.to_numeric(Mdf["INDPRO"].iloc[-5:]).pct_change(fill_method=None).iloc[-4:] * 100
+    last4MonthsDispResultsdf["HOUSTPERC"] = pd.to_numeric(Mdf["HOUST"].iloc[-5:]).pct_change(fill_method=None).iloc[-4:] * 100
+    last4MonthsDispResultsdf["SP500PERC"] = pd.to_numeric(Mdf["SP500"].iloc[-5:]).pct_change(fill_method=None).iloc[-4:] * 100
+
+    last4MonthsDispResultsdf.to_sql(GLOBAL_VARS.last4MonthsDispResultsTableName, con=engine, if_exists='replace', index_label='obsIndex')
 
     LUNdf = pd.DataFrame(columns=GLOBAL_VARS.LUNdfColumnNames)
-
     updateSingletonUpdateTime(engine, LUNdf, currUTCTimeStr)
 
     engine.dispose()

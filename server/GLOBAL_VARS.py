@@ -4,7 +4,7 @@ QUANDL_API_KEY = 'REMOVED'
 monthlyDataTableName = 'monthlyData'
 monthlySpreadDataTableName = 'monthlySpreadData'
 quarterlyDataTableName = 'quarterlyData'
-last4MonthsMonthlyResultsTableName = 'monthlyDataLast4'
+last4MonthsDispResultsTableName = 'monthlyToDispDataLast4'
 latestDataUpdateSingletonTableName = 'latestDataUpdate'
 latestNowcasterUpdateSingletonTableName = 'latestNowcasterUpdate'
 gapTableName = 'gap'
@@ -14,5 +14,6 @@ QdfColumnNames = ["GDPC1"]
 gapdfColumnNames = ["gapPercentage"]
 LUDdfColumnNames = ["latestRunUTCDateTime"]
 LUNdfColumnNames = ["latestRunUTCDateTime"]
+last4MonthsDispResultsColumnNames = ["FEDFUNDS", "TERMSPREAD", "RISKSPREAD", "SP500PERC", "UMCSENT", "UNRATE", "CPIAUCSLPERC", "INDPROPERC", "HOUSTPERC"]
 
 

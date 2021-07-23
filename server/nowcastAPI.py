@@ -163,8 +163,8 @@ def serveGapData():
 @cross_origin()
 def serveMontlyDataLast4Months():
     return fetchData(typeF=request.args.get("type"),
-                     tableName=GLOBAL_VARS.last4MonthsMonthlyResultsTableName,
-                     columnNames=GLOBAL_VARS.MdfColumnNames,
+                     tableName=GLOBAL_VARS.last4MonthsDispResultsTableName,
+                     columnNames=GLOBAL_VARS.last4MonthsDispResultsColumnNames,
                      singletonTableColumnNames=GLOBAL_VARS.LUNdfColumnNames,
                      singletonTableName=GLOBAL_VARS.latestNowcasterUpdateSingletonTableName,
-                     fileName="monthlyLast4months")
+                     fileName="monthlyLast4monthsUsedForNowcastDisp")
