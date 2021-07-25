@@ -7,7 +7,7 @@ import pandas as pd
 from sqlalchemy import create_engine
 import dicttoxml
 
-ANCHOR_YEAR = 1967
+ANCHOR_YEAR = 1967.25
 
 app = flask.Flask(__name__)
 cors = CORS(app)
