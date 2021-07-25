@@ -43,6 +43,17 @@ def create_EMX_array2(arr):
     canFreeData = True
     return ctypes.pointer(DataStruct(array, size, allocatedSize, numDimensions, canFreeData))
 
+def create_EMX_array3():
+
+    array = ctypes.POINTER(ctypes.c_double)()
+
+    size_list = [0]
+    size = (ctypes.c_int * len(size_list))(*size_list)
+
+    allocatedSize = 0
+    numDimensions = 1
+    canFreeData = True
+    return ctypes.pointer(DataStruct(array, size, allocatedSize, numDimensions, canFreeData))
 
 def performNowcast():
     # populateDatabase.scrape_data()
@@ -87,17 +98,17 @@ def performNowcast():
     nowcastAlg.restype = None
 
     inputArgs = quarterlyArgs + monthlyArgs + monthlySpreadArgs
-    retVal = create_EMX_array2([])
+    retVal = create_EMX_array3()
 
 
-    for inp in inputArgs:
-        print("_________________________________________________________________________________________________")
-        print(getattr(inp.contents, "size")[0])
-        print(getattr(inp.contents, "size")[1])
-
-    for v in range(len(inputArgs)):
-        for f in inputArgs[v].contents._fields_:
-            print(getattr(inputArgs[v].contents, f[0]))
+    # for inp in inputArgs:
+    #     print("_________________________________________________________________________________________________")
+    #     print(getattr(inp.contents, "size")[0])
+    #     print(getattr(inp.contents, "size")[1])
+    #
+    # for v in range(len(inputArgs)):
+    #     for f in inputArgs[v].contents._fields_:
+    #         print(getattr(inputArgs[v].contents, f[0]))
 
     #     for i in (range(getattr(inp.contents, "size")[0])):
     #         print(getattr(inp.contents, "data")[i])
@@ -106,25 +117,14 @@ def performNowcast():
 
     print("VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV")
 
-    # print(inputArgs[0].contents._fields_)
-    # print(getattr(inputArgs[0].contents, "size"))
 
-    # for v in range(len(inputArgs)):
-    #     for f in inputArgs[v].contents._fields_:
-    #         print(getattr(inputArgs[v].contents, f[0]))
-
-    # for inp in inputArgs:
-    #     print("++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++")
-    #     print(getattr(inp.contents, "size")[0])
-    #     print(getattr(inp.contents, "size")[1])
-    #
 
     # print(inputArgs)
-    # print(getattr(retVal.contents, "size")[0])
-    # print(getattr(retVal.contents, "size")[1])
-    #
-    # for i in (range(getattr(retVal.contents, "size")[0])):
-    #     print(getattr(retVal.contents, "data")[i])
+    print(getattr(retVal.contents, "size")[0])
+    print(getattr(retVal.contents, "size")[1])
+
+    for i in (range(getattr(retVal.contents, "size")[0])):
+        print(getattr(retVal.contents, "data")[i])
 
 if __name__ == "__main__":
     performNowcast()

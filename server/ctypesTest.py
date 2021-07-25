@@ -25,6 +25,18 @@ def create_EMX_array2(arr):
     return ctypes.pointer(DataStruct(array, size, allocatedSize, numDimensions, canFreeData))
 
 
+def create_EMX_array3():
+
+    array = ctypes.POINTER(ctypes.c_double)()
+
+    size_list = [0]
+    size = (ctypes.c_int * len(size_list))(*size_list)
+
+    allocatedSize = 0
+    numDimensions = 1
+    canFreeData = True
+    return ctypes.pointer(DataStruct(array, size, allocatedSize, numDimensions, canFreeData))
+
 def create_EMX_array(arr):
     rows = len(arr)
     cols = 1
@@ -37,7 +49,7 @@ def create_EMX_array(arr):
 
     allocatedSize = numEl
     numDimensions = 2
-    canFreeData = True
+    canFreeData = False
     return ctypes.pointer(DataStruct(array, size, allocatedSize, numDimensions, canFreeData))
 
 
@@ -58,27 +70,27 @@ emx_arr = create_EMX_array(var1)
 
 retVar = []
 
-retEMX = create_EMX_array2([])
+retEMX = create_EMX_array3()
 
-print("before retEMX")
+print("before retEMX __________________________")
 print(getattr(retEMX.contents, "size")[0])
 print(getattr(retEMX.contents, "size")[1])
 
-print("\nbefore emx_arr")
+print("\nbefore emx_arr __________________________")
 print(getattr(emx_arr.contents, "size")[0])
 print(getattr(emx_arr.contents, "size")[1])
 
 nowcastAlg(emx_arr, 3, retEMX)
 
-print("\nafter retEMX")
+print("\nafter retEMX __________________________")
 print(getattr(retEMX.contents, "size")[0])
 print(getattr(retEMX.contents, "size")[1])
 
-for i in (range(getattr(retEMX.contents, "size")[0])):
-    print(getattr(retEMX.contents, "data")[i])
-
-print("\nafter emx_arr")
+print("\nafter emx_arr __________________________")
 print(getattr(emx_arr.contents, "size")[0])
 print(getattr(emx_arr.contents, "size")[1])
 
+print("\noutput")
+for i in (range(getattr(retEMX.contents, "size")[0])):
+    print(getattr(retEMX.contents, "data")[i])
 
