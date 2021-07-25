@@ -28,22 +28,8 @@ def create_EMX_array(arr):
     canFreeData = True
     return ctypes.pointer(DataStruct(array, size, allocatedSize, numDimensions, canFreeData))
 
-def create_EMX_array2(arr):
-    rows = 1
-    cols = len(arr)
-    numEl = rows * cols
 
-    array = (ctypes.c_double * len(arr))(*arr)
-
-    size_list = [rows, cols]
-    size = (ctypes.c_int * len(size_list))(*size_list)
-
-    allocatedSize = numEl
-    numDimensions = 2
-    canFreeData = True
-    return ctypes.pointer(DataStruct(array, size, allocatedSize, numDimensions, canFreeData))
-
-def create_EMX_array3():
+def create_Empty_EMX_array():
 
     array = ctypes.POINTER(ctypes.c_double)()
 
@@ -98,30 +84,9 @@ def performNowcast():
     nowcastAlg.restype = None
 
     inputArgs = quarterlyArgs + monthlyArgs + monthlySpreadArgs
-    retVal = create_EMX_array3()
-
-
-    # for inp in inputArgs:
-    #     print("_________________________________________________________________________________________________")
-    #     print(getattr(inp.contents, "size")[0])
-    #     print(getattr(inp.contents, "size")[1])
-    #
-    # for v in range(len(inputArgs)):
-    #     for f in inputArgs[v].contents._fields_:
-    #         print(getattr(inputArgs[v].contents, f[0]))
-
-    #     for i in (range(getattr(inp.contents, "size")[0])):
-    #         print(getattr(inp.contents, "data")[i])
+    retVal = create_Empty_EMX_array()
 
     nowcastAlg(*inputArgs, retVal)
-
-    print("VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV")
-
-
-
-    # print(inputArgs)
-    print(getattr(retVal.contents, "size")[0])
-    print(getattr(retVal.contents, "size")[1])
 
     for i in (range(getattr(retVal.contents, "size")[0])):
         print(getattr(retVal.contents, "data")[i])
