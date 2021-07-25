@@ -4,7 +4,6 @@ import pandas as pd
 import ctypes
 import numpy
 
-
 class DataStruct(ctypes.Structure):
     _fields_ = [
         ('data', ctypes.POINTER(ctypes.c_double)),
@@ -14,15 +13,31 @@ class DataStruct(ctypes.Structure):
         ('canFreeData', ctypes.c_bool)
     ]
 
-
-def create_EMX_array(arr, isEmpty=False):
+def create_EMX_array(arr):
     rows = len(arr)
-    cols = 1
+    cols = 0
+    numEl = rows
+
+    array = (ctypes.c_double * len(arr))(*arr)
+
+    size_list = [rows, cols]
+    size = (ctypes.c_int * len(size_list))(*size_list)
+
+    allocatedSize = numEl
+    numDimensions = 2
+    canFreeData = True
+    return ctypes.pointer(DataStruct(array, size, allocatedSize, numDimensions, canFreeData))
+
+def create_EMX_array2(arr):
+    rows = 1
+    cols = len(arr)
     numEl = rows * cols
 
-    array = arr.ctypes.data_as(ctypes.POINTER(ctypes.c_double))
+    array = (ctypes.c_double * len(arr))(*arr)
 
-    size = numpy.array([rows, cols]).ctypes.data_as(ctypes.POINTER(ctypes.c_int))
+    size_list = [rows, cols]
+    size = (ctypes.c_int * len(size_list))(*size_list)
+
     allocatedSize = numEl
     numDimensions = 2
     canFreeData = True
@@ -38,13 +53,13 @@ def performNowcast():
 
     Mdf = pd.read_sql(GLOBAL_VARS.monthlyDataTableName, con=engine, index_col='obsIndex',
                       coerce_float=True).sort_values('obsIndex').replace('', float('nan')).\
-                        replace('#NA', float('nan')).dropna(how='all')
+                        replace('#NA', float('nan')).dropna(how='all').astype(float)
     MSdf = pd.read_sql(GLOBAL_VARS.monthlySpreadDataTableName, con=engine, index_col='obsIndex',
                        coerce_float=True).sort_values('obsIndex').replace('', float('nan')).\
-                        replace('#NA', float('nan')).dropna(how='all')
+                        replace('#NA', float('nan')).dropna(how='all').astype(float)
     Qdf = pd.read_sql(GLOBAL_VARS.quarterlyDataTableName, con=engine, index_col='obsIndex',
                       coerce_float=True).sort_values('obsIndex').replace('', float('nan')).\
-        replace('#NA', float('nan')).dropna(how='all')
+        replace('#NA', float('nan')).dropna(how='all').astype(float)
 
     engine.dispose()
 
@@ -52,40 +67,64 @@ def performNowcast():
     monthlySpreadArgs = []
     quarterlyArgs = []
 
-    # def preProcNAN(a):
-    #     for idx in range(len(a)):
-    #         if a[idx] == "#NA" or a[idx] == "":
-    #             a[idx] = float("nan")
-    #         elif not isinstance(a[idx], float):
-    #             a[idx] = float(a[idx])
-    #     return a
 
     for col in GLOBAL_VARS.MdfColumnNames:
-        t = Mdf[col].to_numpy()
+        t = Mdf[col].to_list()
         monthlyArgs.append(create_EMX_array(t))
-        print(monthlyArgs[-1])
 
     for col in GLOBAL_VARS.MSdfColumnNames:
-        t = MSdf[col].to_numpy()
+        t = MSdf[col].to_list()
         monthlySpreadArgs.append(create_EMX_array(t))
-        print(monthlySpreadArgs[-1])
 
     for col in GLOBAL_VARS.QdfColumnNames:
-        t = Qdf[col].to_numpy()
+        t = Qdf[col].to_list()
         quarterlyArgs.append(create_EMX_array(t))
-        print(quarterlyArgs[-1])
+
 
     nowcastAlg = ctypes.cdll.LoadLibrary('./codegen/dll/gap_calc/gap_calc.dll').gap_calc
 
-    nowcastAlg.argtypes = [ctypes.POINTER(DataStruct) for _ in range(12)]
+    nowcastAlg.argtypes = [ctypes.POINTER(DataStruct)] * 13
     nowcastAlg.restype = None
 
-    retVal = create_EMX_array(numpy.array([]))
+    inputArgs = quarterlyArgs + monthlyArgs + monthlySpreadArgs
+    retVal = create_EMX_array2([])
 
-    nowcastAlg(*(monthlyArgs + monthlySpreadArgs + quarterlyArgs), retVal)
 
-    t = retVal
+    for inp in inputArgs:
+        print("_________________________________________________________________________________________________")
+        print(getattr(inp.contents, "size")[0])
+        print(getattr(inp.contents, "size")[1])
 
+    for v in range(len(inputArgs)):
+        for f in inputArgs[v].contents._fields_:
+            print(getattr(inputArgs[v].contents, f[0]))
+
+    #     for i in (range(getattr(inp.contents, "size")[0])):
+    #         print(getattr(inp.contents, "data")[i])
+
+    nowcastAlg(*inputArgs, retVal)
+
+    print("VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV")
+
+    # print(inputArgs[0].contents._fields_)
+    # print(getattr(inputArgs[0].contents, "size"))
+
+    # for v in range(len(inputArgs)):
+    #     for f in inputArgs[v].contents._fields_:
+    #         print(getattr(inputArgs[v].contents, f[0]))
+
+    # for inp in inputArgs:
+    #     print("++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++")
+    #     print(getattr(inp.contents, "size")[0])
+    #     print(getattr(inp.contents, "size")[1])
+    #
+
+    # print(inputArgs)
+    # print(getattr(retVal.contents, "size")[0])
+    # print(getattr(retVal.contents, "size")[1])
+    #
+    # for i in (range(getattr(retVal.contents, "size")[0])):
+    #     print(getattr(retVal.contents, "data")[i])
 
 if __name__ == "__main__":
     performNowcast()
