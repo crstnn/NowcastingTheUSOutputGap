@@ -83,10 +83,14 @@ def performNowcast():
         quarterlyArgs.append(create_EMX_array(t))
 
 
+    dir_path = os.path.dirname(os.path.realpath(__file__))
+    print(dir_path)
+
     if os.name == "nt":
         nowcastAlg = ctypes.cdll.LoadLibrary('./codegen/dll/gap_calc/gap_calc.dll').gap_calc
     elif os.name == "posix":
         nowcastAlg = ctypes.cdll.LoadLibrary('./codegen/dll/gap_calc/gap_calc.so').gap_calc
+
 
     nowcastAlg.argtypes = [ctypes.POINTER(DataStruct)] * 13
     nowcastAlg.restype = None
