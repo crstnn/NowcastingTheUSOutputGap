@@ -86,6 +86,10 @@ def performNowcast():
     dir_path = os.path.dirname(os.path.realpath(__file__))
     print(dir_path)
 
+    files = [f for f in os.listdir('.') if os.path.isfile(f)]
+    for f in files:
+        print(f)
+
     if os.name == "nt":
         nowcastAlg = ctypes.cdll.LoadLibrary('./codegen/dll/gap_calc/gap_calc.dll').gap_calc
     elif os.name == "posix":
