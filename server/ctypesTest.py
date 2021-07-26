@@ -9,10 +9,10 @@ class DataStruct(ctypes.Structure):
         ('canFreeData', ctypes.c_bool)
     ]
 
-def create_EMX_array2(arr):
-    rows = 1
-    cols = len(arr)
-    numEl = rows * cols
+def create_EMX_array(arr):
+    rows = len(arr)
+    cols = 0
+    numEl = rows
 
     array = (ctypes.c_double * len(arr))(*arr)
 
@@ -25,7 +25,7 @@ def create_EMX_array2(arr):
     return ctypes.pointer(DataStruct(array, size, allocatedSize, numDimensions, canFreeData))
 
 
-def create_EMX_array3():
+def create_Empty_EMX_array():
 
     array = ctypes.POINTER(ctypes.c_double)()
 
@@ -35,21 +35,6 @@ def create_EMX_array3():
     allocatedSize = 0
     numDimensions = 1
     canFreeData = True
-    return ctypes.pointer(DataStruct(array, size, allocatedSize, numDimensions, canFreeData))
-
-def create_EMX_array(arr):
-    rows = len(arr)
-    cols = 1
-    numEl = rows * cols
-
-    array = (ctypes.c_double * len(arr))(*arr)
-
-    size_list = [rows, cols]
-    size = (ctypes.c_int * len(size_list))(*size_list)
-
-    allocatedSize = numEl
-    numDimensions = 2
-    canFreeData = False
     return ctypes.pointer(DataStruct(array, size, allocatedSize, numDimensions, canFreeData))
 
 
@@ -70,7 +55,7 @@ emx_arr = create_EMX_array(var1)
 
 retVar = []
 
-retEMX = create_EMX_array3()
+retEMX = create_Empty_EMX_array()
 
 print("before retEMX __________________________")
 print(getattr(retEMX.contents, "size")[0])
