@@ -99,7 +99,9 @@ def performNowcast():
     inputArgs = quarterlyArgs + monthlyArgs + monthlySpreadArgs
     retVal = create_Empty_EMX_array()
 
+    print("about to run nowcasting algorithm")
     nowcastAlg(*inputArgs, retVal)
+    print("nowcasting algorithm ran")
 
     gapdf = pd.DataFrame(columns=GLOBAL_VARS.gapdfColumnNames)
 
