@@ -86,7 +86,7 @@ def performNowcast():
     dir_path = os.path.dirname(os.path.realpath(__file__))
     print(dir_path)
 
-    print([x[0] for x in os.walk(dir_path + "/codegen/dll/gap_calc")])
+    print(os.listdir(dir_path + "/codegen/dll/gap_calc"))
 
     if os.name == "nt":
         nowcastAlg = ctypes.cdll.LoadLibrary('./codegen/dll/gap_calc/gap_calc.dll').gap_calc
