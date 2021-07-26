@@ -1,0 +1,33 @@
+import numpy as np
+import pandas as pd
+import GLOBAL_VARS
+
+def updateSingletonUpdateTime(engine, currUTCTimeStr):
+    LUNdf = pd.DataFrame(columns=GLOBAL_VARS.LUNdfColumnNames)
+    dataRow = [currUTCTimeStr]
+    rowEntry = pd.Series(dataRow, index=LUNdf.columns)
+    LUNdf = LUNdf.append(rowEntry, ignore_index=True)
+    LUNdf.to_sql(GLOBAL_VARS.latestNowcasterUpdateSingletonTableName, con=engine, if_exists='replace', index_label='obsIndex')
+
+def updateLast4MonthsResults(engine, Mdf, MSdf):
+
+    last4MonthsDispResultsdf = pd.DataFrame(columns=GLOBAL_VARS.last4MonthsDispResultsColumnNames)
+    last4MonthsDispResultsdf["FEDFUNDS"] = Mdf["FEDFUNDS"].iloc[-4:]
+    last4MonthsDispResultsdf["TERMSPREAD"] = pd.to_numeric(MSdf["DGS10"].iloc[-4:]) - pd.to_numeric(
+        MSdf["DGS1"].iloc[-4:])
+    last4MonthsDispResultsdf["RISKSPREAD"] = pd.to_numeric(MSdf["BAA"].iloc[-4:]) - pd.to_numeric(MSdf["AAA"].iloc[-4:])
+    last4MonthsDispResultsdf["UMCSENT"] = Mdf["UMCSENT"].iloc[-4:]
+    last4MonthsDispResultsdf["UNRATE"] = Mdf["UNRATE"].iloc[-4:]
+    last4MonthsDispResultsdf["CPIAUCSLPERC"] = (
+                pd.to_numeric(Mdf["CPIAUCSL"].iloc[-5:]).pct_change(fill_method=None).iloc[-4:] * 100)
+    last4MonthsDispResultsdf["INDPROPERC"] = (
+                pd.to_numeric(Mdf["INDPRO"].iloc[-5:]).pct_change(fill_method=None).iloc[-4:] * 100)
+    last4MonthsDispResultsdf["HOUSTPERC"] = (
+                pd.to_numeric(Mdf["HOUST"].iloc[-5:]).pct_change(fill_method=None).iloc[-4:] * 100)
+    last4MonthsDispResultsdf["SP500PERC"] = (
+                pd.to_numeric(Mdf["SP500"].iloc[-5:]).pct_change(fill_method=None).iloc[-4:] * 100)
+
+    last4MonthsDispResultsdf = last4MonthsDispResultsdf.replace(np.NaN, "None")
+
+    last4MonthsDispResultsdf.to_sql(GLOBAL_VARS.last4MonthsDispResultsTableName, con=engine, if_exists='replace',
+                                    index_label='obsIndex')
