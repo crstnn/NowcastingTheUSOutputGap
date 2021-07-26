@@ -31,6 +31,19 @@ def create_EMX_array(arr):
     canFreeData = True
     return ctypes.pointer(DataStruct(array, size, allocatedSize, numDimensions, canFreeData))
 
+def create_EMX_array2(arr):
+    rows = len(arr)
+    numEl = rows
+
+    array = (ctypes.c_double * len(arr))(*arr)
+
+    size_list = [rows]
+    size = (ctypes.c_int * len(size_list))(*size_list)
+
+    allocatedSize = numEl
+    numDimensions = 1
+    canFreeData = True
+    return ctypes.pointer(DataStruct(array, size, allocatedSize, numDimensions, canFreeData))
 
 def create_Empty_EMX_array():
 
@@ -72,15 +85,15 @@ def performNowcast():
 
     for col in GLOBAL_VARS.MdfColumnNames:
         t = Mdf[col].to_list()
-        monthlyArgs.append(create_EMX_array(t))
+        monthlyArgs.append(create_EMX_array2(t))
 
     for col in GLOBAL_VARS.MSdfColumnNames:
         t = MSdf[col].to_list()
-        monthlySpreadArgs.append(create_EMX_array(t))
+        monthlySpreadArgs.append(create_EMX_array2(t))
 
     for col in GLOBAL_VARS.QdfColumnNames:
         t = Qdf[col].to_list()
-        quarterlyArgs.append(create_EMX_array(t))
+        quarterlyArgs.append(create_EMX_array2(t))
 
 
     if os.name == "nt":
@@ -106,6 +119,7 @@ def performNowcast():
     gapdf = pd.DataFrame(columns=GLOBAL_VARS.gapdfColumnNames)
 
     for obs_idx in range(getattr(retVal.contents, "size")[0]):
+        print(getattr(retVal.contents, "data")[obs_idx])
         rowEntry = pd.Series(getattr(retVal.contents, "data")[obs_idx], index=GLOBAL_VARS.gapdfColumnNames)
         gapdf = gapdf.append(rowEntry, ignore_index=True)
 

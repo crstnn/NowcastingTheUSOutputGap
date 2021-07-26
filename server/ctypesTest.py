@@ -1,4 +1,6 @@
 import ctypes
+import os
+
 
 class DataStruct(ctypes.Structure):
     _fields_ = [
@@ -11,16 +13,15 @@ class DataStruct(ctypes.Structure):
 
 def create_EMX_array(arr):
     rows = len(arr)
-    cols = 0
     numEl = rows
 
     array = (ctypes.c_double * len(arr))(*arr)
 
-    size_list = [rows, cols]
+    size_list = [rows]
     size = (ctypes.c_int * len(size_list))(*size_list)
 
     allocatedSize = numEl
-    numDimensions = 2
+    numDimensions = 1
     canFreeData = True
     return ctypes.pointer(DataStruct(array, size, allocatedSize, numDimensions, canFreeData))
 
@@ -38,7 +39,15 @@ def create_Empty_EMX_array():
     return ctypes.pointer(DataStruct(array, size, allocatedSize, numDimensions, canFreeData))
 
 
-nowcastAlg = ctypes.cdll.LoadLibrary('./codegen/dll/test_func/test_func.dll').test_func
+if os.name == "nt":
+    print("test_func.dll about to load")
+    nowcastAlg = ctypes.cdll.LoadLibrary('./codegen/dll/test_func/test_func.dll').test_func
+    print("test_func.dll loaded")
+elif os.name == "posix":
+    print("test_func.so about to load")
+    nowcastAlg = ctypes.cdll.LoadLibrary('./codegen/dll/test_func/test_func.so').test_func
+    print("test_func.so loaded")
+
 
 nowcastAlg.argtypes = [ctypes.POINTER(DataStruct), ctypes.c_double, ctypes.POINTER(DataStruct)]
 nowcastAlg.restype = None
