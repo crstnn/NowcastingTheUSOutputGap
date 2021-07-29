@@ -104,6 +104,8 @@ def performNowcast():
         print("gap_calc.so about to load")
         nowcastAlg = ctypes.cdll.LoadLibrary('./codegen/dll/gap_calc/gap_calc.so').gap_calc
         print("gap_calc.so loaded")
+    else:
+        raise OSError('Code invoked on the wrong operating system')
 
 
     nowcastAlg.argtypes = [ctypes.POINTER(DataStruct)] * 13
