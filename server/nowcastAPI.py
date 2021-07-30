@@ -181,7 +181,7 @@ def serveMontlyDataLast4Months():
 @cross_origin()
 def serveGapAll():
     latestRunUTC = fetchProcessingDateTime(GLOBAL_VARS.LUNdfColumnNames, GLOBAL_VARS.latestNowcasterUpdateSingletonTableName)
-    obsDict = fetchDataAsDict(GLOBAL_VARS.gapdfColumnNames, GLOBAL_VARS.gapTableName, False, False)
+    obsDict = fetchDataAsDict(GLOBAL_VARS.gapdfColumnNames, GLOBAL_VARS.gapTableName, False, True)
     dictToList = sorted(list(obsDict.items()), key=lambda k: k[0])
     concreteObs = dict(dictToList[:-6])
     nowcastForecastObs = dict(dictToList[-6:])
