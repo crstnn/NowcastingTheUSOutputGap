@@ -179,7 +179,7 @@ def serveGapAll():
     concreteObs = dict(dictToList[:-6])
     nowcastForecastObs = dict(dictToList[-6:])
     d = {'latestRunUTC': latestRunUTC,
-         'recessions': fetchDataAsDict(GLOBAL_VARS.RECSdfColumnNames, GLOBAL_VARS.recessionsDataTableName, False, False),
+         'recessions': fetchDataAsDict(GLOBAL_VARS.RECSdfColumnNames, GLOBAL_VARS.recessionsDataTableName, False, True),
          'last4MonthsTable':
              fetchDataAsDict(GLOBAL_VARS.last4MonthsDispResultsColumnNames,
                              GLOBAL_VARS.last4MonthsDispResultsTableName, False, True),
