@@ -74,6 +74,11 @@ def FREDAPIGET(serieID, apiKey, frequency, limit=FRED_OB_LIMIT, sort_order=FRED_
     req = requests.get(FREDapiBaseURL, params=parameters)
     return req
 
+def NBERAPIGET():
+    req = requests.get("http://data.nber.org/data/cycles/business_cycle_dates.json")
+    return req
+
+
 
 def QUANDLAPIGET(serieID, apiKey, obStart=OBSERVATION_START, obEnd=False):
     QUANDLapiBaseURL = 'https://www.quandl.com/api/v3/datasets/'
@@ -182,6 +187,19 @@ def get_latest_consumer_sentiment_values():
         second_latest_consumer_sentiment_date: second_latest_consumer_sentiment_value
     }
 
+def process_recession(req):
+    recs = req.json()
+    retList = []
+
+    for rec in recs:
+        if rec["peak"] != "" and int(rec["peak"][:4]) >= int(OBSERVATION_START[:4]):
+            if rec["trough"] == "":
+                rec["trough"] = None
+            retList.append([rec["peak"], rec["trough"]])
+
+    return retList
+
+
 
 def scrape_data():
     currUTCTimeStr = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
@@ -205,6 +223,8 @@ def scrape_data():
     ONE_M_R_req = FREDAPIGET(MONTHLY_SPREAD_SERIES_ID.ONE_YEAR_CONST_MATURITY_RATE, GLOBAL_VARS.FRED_API_KEY,
                              FREQUENCY_M)
 
+    RECESSION_req = NBERAPIGET()
+
     # Quarterly Data
     RGDP_req = FREDAPIGET(QUARTERLY_SERIES_ID.RGDP, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_Q)
 
@@ -216,6 +236,7 @@ def scrape_data():
     FRED_monthly_data_observations = list(map(convertFREDRequestListToObservationJSON, FRED_monthly_data))
     FRED_monthly_spread_observations = list(map(convertFREDRequestListToObservationJSON, FRED_monthly_spread_data))
     FRED_quarterly_data_observations = list(map(convertFREDRequestListToObservationJSON, FRED_quarterly_data))
+    NBER_recessions_observations = process_recession(NBERAPIGET())
 
     engine = create_engine(
         GLOBAL_VARS.URI,
@@ -225,6 +246,7 @@ def scrape_data():
     MSdf = pd.DataFrame(columns=GLOBAL_VARS.MSdfColumnNames)
     Qdf = pd.DataFrame(columns=GLOBAL_VARS.QdfColumnNames)
     LUDdf = pd.DataFrame(columns=GLOBAL_VARS.LUDdfColumnNames)
+    RECSdf = pd.DataFrame(columns=GLOBAL_VARS.RECSdfColumnNames)
 
     get_consumer_sentiment_by_year_month = process_consumer_sentiment(UMCSENT_QUANDL_req,
                                                                       get_latest_consumer_sentiment_values())
@@ -252,11 +274,17 @@ def scrape_data():
         rowEntry = pd.Series(dataRow, index=Qdf.columns)
         Qdf = Qdf.append(rowEntry, ignore_index=True)
 
+    for obs_idx in range(len(NBER_recessions_observations)):
+        rowEntry = pd.Series(NBER_recessions_observations[obs_idx], index=RECSdf.columns)
+        RECSdf = RECSdf.append(rowEntry, ignore_index=True)
+
     Mdf.to_sql(GLOBAL_VARS.monthlyDataTableName, con=engine, if_exists='replace', index_label='obsIndex')
 
     MSdf.to_sql(GLOBAL_VARS.monthlySpreadDataTableName, con=engine, if_exists='replace', index_label='obsIndex')
 
     Qdf.to_sql(GLOBAL_VARS.quarterlyDataTableName, con=engine, if_exists='replace', index_label='obsIndex')
+
+    RECSdf.to_sql(GLOBAL_VARS.recessionsDataTableName, con=engine, if_exists='replace', index_label='obsIndex')
 
     updateSingletonUpdateTime(engine, LUDdf, currUTCTimeStr)
 

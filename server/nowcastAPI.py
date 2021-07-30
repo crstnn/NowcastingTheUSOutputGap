@@ -168,3 +168,22 @@ def serveMontlyDataLast4Months():
                      singletonTableColumnNames=GLOBAL_VARS.LUNdfColumnNames,
                      singletonTableName=GLOBAL_VARS.latestNowcasterUpdateSingletonTableName,
                      fileName="monthlyLast4monthsUsedForNowcastDisp")
+
+
+@app.route('/time-series-data/gap-all-data/', methods=['GET'])
+@cross_origin()
+def serveGapAll():
+    latestRunUTC = fetchProcessingDateTime(GLOBAL_VARS.LUNdfColumnNames, GLOBAL_VARS.latestNowcasterUpdateSingletonTableName)
+    obsDict = fetchDataAsDict(GLOBAL_VARS.gapdfColumnNames, GLOBAL_VARS.gapTableName, False, False)
+    dictToList = sorted(list(obsDict.items()), key=lambda k: k[0])
+    concreteObs = dict(dictToList[:-6])
+    nowcastForecastObs = dict(dictToList[-6:])
+    d = {'latestRunUTC': latestRunUTC,
+         'recessions': fetchDataAsDict(GLOBAL_VARS.RECSdfColumnNames, GLOBAL_VARS.recessionsDataTableName, False, False),
+         'last4MonthsTable':
+             fetchDataAsDict(GLOBAL_VARS.last4MonthsDispResultsColumnNames,
+                             GLOBAL_VARS.last4MonthsDispResultsTableName, False, True),
+         'concreteObservations': concreteObs,
+         'nowcastForecastObservations': nowcastForecastObs
+         }
+    return jsonify(d)
