@@ -57,7 +57,7 @@ def fetchRecessionData():
     table = fetchDataFrameFromDatabase(GLOBAL_VARS.recessionsDataTableName)
     d = []
     for idx, row in table.iterrows():
-        r = map(lambda x: x[:4] + str(int(x[5:7])/12) if x != 'None' else x, row.values)
+        r = map(lambda x: str(int(x[:4]) + int(x[5:7])/12) if x != 'None' else x, row.values)
         d.append(dict(zip(GLOBAL_VARS.RECSdfColumnNames, r)))
     return d
 
