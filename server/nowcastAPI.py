@@ -53,6 +53,13 @@ def fetchProcessingDateTime(columnNames, tableName):
     table = fetchDataFrameFromDatabase(tableName)
     return table[columnNames[0]].iloc[0]
 
+def fetchRecessionData():
+    table = fetchDataFrameFromDatabase(GLOBAL_VARS.recessionsDataTableName)
+    d = []
+    for idx, row in table.iterrows():
+        r = map(lambda x: x[:4] + str(int(x[5:7])/12) if x != 'None' else x, row.values)
+        d.append(dict(zip(GLOBAL_VARS.RECSdfColumnNames, r)))
+    return d
 
 def fetchDataAsText(columnNames, tableName, latestRunUTC):
     ret = ''
@@ -179,7 +186,7 @@ def serveGapAll():
     concreteObs = dict(dictToList[:-6])
     nowcastForecastObs = dict(dictToList[-6:])
     d = {'latestRunUTC': latestRunUTC,
-         'recessions': fetchDataAsDict(GLOBAL_VARS.RECSdfColumnNames, GLOBAL_VARS.recessionsDataTableName, False, True),
+         'recessions': fetchRecessionData(),
          'last4MonthsTable':
              fetchDataAsDict(GLOBAL_VARS.last4MonthsDispResultsColumnNames,
                              GLOBAL_VARS.last4MonthsDispResultsTableName, False, True),
