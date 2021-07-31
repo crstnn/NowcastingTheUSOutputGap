@@ -1,7 +1,7 @@
 import flask
 from flask import Response, jsonify, request
 from flask_cors import CORS, cross_origin
-from sqlalchemy.pool import NullPool
+from sqlalchemy.pool import NullPool, QueuePool
 import GLOBAL_VARS
 import pandas as pd
 from sqlalchemy import create_engine
@@ -13,6 +13,10 @@ app = flask.Flask(__name__)
 cors = CORS(app)
 app.config['CORS_HEADERS'] = 'Content-Type'
 
+engine = create_engine(GLOBAL_VARS.URI,
+                       echo=False,
+                       pool_size=2,
+                       max_overflow=0)
 
 @app.route('/test', methods=['GET'])
 def test():
@@ -43,9 +47,7 @@ def calculateDate(idx, isQuarterly):
 
 
 def fetchDataFrameFromDatabase(tableName):
-    engine = create_engine(GLOBAL_VARS.URI, echo=False, poolclass=NullPool)
     df = pd.read_sql_table(table_name=tableName, con=engine, index_col='obsIndex')
-    engine.dispose()
     return df
 
 
