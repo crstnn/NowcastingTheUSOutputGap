@@ -17,7 +17,9 @@ engine = create_engine(GLOBAL_VARS.URI,
                        echo=False,
                        pool_size=2,
                        max_overflow=1,
-                       poolclass = QueuePool)
+                       pool_use_lifo=False,
+                       pool_pre_ping=True,
+                       poolclass=QueuePool)
 
 @app.route('/test', methods=['GET'])
 def test():
