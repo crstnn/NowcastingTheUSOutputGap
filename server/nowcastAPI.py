@@ -6,8 +6,11 @@ import GLOBAL_VARS
 import pandas as pd
 from sqlalchemy import create_engine
 import dicttoxml
+import datetime
 
 ANCHOR_YEAR = 1967.25
+
+currUTCTimeStr = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
 
 app = flask.Flask(__name__)
 cors = CORS(app)
@@ -48,6 +51,14 @@ def calculateDate(idx, isQuarterly):
         return str(ANCHOR_YEAR + (idx // monthDivisor)) + '-' + str(
             packMonthString((idx % monthDivisor) + 1))
 
+def isShiftADisplayQuarterForward(quarter):
+    d = {
+        ".0": ['01', '02', '03'],
+        ".25": ['04', '05', '06'],
+        ".5": ['07', '08', '09'],
+        ".75": ['10', '11', '12'],
+    }
+    return not currUTCTimeStr[5:7] in d[quarter]
 
 def fetchDataFrameFromDatabase(tableName):
     df = pd.read_sql_table(table_name=tableName, con=engine, index_col='obsIndex')
