@@ -44,16 +44,16 @@ def doNowcast():
         return a
 
     for col in GLOBAL_VARS.MdfColumnNames:
-        t = preProcNAN(Mdf[col].tolist())
-        monthlyArgs.append(matlab.double(t, size=(len(t), 1)))
+        monthlyList = preProcNAN(Mdf[col].tolist())
+        monthlyArgs.append(matlab.double(monthlyList, size=(len(monthlyList), 1)))
 
     for col in GLOBAL_VARS.MSdfColumnNames:
-        t = preProcNAN(MSdf[col].tolist())
-        monthlySpreadArgs.append(matlab.double(t, size=(len(t), 1)))
+        monthlySpreadList = preProcNAN(MSdf[col].tolist())
+        monthlySpreadArgs.append(matlab.double(monthlySpreadList, size=(len(monthlySpreadList), 1)))
 
     for col in GLOBAL_VARS.QdfColumnNames:
-        t = preProcNAN(Qdf[col].tolist())
-        quarterlyArgs.append(matlab.double(t, size=(len(t), 1)))
+        quarterlyList = preProcNAN(Qdf[col].tolist())
+        quarterlyArgs.append(matlab.double(quarterlyList, size=(len(quarterlyList), 1)))
 
     nowcasterAlg = nowcaster.initialize()
 
@@ -64,7 +64,7 @@ def doNowcast():
     gapdf = pd.DataFrame(columns=GLOBAL_VARS.gapdfColumnNames)
 
     for obs_idx in range(len(outputArgs)):
-        rowEntry = pd.Series(outputArgs[obs_idx], index=GLOBAL_VARS.gapdfColumnNames)
+        rowEntry = pd.Series([*outputArgs[obs_idx], obs_idx < len(quarterlyList)], index=GLOBAL_VARS.gapdfColumnNames)
         gapdf = gapdf.append(rowEntry, ignore_index=True)
 
     engine = create_engine(

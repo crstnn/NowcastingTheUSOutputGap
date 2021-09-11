@@ -31,3 +31,4 @@ def updateLast4MonthsResults(engine, Mdf, MSdf):
 
     last4MonthsDispResultsdf.to_sql(GLOBAL_VARS.last4MonthsDispResultsTableName, con=engine, if_exists='replace',
                                     index_label='obsIndex')
+
