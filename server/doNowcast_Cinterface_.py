@@ -84,16 +84,16 @@ def performNowcast():
 
 
     for col in GLOBAL_VARS.MdfColumnNames:
-        t = Mdf[col].to_list()
-        monthlyArgs.append(create_EMX_array2(t))
+        monthlyColumn = Mdf[col].to_list()
+        monthlyArgs.append(create_EMX_array2(monthlyColumn))
 
     for col in GLOBAL_VARS.MSdfColumnNames:
-        t = MSdf[col].to_list()
-        monthlySpreadArgs.append(create_EMX_array2(t))
+        monthlySpreadColumn = MSdf[col].to_list()
+        monthlySpreadArgs.append(create_EMX_array2(monthlySpreadColumn))
 
     for col in GLOBAL_VARS.QdfColumnNames:
-        t = Qdf[col].to_list()
-        quarterlyArgs.append(create_EMX_array2(t))
+        quarterlyColumn = Qdf[col].to_list()
+        quarterlyArgs.append(create_EMX_array2(quarterlyColumn))
 
 
     if os.name == "nt":
@@ -122,7 +122,7 @@ def performNowcast():
 
     for obs_idx in range(getattr(retVal.contents, "size")[0]):
         print(getattr(retVal.contents, "data")[obs_idx])
-        rowEntry = pd.Series(getattr(retVal.contents, "data")[obs_idx], index=GLOBAL_VARS.gapdfColumnNames)
+        rowEntry = pd.Series([getattr(retVal.contents, "data")[obs_idx], obs_idx < len(quarterlyColumn)-1], index=GLOBAL_VARS.gapdfColumnNames)
         gapdf = gapdf.append(rowEntry, ignore_index=True)
 
     engine = create_engine(
