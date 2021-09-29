@@ -1,5 +1,4 @@
 import numpy as np
-
 import GLOBAL_VARS
 import nowcastBase
 import populateDatabase
@@ -35,7 +34,7 @@ def doNowcast():
     monthlySpreadArgs = []
     quarterlyArgs = []
 
-    def preProcNAN(a):
+    def preProcNaN(a):
         for idx in range(len(a)):
             if a[idx] == "#NA" or a[idx] == "":
                 a[idx] = float("nan")
@@ -44,15 +43,15 @@ def doNowcast():
         return a
 
     for col in GLOBAL_VARS.MdfColumnNames:
-        monthlyColumn = preProcNAN(Mdf[col].tolist())
+        monthlyColumn = preProcNaN(Mdf[col].tolist())
         monthlyArgs.append(matlab.double(monthlyColumn, size=(len(monthlyColumn), 1)))
 
     for col in GLOBAL_VARS.MSdfColumnNames:
-        monthlySpreadColumn = preProcNAN(MSdf[col].tolist())
+        monthlySpreadColumn = preProcNaN(MSdf[col].tolist())
         monthlySpreadArgs.append(matlab.double(monthlySpreadColumn, size=(len(monthlySpreadColumn), 1)))
 
     for col in GLOBAL_VARS.QdfColumnNames:
-        quarterlyColumn = preProcNAN(Qdf[col].tolist())
+        quarterlyColumn = preProcNaN(Qdf[col].tolist())
         quarterlyArgs.append(matlab.double(quarterlyColumn, size=(len(quarterlyColumn), 1)))
 
     nowcasterAlg = nowcaster.initialize()

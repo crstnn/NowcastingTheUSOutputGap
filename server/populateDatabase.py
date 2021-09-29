@@ -79,7 +79,6 @@ def NBERAPIGET():
     return req
 
 
-
 def QUANDLAPIGET(serieID, apiKey, obStart=OBSERVATION_START, obEnd=False):
     QUANDLapiBaseURL = 'https://www.quandl.com/api/v3/datasets/'
 
