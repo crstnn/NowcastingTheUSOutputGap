@@ -10,7 +10,7 @@ import matlab
 
 
 def doNowcast():
-    #populateDatabase.scrape_data()
+    populateDatabase.scrape_data()
 
     currUTCTimeStr = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
 

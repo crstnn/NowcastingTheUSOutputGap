@@ -137,5 +137,7 @@ def performNowcast():
 
     engine.dispose()
 
+    print("nowcast model run successful")
+
 if __name__ == "__main__":
     performNowcast()
