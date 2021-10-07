@@ -1,6 +1,7 @@
 import datetime
 import GLOBAL_VARS
 import nowcastBase
+import populateDatabase
 from sqlalchemy import create_engine
 import pandas as pd
 import ctypes
@@ -58,7 +59,7 @@ def create_Empty_EMX_array():
     return ctypes.pointer(DataStruct(array, size, allocatedSize, numDimensions, canFreeData))
 
 def performNowcast():
-    # populateDatabase.scrape_data()
+    populateDatabase.scrape_data()
 
     currUTCTimeStr = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
 
