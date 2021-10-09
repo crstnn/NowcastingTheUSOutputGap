@@ -198,7 +198,14 @@ def process_recession(req):
 
     return retList
 
+def write_recession_to_database(tableName, RECSdf, engine):
 
+    NBER_recessions_observations = process_recession(NBERAPIGET())
+    for obs_idx in range(len(NBER_recessions_observations)):
+        rowEntry = pd.Series(NBER_recessions_observations[obs_idx], index=RECSdf.columns)
+        RECSdf = RECSdf.append(rowEntry, ignore_index=True)
+
+    RECSdf.to_sql(tableName, con=engine, if_exists='replace', index_label='obsIndex')
 
 def scrape_data():
     currUTCTimeStr = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
@@ -222,7 +229,6 @@ def scrape_data():
     ONE_M_R_req = FREDAPIGET(MONTHLY_SPREAD_SERIES_ID.ONE_YEAR_CONST_MATURITY_RATE, GLOBAL_VARS.FRED_API_KEY,
                              FREQUENCY_M)
 
-    RECESSION_req = NBERAPIGET()
 
     # Quarterly Data
     RGDP_req = FREDAPIGET(QUARTERLY_SERIES_ID.RGDP, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_Q)
@@ -235,7 +241,7 @@ def scrape_data():
     FRED_monthly_data_observations = list(map(convertFREDRequestListToObservationJSON, FRED_monthly_data))
     FRED_monthly_spread_observations = list(map(convertFREDRequestListToObservationJSON, FRED_monthly_spread_data))
     FRED_quarterly_data_observations = list(map(convertFREDRequestListToObservationJSON, FRED_quarterly_data))
-    NBER_recessions_observations = process_recession(NBERAPIGET())
+
 
     engine = create_engine(
         GLOBAL_VARS.URI,
@@ -273,9 +279,7 @@ def scrape_data():
         rowEntry = pd.Series(dataRow, index=Qdf.columns)
         Qdf = Qdf.append(rowEntry, ignore_index=True)
 
-    for obs_idx in range(len(NBER_recessions_observations)):
-        rowEntry = pd.Series(NBER_recessions_observations[obs_idx], index=RECSdf.columns)
-        RECSdf = RECSdf.append(rowEntry, ignore_index=True)
+
 
     Mdf.to_sql(GLOBAL_VARS.monthlyDataTableName, con=engine, if_exists='replace', index_label='obsIndex')
 
@@ -283,9 +287,7 @@ def scrape_data():
 
     Qdf.to_sql(GLOBAL_VARS.quarterlyDataTableName, con=engine, if_exists='replace', index_label='obsIndex')
 
-    RECSdf.to_sql(GLOBAL_VARS.recessionsDataTableName, con=engine, if_exists='replace', index_label='obsIndex')
-
-    RECSdf.to_sql(GLOBAL_VARS.TEMPORARYrecessionsDataTableName, con=engine, if_exists='replace', index_label='obsIndex')
+    write_recession_to_database(GLOBAL_VARS.TEMPORARYrecessionsDataTableName, RECSdf, engine)
 
     updateSingletonUpdateTime(engine, LUDdf, currUTCTimeStr)
 

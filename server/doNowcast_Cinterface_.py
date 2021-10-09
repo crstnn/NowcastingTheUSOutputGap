@@ -142,7 +142,7 @@ def performNowcast():
 
     engine.dispose()
 
-    ########################### now write to temporary table ###############################
+    ########################### write to temporary table ###############################
 
     engine = create_engine(
         GLOBAL_VARS.URI,
@@ -161,7 +161,11 @@ def performNowcast():
 
     nowcastBase.updateSingletonUpdateTime(engine, currUTCTimeStr, GLOBAL_VARS.TEMPORARYlatestNowcasterUpdateSingletonTableName)
 
+    populateDatabase.write_recession_to_database(GLOBAL_VARS.TEMPORARYrecessionsDataTableName, pd.DataFrame(columns=GLOBAL_VARS.RECSdfColumnNames), engine)
+
     engine.dispose()
+
+    ######################################################################################
 
     print("nowcast model run successful")
 
