@@ -7,6 +7,7 @@ import pandas as pd
 from sqlalchemy import create_engine
 import dicttoxml
 import datetime
+import nowcastBase
 
 ANCHOR_YEAR = 1967.25
 
@@ -24,6 +25,7 @@ engine = create_engine(GLOBAL_VARS.URI,
                        pool_pre_ping=True,
                        poolclass=QueuePool)
 
+
 @app.route('/test', methods=['GET'])
 def test():
     return 'test'
@@ -35,6 +37,7 @@ def packMonthString(m):
         return '0' + str(m_int)
     else:
         return str(m_int)
+
 
 def calculateDate(idx, isQuarterly):
     monthDivisor = 4 if isQuarterly else 12
@@ -51,6 +54,7 @@ def calculateDate(idx, isQuarterly):
         return str(int(ANCHOR_YEAR) + (idx // monthDivisor)) + '-' + str(
             packMonthString((idx % monthDivisor) + 1))
 
+
 def isShiftADisplayQuarterForward(quarter):
     d = {
         ".0": ['01', '02', '03'],
@@ -59,6 +63,7 @@ def isShiftADisplayQuarterForward(quarter):
         ".75": ['10', '11', '12'],
     }
     return not currUTCTimeStr[5:7] in d[quarter]
+
 
 def fetchDataFrameFromDatabase(tableName):
     df = pd.read_sql_table(table_name=tableName, con=engine, index_col='obsIndex')
@@ -69,13 +74,15 @@ def fetchProcessingDateTime(columnNames, tableName):
     table = fetchDataFrameFromDatabase(tableName)
     return table[columnNames[0]].iloc[0]
 
-def fetchRecessionData():
-    table = fetchDataFrameFromDatabase(GLOBAL_VARS.recessionsDataTableName)
+
+def fetchRecessionData(table=GLOBAL_VARS.recessionsDataTableName):
+    table = fetchDataFrameFromDatabase(table)
     d = []
     for idx, row in table.iterrows():
-        r = map(lambda x: str(int(x[:4]) + int(x[5:7])/12) if x != 'None' else x, row.values)
+        r = map(lambda x: str(int(x[:4]) + int(x[5:7]) / 12) if x != 'None' else x, row.values)
         d.append(dict(zip(GLOBAL_VARS.RECSdfColumnNames, r)))
     return d
+
 
 def fetchDataAsText(columnNames, tableName, latestRunUTC):
     ret = ''
@@ -196,16 +203,28 @@ def serveMontlyDataLast4Months():
 @app.route('/time-series-data/gap-all-data/', methods=['GET'])
 @cross_origin()
 def serveGapAll():
-    latestRunUTC = fetchProcessingDateTime(GLOBAL_VARS.LUNdfColumnNames, GLOBAL_VARS.latestNowcasterUpdateSingletonTableName)
-    obsDict = fetchDataAsDict(GLOBAL_VARS.gapdfColumnNames, GLOBAL_VARS.gapTableName, True, False)
+    isInUpdateState = nowcastBase.isInUpdateState
+    latestRunUTC = fetchProcessingDateTime(GLOBAL_VARS.LUNdfColumnNames,
+                                           GLOBAL_VARS.latestNowcasterUpdateSingletonTableName
+                                           if not isInUpdateState
+                                           else GLOBAL_VARS.TEMPORARYlatestNowcasterUpdateSingletonTableName)
+    obsDict = fetchDataAsDict(GLOBAL_VARS.gapdfColumnNames,
+                              GLOBAL_VARS.gapTableName
+                              if not isInUpdateState
+                              else GLOBAL_VARS.TEMPORARYgapTableName, True, False)
     dictToList = sorted(list(obsDict.items()), key=lambda k: k[0])
     concreteObs = dict(dictToList[:-6])
     nowcastForecastObs = dict(dictToList[-6:])
     d = {'latestRunUTC': latestRunUTC,
-         'recessions': fetchRecessionData(),
+         'recessions': fetchRecessionData(
+                              GLOBAL_VARS.recessionsDataTableName
+                              if not isInUpdateState
+                              else GLOBAL_VARS.TEMPORARYrecessionsDataTableName),
          'last4MonthsTable':
              fetchDataAsDict(GLOBAL_VARS.last4MonthsDispResultsColumnNames,
-                             GLOBAL_VARS.last4MonthsDispResultsTableName, False, True),
+                             GLOBAL_VARS.last4MonthsDispResultsTableName
+                             if not isInUpdateState
+                             else GLOBAL_VARS.TEMPORARYlast4MonthsDispResultsTableName, False, True),
          'concreteObservations': concreteObs,
          'nowcastForecastObservations': nowcastForecastObs
          }

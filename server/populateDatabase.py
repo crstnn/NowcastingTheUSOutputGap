@@ -285,6 +285,8 @@ def scrape_data():
 
     RECSdf.to_sql(GLOBAL_VARS.recessionsDataTableName, con=engine, if_exists='replace', index_label='obsIndex')
 
+    RECSdf.to_sql(GLOBAL_VARS.TEMPORARYrecessionsDataTableName, con=engine, if_exists='replace', index_label='obsIndex')
+
     updateSingletonUpdateTime(engine, LUDdf, currUTCTimeStr)
 
     engine.dispose()

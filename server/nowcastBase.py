@@ -2,14 +2,17 @@ import numpy as np
 import pandas as pd
 import GLOBAL_VARS
 
-def updateSingletonUpdateTime(engine, currUTCTimeStr):
+# bit flipped when nowcast is ran and serves data from temporary table.
+isInUpdateState = False
+
+def updateSingletonUpdateTime(engine, currUTCTimeStr, tableName = GLOBAL_VARS.latestNowcasterUpdateSingletonTableName):
     LUNdf = pd.DataFrame(columns=GLOBAL_VARS.LUNdfColumnNames)
     dataRow = [currUTCTimeStr]
     rowEntry = pd.Series(dataRow, index=LUNdf.columns)
     LUNdf = LUNdf.append(rowEntry, ignore_index=True)
     LUNdf.to_sql(GLOBAL_VARS.latestNowcasterUpdateSingletonTableName, con=engine, if_exists='replace', index_label='obsIndex')
 
-def updateLast4MonthsResults(engine, Mdf, MSdf):
+def updateLast4MonthsResults(engine, Mdf, MSdf, tableName = GLOBAL_VARS.last4MonthsDispResultsTableName):
 
     last4MonthsDispResultsdf = pd.DataFrame(columns=GLOBAL_VARS.last4MonthsDispResultsColumnNames)
     last4MonthsDispResultsdf["FEDFUNDS"] = Mdf["FEDFUNDS"].iloc[-4:]
@@ -29,6 +32,6 @@ def updateLast4MonthsResults(engine, Mdf, MSdf):
 
     last4MonthsDispResultsdf = last4MonthsDispResultsdf.replace(np.NaN, "None")
 
-    last4MonthsDispResultsdf.to_sql(GLOBAL_VARS.last4MonthsDispResultsTableName, con=engine, if_exists='replace',
+    last4MonthsDispResultsdf.to_sql(tableName, con=engine, if_exists='replace',
                                     index_label='obsIndex')
 

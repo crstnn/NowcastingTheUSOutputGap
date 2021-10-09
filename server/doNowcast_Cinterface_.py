@@ -61,6 +61,8 @@ def create_Empty_EMX_array():
 def performNowcast():
     populateDatabase.scrape_data()
 
+    nowcastBase.isInUpdateState = True
+
     currUTCTimeStr = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
 
     engine = create_engine(
@@ -135,6 +137,29 @@ def performNowcast():
     nowcastBase.updateLast4MonthsResults(engine, Mdf, MSdf)
 
     nowcastBase.updateSingletonUpdateTime(engine, currUTCTimeStr)
+
+    nowcastBase.isInUpdateState = False
+
+    engine.dispose()
+
+    ########################### now write to temporary table ###############################
+
+    engine = create_engine(
+        GLOBAL_VARS.URI,
+        echo=False)
+
+    gapdf = pd.DataFrame(columns=GLOBAL_VARS.gapdfColumnNames)
+
+    for obs_idx in range(getattr(retVal.contents, "size")[0]):
+        print(getattr(retVal.contents, "data")[obs_idx])
+        rowEntry = pd.Series([getattr(retVal.contents, "data")[obs_idx], obs_idx < len(quarterlyColumn)-1], index=GLOBAL_VARS.gapdfColumnNames)
+        gapdf = gapdf.append(rowEntry, ignore_index=True)
+
+    gapdf.to_sql(GLOBAL_VARS.TEMPORARYgapTableName, con=engine, if_exists='replace', index_label='obsIndex')
+
+    nowcastBase.updateLast4MonthsResults(engine, Mdf, MSdf, GLOBAL_VARS.TEMPORARYlast4MonthsDispResultsTableName)
+
+    nowcastBase.updateSingletonUpdateTime(engine, currUTCTimeStr, GLOBAL_VARS.TEMPORARYlatestNowcasterUpdateSingletonTableName)
 
     engine.dispose()
 
