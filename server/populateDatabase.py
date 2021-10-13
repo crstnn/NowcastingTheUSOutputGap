@@ -164,11 +164,9 @@ def get_latest_consumer_sentiment_values():
         consumer_sentiment_req = requests.get(Y_CHARTS_URL.UMCSENT, headers = header).text
         soup = BeautifulSoup(consumer_sentiment_req, 'lxml')
         data_panel = soup.findAll('div', class_='panel panel-data')
-        print(soup)
         for d in data_panel:
             if 'Historical Data' in d.text:
                 data_table = d.find('table', class_='table').find_all('tr')
-                print(data_table)
                 try:
                     latest_consumer_sentiment_date = str(
                         datetime.datetime.strptime(data_table[1].find('td').text, '%B %d, %Y'))[:7]
