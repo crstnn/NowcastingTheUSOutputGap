@@ -200,7 +200,17 @@ def serveMontlyDataLast4Months():
                      fileName="monthlyLast4monthsUsedForNowcastDisp")
 
 
-@app.route('/time-series-data/gap-all-data/', methods=['GET'])
+@app.route('/historical-data/gap/', methods=['GET'])
+@cross_origin()
+def serveHistoricalGapData():
+    return fetchData(typeF=request.args.get("type"),
+                     tableName=GLOBAL_VARS.last4MonthsDispResultsTableName,
+                     columnNames=GLOBAL_VARS.last4MonthsDispResultsColumnNames,
+                     singletonTableColumnNames=GLOBAL_VARS.LUNdfColumnNames,
+                     singletonTableName=GLOBAL_VARS.latestNowcasterUpdateSingletonTableName,
+                     fileName="monthlyLast4monthsUsedForNowcastDisp")
+
+@app.route('/gap-all-data/', methods=['GET'])
 @cross_origin()
 def serveGapAll():
     isInUpdateState = nowcastBase.isInUpdateState
