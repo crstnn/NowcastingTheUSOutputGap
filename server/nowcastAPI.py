@@ -9,7 +9,7 @@ import dicttoxml
 import datetime
 import nowcastBase
 
-ANCHOR_YEAR = 1967.25
+ANCHOR_YEAR = 1967.50
 
 currUTCTimeStr = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
 
