@@ -189,7 +189,7 @@ def serveGapData():
                      fileName="gap")
 
 
-@app.route('/time-series-data/monthly-last-4-months-used-in-nowcast/', methods=['GET'])
+@app.route('/time-series-data/monthly-indicators-last_4-months/', methods=['GET'])
 @cross_origin()
 def serveMontlyDataLast4Months():
     return fetchData(typeF=request.args.get("type"),
@@ -197,7 +197,7 @@ def serveMontlyDataLast4Months():
                      columnNames=GLOBAL_VARS.last4MonthsDispResultsColumnNames,
                      singletonTableColumnNames=GLOBAL_VARS.LUNdfColumnNames,
                      singletonTableName=GLOBAL_VARS.latestNowcasterUpdateSingletonTableName,
-                     fileName="monthlyLast4monthsUsedForNowcastDisp")
+                     fileName="monthly_indicators_last_4_months")
 
 
 @app.route('/historical-data/gap/', methods=['GET'])
@@ -208,7 +208,7 @@ def serveHistoricalGapData():
                      columnNames=GLOBAL_VARS.last4MonthsDispResultsColumnNames,
                      singletonTableColumnNames=GLOBAL_VARS.LUNdfColumnNames,
                      singletonTableName=GLOBAL_VARS.latestNowcasterUpdateSingletonTableName,
-                     fileName="monthlyLast4monthsUsedForNowcastDisp")
+                     fileName="historical_nowcasts")
 
 @app.route('/gap-all-data/', methods=['GET'])
 @cross_origin()
