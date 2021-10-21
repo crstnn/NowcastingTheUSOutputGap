@@ -9,7 +9,7 @@ import dicttoxml
 import datetime
 import nowcastBase
 
-ANCHOR_YEAR = 1967.50
+ANCHOR_YEAR = 1967.50  # the decimal is only the anchor for the estimates
 
 currUTCTimeStr = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
 
@@ -217,9 +217,9 @@ def serveGapAll():
     nowcastForecastObs = dict(dictToList[-6:])
     d = {'latestRunUTC': latestRunUTC,
          'recessions': fetchRecessionData(
-                              GLOBAL_VARS.recessionsDataTableName
-                              if not isInUpdateState
-                              else GLOBAL_VARS.TEMPORARYrecessionsDataTableName),
+             GLOBAL_VARS.recessionsDataTableName
+             if not isInUpdateState
+             else GLOBAL_VARS.TEMPORARYrecessionsDataTableName),
          'last4MonthsTable':
              fetchDataAsDict(GLOBAL_VARS.last4MonthsDispResultsColumnNames,
                              GLOBAL_VARS.last4MonthsDispResultsTableName
