@@ -120,7 +120,7 @@ def fetchDataAsCSV(fileName, tableName):
 def fetchData(typeF, tableName, columnNames, fileName, singletonTableName, singletonTableColumnNames):
     if typeF != 'csv':
         latestRunUTC = fetchProcessingDateTime(singletonTableColumnNames, singletonTableName)
-        if typeF in ['json', 'xml']:
+        if typeF in ['json', 'xml', False]:
             isQuarterly = False
             if tableName == GLOBAL_VARS.quarterlyDataTableName or tableName == GLOBAL_VARS.gapTableName:
                 isQuarterly = True
@@ -128,8 +128,8 @@ def fetchData(typeF, tableName, columnNames, fileName, singletonTableName, singl
             if tableName == GLOBAL_VARS.gapTableName:
                 obsDict = fetchDataAsDict(columnNames, tableName, isQuarterly, False)
                 dictToList = sorted(list(obsDict.items()), key=lambda k: k[0])
-                concreteObs = dict(dictToList[:-6])
-                nowcastForecastObs = dict(dictToList[-6:])
+                concreteObs = dict(dictToList[:-GLOBAL_VARS.numberOfNowcastedAndForecastedValues])
+                nowcastForecastObs = dict(dictToList[-GLOBAL_VARS.numberOfNowcastedAndForecastedValues:])
                 d = {'latestRunUTC': latestRunUTC,
                      'concreteObservations': concreteObs,
                      'nowcastForecastObservations': nowcastForecastObs
@@ -142,6 +142,8 @@ def fetchData(typeF, tableName, columnNames, fileName, singletonTableName, singl
                 return jsonify(d)
             elif typeF == 'xml':
                 return dicttoxml.dicttoxml(d)
+            else:  # just return dictionary
+                return d
         else:  # typeF == 'text'
             return fetchDataAsText(columnNames, tableName, latestRunUTC)
     else:  # typeF == 'csv'
@@ -153,7 +155,7 @@ def serveMontlyData():
     return fetchData(typeF=request.args.get("type"),
                      tableName=GLOBAL_VARS.monthlyDataTableName,
                      columnNames=GLOBAL_VARS.MdfColumnNames,
-                     singletonTableColumnNames=GLOBAL_VARS.LUDdfColumnNames,
+                     singletonTableColumnNames=GLOBAL_VARS.LatestUpdatedfColumnNames,
                      singletonTableName=GLOBAL_VARS.latestDataUpdateSingletonTableName,
                      fileName="monthly")
 
@@ -163,7 +165,7 @@ def serveMontlySpreadData():
     return fetchData(typeF=request.args.get("type"),
                      tableName=GLOBAL_VARS.monthlySpreadDataTableName,
                      columnNames=GLOBAL_VARS.MSdfColumnNames,
-                     singletonTableColumnNames=GLOBAL_VARS.LUDdfColumnNames,
+                     singletonTableColumnNames=GLOBAL_VARS.LatestUpdatedfColumnNames,
                      singletonTableName=GLOBAL_VARS.latestDataUpdateSingletonTableName,
                      fileName="monthly_spread")
 
@@ -173,7 +175,7 @@ def serveQuarterlyData():
     return fetchData(typeF=request.args.get("type"),
                      tableName=GLOBAL_VARS.quarterlyDataTableName,
                      columnNames=GLOBAL_VARS.QdfColumnNames,
-                     singletonTableColumnNames=GLOBAL_VARS.LUDdfColumnNames,
+                     singletonTableColumnNames=GLOBAL_VARS.LatestUpdatedfColumnNames,
                      singletonTableName=GLOBAL_VARS.latestDataUpdateSingletonTableName,
                      fileName="quarterly")
 
@@ -184,7 +186,7 @@ def serveGapData():
     return fetchData(typeF=request.args.get("type"),
                      tableName=GLOBAL_VARS.gapTableName,
                      columnNames=GLOBAL_VARS.gapdfColumnNames,
-                     singletonTableColumnNames=GLOBAL_VARS.LUNdfColumnNames,
+                     singletonTableColumnNames=GLOBAL_VARS.LatestUpdatedfColumnNames,
                      singletonTableName=GLOBAL_VARS.latestNowcasterUpdateSingletonTableName,
                      fileName="gap")
 
@@ -195,7 +197,7 @@ def serveMontlyDataLast4Months():
     return fetchData(typeF=request.args.get("type"),
                      tableName=GLOBAL_VARS.last4MonthsDispResultsTableName,
                      columnNames=GLOBAL_VARS.last4MonthsDispResultsColumnNames,
-                     singletonTableColumnNames=GLOBAL_VARS.LUNdfColumnNames,
+                     singletonTableColumnNames=GLOBAL_VARS.LatestUpdatedfColumnNames,
                      singletonTableName=GLOBAL_VARS.latestNowcasterUpdateSingletonTableName,
                      fileName="monthly_indicators_last_4_months")
 
@@ -204,38 +206,34 @@ def serveMontlyDataLast4Months():
 @cross_origin()
 def serveHistoricalGapData():
     return fetchData(typeF=request.args.get("type"),
-                     tableName=GLOBAL_VARS.last4MonthsDispResultsTableName,
-                     columnNames=GLOBAL_VARS.last4MonthsDispResultsColumnNames,
-                     singletonTableColumnNames=GLOBAL_VARS.LUNdfColumnNames,
+                     tableName=GLOBAL_VARS.gapHistoricDataTableName,
+                     columnNames=GLOBAL_VARS.gapHistoricdfColumnNames,
+                     singletonTableColumnNames=GLOBAL_VARS.LatestUpdatedfColumnNames,
                      singletonTableName=GLOBAL_VARS.latestNowcasterUpdateSingletonTableName,
                      fileName="historical_nowcasts")
+
 
 @app.route('/gap-all-data/', methods=['GET'])
 @cross_origin()
 def serveGapAll():
     isInUpdateState = nowcastBase.isInUpdateState
-    latestRunUTC = fetchProcessingDateTime(GLOBAL_VARS.LUNdfColumnNames,
-                                           GLOBAL_VARS.latestNowcasterUpdateSingletonTableName
-                                           if not isInUpdateState
-                                           else GLOBAL_VARS.TEMPORARYlatestNowcasterUpdateSingletonTableName)
-    obsDict = fetchDataAsDict(GLOBAL_VARS.gapdfColumnNames,
-                              GLOBAL_VARS.gapTableName
-                              if not isInUpdateState
-                              else GLOBAL_VARS.TEMPORARYgapTableName, True, False)
-    dictToList = sorted(list(obsDict.items()), key=lambda k: k[0])
-    concreteObs = dict(dictToList[:-6])
-    nowcastForecastObs = dict(dictToList[-6:])
-    d = {'latestRunUTC': latestRunUTC,
-         'recessions': fetchRecessionData(
-             GLOBAL_VARS.recessionsDataTableName
-             if not isInUpdateState
-             else GLOBAL_VARS.TEMPORARYrecessionsDataTableName),
-         'last4MonthsTable':
-             fetchDataAsDict(GLOBAL_VARS.last4MonthsDispResultsColumnNames,
-                             GLOBAL_VARS.last4MonthsDispResultsTableName
-                             if not isInUpdateState
-                             else GLOBAL_VARS.TEMPORARYlast4MonthsDispResultsTableName, False, True),
-         'concreteObservations': concreteObs,
-         'nowcastForecastObservations': nowcastForecastObs
-         }
-    return jsonify(d)
+    obsDict = fetchData(False, GLOBAL_VARS.gapTableName
+    if not isInUpdateState
+    else GLOBAL_VARS.TEMPORARYgapTableName,
+                        GLOBAL_VARS.gapdfColumnNames, None,
+                        GLOBAL_VARS.latestNowcasterUpdateSingletonTableName
+                        if not isInUpdateState
+                        else GLOBAL_VARS.TEMPORARYlatestNowcasterUpdateSingletonTableName,
+                        GLOBAL_VARS.LatestUpdatedfColumnNames)
+
+    d = {'recessions': fetchRecessionData(
+        GLOBAL_VARS.recessionsDataTableName
+        if not isInUpdateState
+        else GLOBAL_VARS.TEMPORARYrecessionsDataTableName),
+        'last4MonthsTable':
+            fetchDataAsDict(GLOBAL_VARS.last4MonthsDispResultsColumnNames,
+                            GLOBAL_VARS.last4MonthsDispResultsTableName
+                            if not isInUpdateState
+                            else GLOBAL_VARS.TEMPORARYlast4MonthsDispResultsTableName, False, True)
+    }
+    return jsonify({**d, **obsDict})

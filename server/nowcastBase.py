@@ -5,15 +5,16 @@ import GLOBAL_VARS
 # bit flipped when nowcast is ran and serves data from temporary table.
 isInUpdateState = False
 
-def updateSingletonUpdateTime(engine, currUTCTimeStr, tableName = GLOBAL_VARS.latestNowcasterUpdateSingletonTableName):
-    LUNdf = pd.DataFrame(columns=GLOBAL_VARS.LUNdfColumnNames)
+
+def updateSingletonUpdateTime(engine, currUTCTimeStr, tableName=GLOBAL_VARS.latestNowcasterUpdateSingletonTableName):
+    LUdf = pd.DataFrame(columns=GLOBAL_VARS.LatestUpdatedfColumnNames)
     dataRow = [currUTCTimeStr]
-    rowEntry = pd.Series(dataRow, index=LUNdf.columns)
-    LUNdf = LUNdf.append(rowEntry, ignore_index=True)
-    LUNdf.to_sql(GLOBAL_VARS.latestNowcasterUpdateSingletonTableName, con=engine, if_exists='replace', index_label='obsIndex')
+    rowEntry = pd.Series(dataRow, index=LUdf.columns)
+    LUdf = LUdf.append(rowEntry, ignore_index=True)
+    LUdf.to_sql(tableName, con=engine, if_exists='replace', index_label='obsIndex')
 
-def updateLast4MonthsResults(engine, Mdf, MSdf, tableName = GLOBAL_VARS.last4MonthsDispResultsTableName):
 
+def updateLast4MonthsResults(engine, Mdf, MSdf, tableName=GLOBAL_VARS.last4MonthsDispResultsTableName):
     last4MonthsDispResultsdf = pd.DataFrame(columns=GLOBAL_VARS.last4MonthsDispResultsColumnNames)
     last4MonthsDispResultsdf["FEDFUNDS"] = Mdf["FEDFUNDS"].iloc[-4:]
     last4MonthsDispResultsdf["TERMSPREAD"] = pd.to_numeric(MSdf["DGS10"].iloc[-4:]) - pd.to_numeric(
@@ -22,16 +23,38 @@ def updateLast4MonthsResults(engine, Mdf, MSdf, tableName = GLOBAL_VARS.last4Mon
     last4MonthsDispResultsdf["UMCSENT"] = Mdf["UMCSENT"].iloc[-4:]
     last4MonthsDispResultsdf["UNRATE"] = Mdf["UNRATE"].iloc[-4:]
     last4MonthsDispResultsdf["CPIAUCSLPERC"] = (
-                pd.to_numeric(Mdf["CPIAUCSL"].iloc[-5:]).pct_change(fill_method=None).iloc[-4:] * 100)
+            pd.to_numeric(Mdf["CPIAUCSL"].iloc[-5:]).pct_change(fill_method=None).iloc[-4:] * 100)
     last4MonthsDispResultsdf["INDPROPERC"] = (
-                pd.to_numeric(Mdf["INDPRO"].iloc[-5:]).pct_change(fill_method=None).iloc[-4:] * 100)
+            pd.to_numeric(Mdf["INDPRO"].iloc[-5:]).pct_change(fill_method=None).iloc[-4:] * 100)
     last4MonthsDispResultsdf["HOUSTPERC"] = (
-                pd.to_numeric(Mdf["HOUST"].iloc[-5:]).pct_change(fill_method=None).iloc[-4:] * 100)
+            pd.to_numeric(Mdf["HOUST"].iloc[-5:]).pct_change(fill_method=None).iloc[-4:] * 100)
     last4MonthsDispResultsdf["SP500PERC"] = (
-                pd.to_numeric(Mdf["SP500"].iloc[-5:]).pct_change(fill_method=None).iloc[-4:] * 100)
+            pd.to_numeric(Mdf["SP500"].iloc[-5:]).pct_change(fill_method=None).iloc[-4:] * 100)
 
     last4MonthsDispResultsdf = last4MonthsDispResultsdf.replace(np.NaN, "None")
 
     last4MonthsDispResultsdf.to_sql(tableName, con=engine, if_exists='replace',
                                     index_label='obsIndex')
 
+
+def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLOBAL_VARS.gapHistoricDataTableName):
+    dateUTC = currUTCTimeStr[:10]
+
+    def doesTableExist():
+        if not engine.has_table(GLOBAL_VARS.gapHistoricDataTableName): return False
+
+    def isNewQuarter():
+        return True
+
+    if not doesTableExist() or isNewQuarter():
+        pd.DataFrame(columns=GLOBAL_VARS.gapHistoricdfColumnNames) \
+            .to_sql(con=engine, name=GLOBAL_VARS.gapHistoricDataTableName, if_exists='replace', index_label='obsIndex')
+
+
+    historicNowcastsdf = pd.read_sql(GLOBAL_VARS.gapHistoricDataTableName, con=engine, index_col='obsIndex',
+                                     coerce_float=True).sort_values('obsIndex')
+
+    dataRow = [dateUTC, gapdf[GLOBAL_VARS.gapdfColumnNames[0]][gapdf.index[-GLOBAL_VARS.numberOfNowcastedAndForecastedValues]]]
+    rowEntry = pd.Series(dataRow, index=historicNowcastsdf.columns)
+    LUdf = historicNowcastsdf.append(rowEntry, ignore_index=True)
+    LUdf.to_sql(tableName, con=engine, if_exists='replace', index_label='obsIndex')

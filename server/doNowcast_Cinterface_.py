@@ -136,7 +136,9 @@ def performNowcast():
 
     nowcastBase.updateLast4MonthsResults(engine, Mdf, MSdf)
 
-    nowcastBase.updateSingletonUpdateTime(engine, currUTCTimeStr)
+    nowcastBase.updateSingletonUpdateTime(engine, currUTCTimeStr, GLOBAL_VARS.latestNowcasterUpdateSingletonTableName)
+
+    #nowcastBase.updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf)
 
     nowcastBase.isInUpdateState = False
 

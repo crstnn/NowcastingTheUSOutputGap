@@ -12,6 +12,8 @@ import matlab
 def doNowcast():
     populateDatabase.scrape_data()
 
+    nowcastBase.isInUpdateState = True
+
     currUTCTimeStr = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
 
     engine = create_engine(
@@ -74,9 +76,35 @@ def doNowcast():
 
     nowcastBase.updateLast4MonthsResults(engine, Mdf, MSdf)
 
-    nowcastBase.updateSingletonUpdateTime(engine, currUTCTimeStr)
+    nowcastBase.updateSingletonUpdateTime(engine, currUTCTimeStr, GLOBAL_VARS.latestNowcasterUpdateSingletonTableName)
+
+    nowcastBase.isInUpdateState = False
 
     engine.dispose()
+
+    ########################### write to temporary table ###############################
+
+    engine = create_engine(
+        GLOBAL_VARS.URI,
+        echo=False)
+
+    gapdf = pd.DataFrame(columns=GLOBAL_VARS.gapdfColumnNames)
+
+    for obs_idx in range(len(outputArgs)):
+        rowEntry = pd.Series([*outputArgs[obs_idx], obs_idx < len(quarterlyColumn)-1], index=GLOBAL_VARS.gapdfColumnNames)
+        gapdf = gapdf.append(rowEntry, ignore_index=True)
+
+    gapdf.to_sql(GLOBAL_VARS.TEMPORARYgapTableName, con=engine, if_exists='replace', index_label='obsIndex')
+
+    nowcastBase.updateLast4MonthsResults(engine, Mdf, MSdf, GLOBAL_VARS.TEMPORARYlast4MonthsDispResultsTableName)
+
+    nowcastBase.updateSingletonUpdateTime(engine, currUTCTimeStr, GLOBAL_VARS.TEMPORARYlatestNowcasterUpdateSingletonTableName)
+
+    populateDatabase.write_recession_to_database(GLOBAL_VARS.TEMPORARYrecessionsDataTableName, pd.DataFrame(columns=GLOBAL_VARS.RECSdfColumnNames), engine)
+
+    engine.dispose()
+
+    ######################################################################################
 
     print("nowcast model run successful")
 

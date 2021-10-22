@@ -8,6 +8,7 @@ import pandas as pd
 import numpy as np
 import calendar
 import GLOBAL_VARS
+import nowcastBase
 
 DATE_TODAY = datetime.date.today()
 
@@ -51,12 +52,6 @@ convertFREDRequestListToObservationJSON = lambda o: o.json()['observations']
 getCurrFREDObservationList = lambda ob_idx: lambda o: o[ob_idx]['value'] if ob_idx < len(o) and o[ob_idx][
     'value'] != '.' else ''
 getQUANDLData = lambda q: q.json()['dataset']['data']
-
-def updateSingletonUpdateTime(eng, LUDdf, currUTCTimeStr):
-    dataRow = [currUTCTimeStr]
-    rowEntry = pd.Series(dataRow, index=LUDdf.columns)
-    LUDdf = LUDdf.append(rowEntry, ignore_index=True)
-    LUDdf.to_sql(GLOBAL_VARS.latestDataUpdateSingletonTableName, con=eng, if_exists='replace', index_label='obsIndex')
 
 
 def FREDAPIGET(serieID, apiKey, frequency, limit=FRED_OB_LIMIT, sort_order=FRED_OB_ORD, obStart=OBSERVATION_START):
@@ -253,7 +248,6 @@ def scrape_data():
     Mdf = pd.DataFrame(columns=GLOBAL_VARS.MdfColumnNames)
     MSdf = pd.DataFrame(columns=GLOBAL_VARS.MSdfColumnNames)
     Qdf = pd.DataFrame(columns=GLOBAL_VARS.QdfColumnNames)
-    LUDdf = pd.DataFrame(columns=GLOBAL_VARS.LUDdfColumnNames)
     RECSdf = pd.DataFrame(columns=GLOBAL_VARS.RECSdfColumnNames)
 
     get_consumer_sentiment_by_year_month = process_consumer_sentiment(UMCSENT_QUANDL_req,
@@ -292,7 +286,7 @@ def scrape_data():
 
     write_recession_to_database(GLOBAL_VARS.TEMPORARYrecessionsDataTableName, RECSdf, engine)
 
-    updateSingletonUpdateTime(engine, LUDdf, currUTCTimeStr)
+    nowcastBase.updateSingletonUpdateTime(engine, currUTCTimeStr, GLOBAL_VARS.latestDataUpdateSingletonTableName)
 
     engine.dispose()
 

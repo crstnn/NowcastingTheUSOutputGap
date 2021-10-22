@@ -13,14 +13,16 @@ latestDataUpdateSingletonTableName = 'latestDataUpdate'
 recessionsDataTableName = "recessionsData"
 gapTableName = 'gap'
 TEMPORARYgapTableName = 'temporaryGap'
+gapHistoricDataTableName = 'gapHistoric'
 MdfColumnNames = ["FEDFUNDS", "UMCSENT", "UNRATE", "CPIAUCSL", "INDPRO", "HOUST", "SP500"]
 MSdfColumnNames = ["BAA", "AAA", "DGS10", "DGS1"]
 QdfColumnNames = ["GDPC1"]
 gapdfColumnNames = ["gapPercentage", "isRealized"]
-LUDdfColumnNames = ["latestRunUTCDateTime"]
-LUNdfColumnNames = ["latestRunUTCDateTime"]
+LatestUpdatedfColumnNames = ["latestRunUTCDateTime"]
 RECSdfColumnNames = ["peakDate", "troughDate"]
 last4MonthsDispResultsColumnNames = ["FEDFUNDS", "TERMSPREAD", "RISKSPREAD", "SP500PERC", "UMCSENT", "UNRATE", "CPIAUCSLPERC", "INDPROPERC", "HOUSTPERC"]
+gapHistoricdfColumnNames = ["date", "gapPercentage", "isDaysFinalEstimate"]
 
+numberOfNowcastedAndForecastedValues = 6
 
 
