@@ -63,19 +63,16 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
     historicNowcastsdf = pd.read_sql(GLOBAL_VARS.gapHistoricDataTableName, con=engine, index_col='obsIndex',
                                      coerce_float=True).sort_values('obsIndex')
 
-    print(historicNowcastsdf)
 
     dataRow = [dateUTC, gapdf[GLOBAL_VARS.gapdfColumnNames[0]][gapdf.index[-GLOBAL_VARS.numberOfNowcastedAndForecastedValues]], True]
 
     if dateUTC not in getattr(historicNowcastsdf, GLOBAL_VARS.gapHistoricdfColumnNames[0]).values:
-        print("date not currently on table")
         rowEntry = pd.Series(dataRow, index=historicNowcastsdf.columns)
         historicNowcastsdf = historicNowcastsdf.append(rowEntry, ignore_index=True)
-        print(rowEntry)
+
     else:
-        print("date currently on table. Therefore replaced")
+
         historicNowcastsdf[getattr(historicNowcastsdf, GLOBAL_VARS.gapHistoricdfColumnNames[0]) == dateUTC[:7]] = dataRow
-        print(getattr(historicNowcastsdf, GLOBAL_VARS.gapHistoricdfColumnNames[0]) == dateUTC)
 
     historicNowcastsdf.to_sql(tableName, con=engine, if_exists='replace', index_label='obsIndex')
 
