@@ -65,7 +65,7 @@ def doNowcast():
     gapdf = pd.DataFrame(columns=GLOBAL_VARS.gapdfColumnNames)
 
     for obs_idx in range(len(outputArgs)):
-        rowEntry = pd.Series([*outputArgs[obs_idx], bool(obs_idx < len(quarterlyColumn)-1)], index=GLOBAL_VARS.gapdfColumnNames)
+        rowEntry = pd.Series([*outputArgs[obs_idx], obs_idx < len(quarterlyColumn)-1], index=GLOBAL_VARS.gapdfColumnNames)
         gapdf = gapdf.append(rowEntry, ignore_index=True)
 
     engine = create_engine(
