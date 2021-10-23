@@ -39,20 +39,20 @@ def updateLast4MonthsResults(engine, Mdf, MSdf, tableName=GLOBAL_VARS.last4Month
 
 def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLOBAL_VARS.gapHistoricalDataTableName, singletonTableName=GLOBAL_VARS.latestHistoricNowcastsSingletonTableName):
     dateUTC = currUTCTimeStr[:10]
+    currentNowcastPeriod = gapdf.index[-GLOBAL_VARS.numberOfNowcastedAndForecastedValues]
 
     def doesTableExist(tN):
         return engine.has_table(tN)
 
     if doesTableExist(singletonTableName):
-        timeOfLastUpdateUTC = pd.read_sql(singletonTableName, con=engine,
-                                          index_col='obsIndex')[GLOBAL_VARS.latestUpdatedfColumnNames[0]].iloc[0][:10]
+        yearAndQuarterOfLastUpdateUTC = float(pd.read_sql(singletonTableName, con=engine,
+                                          index_col='obsIndex')[GLOBAL_VARS.latestUpdatedfColumnNames[0]].iloc[0])
     else:  # only necessary on setup
-        timeOfLastUpdateUTC = "0000-00-00"
+        yearAndQuarterOfLastUpdateUTC = -1
 
     def isNewQuarter():
-        monthOfLastUpdateUTC = int(timeOfLastUpdateUTC[5:7])
-        currentMonth = int(dateUTC[5:7])
-        return currentMonth in [1, 5, 9] and currentMonth > monthOfLastUpdateUTC
+        return currentNowcastPeriod > yearAndQuarterOfLastUpdateUTC
+
 
     if not doesTableExist(tableName) or isNewQuarter():
         pd.DataFrame(columns=GLOBAL_VARS.gapHistoricaldfColumnNames).set_index('date') \
@@ -61,7 +61,6 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
     historicNowcastsdf = pd.read_sql(tableName, con=engine, index_col='date',
                                      coerce_float=True)
 
-
     dataRow = [gapdf[GLOBAL_VARS.gapdfColumnNames[1]][gapdf.index[-GLOBAL_VARS.numberOfNowcastedAndForecastedValues]], True]
 
     historicNowcastsdf.loc[dateUTC] = dataRow
@@ -69,4 +68,4 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
 
     historicNowcastsdf.to_sql(tableName, con=engine, if_exists='replace')
 
-    updateSingletonUpdateTime(engine, currUTCTimeStr, singletonTableName)
+    updateSingletonUpdateTime(engine, str(currentNowcastPeriod), singletonTableName)
