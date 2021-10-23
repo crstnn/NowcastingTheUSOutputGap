@@ -108,6 +108,15 @@ def fetchDataAsDict(columnNames, tableName, isQuarterly=True, asString=True):
             year += periodicity
     return d
 
+def fetchDataAsDict2(columnNames, tableName):
+    table = fetchDataFrameFromDatabase(tableName)
+    d = dict()
+    for idx, row in table.iterrows():
+        r = list(map(str, row.values))
+        d[r[0]] = dict(zip(columnNames[1:], r[1:]))
+
+    return d
+
 
 def fetchDataAsCSV(fileName, tableName):
     return Response(fetchDataFrameFromDatabase(tableName).
@@ -219,14 +228,6 @@ def serveGapAll():
                             if not isInUpdateState
                             else GLOBAL_VARS.latestNowcasterUpdateSingletonTableName)
 
-    historicalObsDict = fetchData(False, GLOBAL_VARS.gapHistoricalDataTableName
-                            if not isInUpdateState
-                            else GLOBAL_VARS.gapHistoricalDataTableName,
-                        GLOBAL_VARS.gapHistoricaldfColumnNames, None,
-                        GLOBAL_VARS.latestHistoricNowcastsSingletonTableName
-                            if not isInUpdateState
-                            else GLOBAL_VARS.latestHistoricNowcastsSingletonTableName)
-
     d = {'recessions': fetchRecessionData(
                         GLOBAL_VARS.recessionsDataTableName
                         if not isInUpdateState
@@ -237,4 +238,8 @@ def serveGapAll():
                             if not isInUpdateState
                             else GLOBAL_VARS.TEMPORARYlast4MonthsDispResultsTableName, False, True)
     }
-    return jsonify({**d, **obsDict, 'historicalNowcasts': historicalObsDict})
+    return jsonify({**d, **obsDict, 'historicalNowcasts':
+                        {'latestRunUTC': fetchProcessingDateTime(GLOBAL_VARS.latestUpdatedfColumnNames, GLOBAL_VARS.
+                                                             latestHistoricNowcastsSingletonTableName),
+                        'observations': fetchDataAsDict2(GLOBAL_VARS.gapHistoricaldfColumnNames,
+                                                         GLOBAL_VARS.gapHistoricalDataTableName)}})
