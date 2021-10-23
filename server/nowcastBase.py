@@ -40,8 +40,8 @@ def updateLast4MonthsResults(engine, Mdf, MSdf, tableName=GLOBAL_VARS.last4Month
 def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLOBAL_VARS.gapHistoricalDataTableName, singletonTableName=GLOBAL_VARS.latestHistoricNowcastsSingletonTableName):
     dateUTC = currUTCTimeStr[:10]
 
-    def doesTableExist(tableName):
-        return engine.has_table(tableName)
+    def doesTableExist(tN):
+        return engine.has_table(tN)
 
     if doesTableExist(singletonTableName):
         timeOfLastUpdateUTC = pd.read_sql(singletonTableName, con=engine,
