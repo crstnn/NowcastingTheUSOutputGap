@@ -10,7 +10,7 @@ import calendar
 import GLOBAL_VARS
 import nowcastBase
 
-DATE_TODAY = datetime.date.today()
+DATE_TODAY = datetime.datetime.utcnow()
 
 FREQUENCY_M = 'm'
 FREQUENCY_Q = 'q'
@@ -54,7 +54,7 @@ getCurrFREDObservationList = lambda ob_idx: lambda o: o[ob_idx]['value'] if ob_i
 getQUANDLData = lambda q: q.json()['dataset']['data']
 
 
-def FREDAPIGET(serieID, apiKey, frequency, limit=FRED_OB_LIMIT, sort_order=FRED_OB_ORD, obStart=OBSERVATION_START):
+def FREDAPIGET(serieID, apiKey, frequency, limit=FRED_OB_LIMIT, sort_order=FRED_OB_ORD, obStart=GLOBAL_VARS.OBSERVATION_START):
     parameters = {
         'series_id': serieID,
         'api_key': apiKey,
@@ -74,7 +74,7 @@ def NBERAPIGET():
     return req
 
 
-def QUANDLAPIGET(serieID, apiKey, obStart=OBSERVATION_START, obEnd=False):
+def QUANDLAPIGET(serieID, apiKey, obStart=GLOBAL_VARS.OBSERVATION_START, obEnd=False):
     QUANDLapiBaseURL = 'https://www.quandl.com/api/v3/datasets/'
 
     parameters = {
@@ -154,7 +154,10 @@ def get_latest_consumer_sentiment_values():
     header = {
         "User-Agent": "Monzilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/50.0.2661.75 Safari/537.36"
     }
-    latest_consumer_sentiment_date = latest_consumer_sentiment_value = second_latest_consumer_sentiment_date = second_latest_consumer_sentiment_value = None
+    latest_consumer_sentiment_date = \
+        latest_consumer_sentiment_value = \
+        second_latest_consumer_sentiment_date = \
+        second_latest_consumer_sentiment_value = None
     try:
         consumer_sentiment_req = requests.get(Y_CHARTS_URL.UMCSENT, headers = header).text
         soup = BeautifulSoup(consumer_sentiment_req, 'lxml')
@@ -189,7 +192,7 @@ def process_recession(req):
     retList = []
 
     for rec in recs:
-        if rec["peak"] != "" and int(rec["peak"][:4]) >= int(OBSERVATION_START[:4]):
+        if rec["peak"] != "" and int(rec["peak"][:4]) >= int(GLOBAL_VARS.OBSERVATION_START[:4]):
             if rec["trough"] == "":
                 rec["trough"] = None
             retList.append([rec["peak"], rec["trough"]])
@@ -206,7 +209,6 @@ def write_recession_to_database(tableName, RECSdf, engine):
     RECSdf.to_sql(tableName, con=engine, if_exists='replace', index_label='obsIndex')
 
 def scrape_data():
-    currUTCTimeStr = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
 
     # Monthly Data
     FEDFUNDS_req = FREDAPIGET(MONTHLY_SERIES_ID.EFFECTIVE_FED_FUND_RATE, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
@@ -217,7 +219,7 @@ def scrape_data():
     HOUST_req = FREDAPIGET(MONTHLY_SERIES_ID.HOUSING_STARTS, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
 
     UMCSENT_QUANDL_req = QUANDLAPIGET(MONTHLY_SERIES_QUANDL_ID.CONSUMER_SENTIMENT, GLOBAL_VARS.QUANDL_API_KEY,
-                                      OBSERVATION_START)
+                                      GLOBAL_VARS.OBSERVATION_START)
 
     # Monthly Spread Data
     BAA_CORP_B_req = FREDAPIGET(MONTHLY_SPREAD_SERIES_ID.BAA_CORP_BOND, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
@@ -253,40 +255,44 @@ def scrape_data():
     get_consumer_sentiment_by_year_month = process_consumer_sentiment(UMCSENT_QUANDL_req,
                                                                       get_latest_consumer_sentiment_values())
     get_s_and_p_500_by_str_date = process_SANDP500()
-    curr_year_month = OBSERVATION_START[:7]
+    year_month_t = GLOBAL_VARS.OBSERVATION_START[:7]
 
     for obs_idx in range(
-            ((int(str(DATE_TODAY)[:4]) - int(str(OBSERVATION_START)[:4])) * 12 + int(str(DATE_TODAY)[5:7]))):
-        dataRow = (list(map(getCurrFREDObservationList(obs_idx), FRED_monthly_data_observations[:1])) +
-                   [get_consumer_sentiment_by_year_month[0](curr_year_month)] + list(
+            ((int(str(DATE_TODAY)[:4]) - int(str(GLOBAL_VARS.OBSERVATION_START)[:4])) * 12 + int(str(DATE_TODAY)[5:7]))):
+        dataRow = ([year_month_t] + list(map(getCurrFREDObservationList(obs_idx), FRED_monthly_data_observations[:1])) +
+                   [get_consumer_sentiment_by_year_month[0](year_month_t)] + list(
                     map(getCurrFREDObservationList(obs_idx), FRED_monthly_data_observations[1:])) +
-                   [get_s_and_p_500_by_str_date(curr_year_month)])
+                   [get_s_and_p_500_by_str_date(year_month_t)])
         rowEntry = pd.Series(dataRow, index=Mdf.columns)
         Mdf = Mdf.append(rowEntry, ignore_index=True)
-        curr_year_month = increment_month_date(curr_year_month)
+        year_month_t = increment_month_date(year_month_t)
 
+    year_month_t = GLOBAL_VARS.OBSERVATION_START[:7]
     observation_length = max(len(ds) for ds in (FRED_monthly_spread_observations))
     for obs_idx in range(observation_length):
-        dataRow = (list(map(getCurrFREDObservationList(obs_idx), FRED_monthly_spread_observations)))
+        dataRow = ([year_month_t] + list(map(getCurrFREDObservationList(obs_idx), FRED_monthly_spread_observations)))
         rowEntry = pd.Series(dataRow, index=MSdf.columns)
         MSdf = MSdf.append(rowEntry, ignore_index=True)
+        year_month_t = increment_month_date(year_month_t)
 
+    year_quarter = int(GLOBAL_VARS.OBSERVATION_START[:4])
     for obs_idx in range(max(len(ds) for ds in FRED_quarterly_data_observations)):
-        dataRow = (list(map(getCurrFREDObservationList(obs_idx), FRED_quarterly_data_observations)))
+        dataRow = ([year_quarter] + list(map(getCurrFREDObservationList(obs_idx), FRED_quarterly_data_observations)))
         rowEntry = pd.Series(dataRow, index=Qdf.columns)
         Qdf = Qdf.append(rowEntry, ignore_index=True)
+        year_quarter += 0.25
 
 
 
-    Mdf.to_sql(GLOBAL_VARS.monthlyDataTableName, con=engine, if_exists='replace', index_label='obsIndex')
+    Mdf.to_sql(GLOBAL_VARS.monthlyDataTableName, con=engine, if_exists='replace', index=False)
 
-    MSdf.to_sql(GLOBAL_VARS.monthlySpreadDataTableName, con=engine, if_exists='replace', index_label='obsIndex')
+    MSdf.to_sql(GLOBAL_VARS.monthlySpreadDataTableName, con=engine, if_exists='replace', index=False)
 
-    Qdf.to_sql(GLOBAL_VARS.quarterlyDataTableName, con=engine, if_exists='replace', index_label='obsIndex')
+    Qdf.to_sql(GLOBAL_VARS.quarterlyDataTableName, con=engine, if_exists='replace', index=False)
 
     write_recession_to_database(GLOBAL_VARS.TEMPORARYrecessionsDataTableName, RECSdf, engine)
 
-    nowcastBase.updateSingletonUpdateTime(engine, currUTCTimeStr, GLOBAL_VARS.latestDataUpdateSingletonTableName)
+    nowcastBase.updateSingletonUpdateTime(engine, DATE_TODAY, GLOBAL_VARS.latestDataUpdateSingletonTableName)
 
     engine.dispose()
 

@@ -65,18 +65,21 @@ def isShiftADisplayQuarterForward(quarter):
     return not currUTCTimeStr[5:7] in d[quarter]
 
 
-def fetchDataFrameFromDatabase(tableName):
-    df = pd.read_sql_table(table_name=tableName, con=engine, index_col='obsIndex')
+def fetchDataFrameFromDatabase(tableName, isGenericIndex = False):
+    if isGenericIndex:
+        df = pd.read_sql_table(table_name=tableName, con=engine, index_col='obsIndex')
+    else:
+        df = pd.read_sql_table(table_name=tableName, con=engine)
     return df
 
 
 def fetchProcessingDateTime(columnNames, tableName):
-    table = fetchDataFrameFromDatabase(tableName)
+    table = fetchDataFrameFromDatabase(tableName, True)
     return table[columnNames[0]].iloc[0]
 
 
 def fetchRecessionData(table=GLOBAL_VARS.recessionsDataTableName):
-    table = fetchDataFrameFromDatabase(table)
+    table = fetchDataFrameFromDatabase(table, True)
     d = []
     for idx, row in table.iterrows():
         r = map(lambda x: str(int(x[:4]) + int(x[5:7]) / 12) if x != 'None' else x, row.values)
@@ -93,22 +96,8 @@ def fetchDataAsText(columnNames, tableName, latestRunUTC):
         columnNames) + " || Latest Run (UTC): " + latestRunUTC + " " + '<br>' + ret + '</html></body>'
 
 
-def fetchDataAsDict(columnNames, tableName, isQuarterly=True, asString=True):
-    table = fetchDataFrameFromDatabase(tableName)
-    d = dict()
-    year = ANCHOR_YEAR
-    periodicity = (1 / 4) if isQuarterly else (1 / 12)
-    for idx, row in table.iterrows():
-        if asString:
-            r = map(str, row.values)
-            d[calculateDate(idx, isQuarterly)] = dict(zip(columnNames, r))
-        else:
-            r = map(float, row.values)
-            d[year] = dict(zip(columnNames, r))
-            year += periodicity
-    return d
 
-def fetchDataAsDict2(columnNames, tableName):
+def fetchDataAsDict(columnNames, tableName):
     table = fetchDataFrameFromDatabase(tableName)
     d = dict()
     for idx, row in table.iterrows():
@@ -135,7 +124,7 @@ def fetchData(typeF, tableName, columnNames, fileName, singletonTableName):
                 isQuarterly = True
 
             if tableName == GLOBAL_VARS.gapTableName:
-                obsDict = fetchDataAsDict(columnNames, tableName, isQuarterly, False)
+                obsDict = fetchDataAsDict(columnNames, tableName)
                 dictToList = sorted(list(obsDict.items()), key=lambda k: k[0])
                 concreteObs = dict(dictToList[:-GLOBAL_VARS.numberOfNowcastedAndForecastedValues])
                 nowcastForecastObs = dict(dictToList[-GLOBAL_VARS.numberOfNowcastedAndForecastedValues:])
@@ -145,7 +134,7 @@ def fetchData(typeF, tableName, columnNames, fileName, singletonTableName):
                      }
             else:
                 d = {'latestRunUTC': latestRunUTC,
-                     'observations': fetchDataAsDict(columnNames, tableName, isQuarterly, True)}
+                     'observations': fetchDataAsDict(columnNames, tableName)}
 
             if typeF == 'json':
                 return jsonify(d)
@@ -236,10 +225,10 @@ def serveGapAll():
             fetchDataAsDict(GLOBAL_VARS.last4MonthsDispResultsColumnNames,
                             GLOBAL_VARS.last4MonthsDispResultsTableName
                             if not isInUpdateState
-                            else GLOBAL_VARS.TEMPORARYlast4MonthsDispResultsTableName, False, True)
+                            else GLOBAL_VARS.TEMPORARYlast4MonthsDispResultsTableName)
     }
     return jsonify({**d, **obsDict, 'historicalNowcasts':
                         {'latestRunUTC': fetchProcessingDateTime(GLOBAL_VARS.latestUpdatedfColumnNames, GLOBAL_VARS.
                                                              latestHistoricNowcastsSingletonTableName),
-                        'observations': fetchDataAsDict2(GLOBAL_VARS.gapHistoricaldfColumnNames,
+                        'observations': fetchDataAsDict(GLOBAL_VARS.gapHistoricaldfColumnNames,
                                                          GLOBAL_VARS.gapHistoricalDataTableName)}})

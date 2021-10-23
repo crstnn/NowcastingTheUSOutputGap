@@ -10,7 +10,7 @@ import matlab
 
 
 def doNowcast():
-    populateDatabase.scrape_data()
+    #populateDatabase.scrape_data()
 
     nowcastBase.isInUpdateState = True
 
@@ -20,15 +20,15 @@ def doNowcast():
         GLOBAL_VARS.URI,
         echo=False)
 
-    Mdf = pd.read_sql(GLOBAL_VARS.monthlyDataTableName, con=engine, index_col='obsIndex',
-                      coerce_float=True).sort_values('obsIndex'). \
-        replace('', float('nan')).replace('#NA', float('nan')).dropna(how='all')
-    MSdf = pd.read_sql(GLOBAL_VARS.monthlySpreadDataTableName, con=engine, index_col='obsIndex',
-                       coerce_float=True).sort_values('obsIndex'). \
-        replace('', float('nan')).replace('#NA', float('nan')).dropna(how='all')
-    Qdf = pd.read_sql(GLOBAL_VARS.quarterlyDataTableName, con=engine, index_col='obsIndex',
-                      coerce_float=True).sort_values('obsIndex'). \
-        replace('', float('nan')).replace('#NA', float('nan')).dropna(how='all')
+    Mdf = pd.read_sql(GLOBAL_VARS.monthlyDataTableName, con=engine, index_col='date',
+                      coerce_float=True).replace('', float('nan')).\
+                        replace('#NA', float('nan')).dropna(how='all')
+    MSdf = pd.read_sql(GLOBAL_VARS.monthlySpreadDataTableName, con=engine, index_col='date',
+                       coerce_float=True).replace('', float('nan')).\
+                        replace('#NA', float('nan')).dropna(how='all')
+    Qdf = pd.read_sql(GLOBAL_VARS.quarterlyDataTableName, con=engine, index_col='date',
+                      coerce_float=True).replace('', float('nan')).\
+                        replace('#NA', float('nan')).dropna(how='all')
 
     engine.dispose()
 
@@ -44,15 +44,15 @@ def doNowcast():
                 a[idx] = float(a[idx])
         return a
 
-    for col in GLOBAL_VARS.MdfColumnNames:
+    for col in GLOBAL_VARS.MdfColumnNames[1:]:
         monthlyColumn = preProcNaN(Mdf[col].tolist())
         monthlyArgs.append(matlab.double(monthlyColumn, size=(len(monthlyColumn), 1)))
 
-    for col in GLOBAL_VARS.MSdfColumnNames:
+    for col in GLOBAL_VARS.MSdfColumnNames[1:]:
         monthlySpreadColumn = preProcNaN(MSdf[col].tolist())
         monthlySpreadArgs.append(matlab.double(monthlySpreadColumn, size=(len(monthlySpreadColumn), 1)))
 
-    for col in GLOBAL_VARS.QdfColumnNames:
+    for col in GLOBAL_VARS.QdfColumnNames[1:]:
         quarterlyColumn = preProcNaN(Qdf[col].tolist())
         quarterlyArgs.append(matlab.double(quarterlyColumn, size=(len(quarterlyColumn), 1)))
 
@@ -64,15 +64,18 @@ def doNowcast():
 
     gapdf = pd.DataFrame(columns=GLOBAL_VARS.gapdfColumnNames)
 
+
+    year_quarter = int(GLOBAL_VARS.OBSERVATION_START[:4])
     for obs_idx in range(len(outputArgs)):
-        rowEntry = pd.Series([*outputArgs[obs_idx], obs_idx < len(quarterlyColumn)-1], index=GLOBAL_VARS.gapdfColumnNames)
+        rowEntry = pd.Series([year_quarter, *outputArgs[obs_idx], obs_idx < len(quarterlyColumn)-1], index=GLOBAL_VARS.gapdfColumnNames)
         gapdf = gapdf.append(rowEntry, ignore_index=True)
+        year_quarter += 0.25
 
     engine = create_engine(
         GLOBAL_VARS.URI,
         echo=False)
 
-    gapdf.to_sql(GLOBAL_VARS.gapTableName, con=engine, if_exists='replace', index_label='obsIndex')
+    gapdf.to_sql(GLOBAL_VARS.gapTableName, con=engine, if_exists='replace', index=False)
 
     nowcastBase.updateLast4MonthsResults(engine, Mdf, MSdf)
 
@@ -92,17 +95,20 @@ def doNowcast():
 
     gapdf = pd.DataFrame(columns=GLOBAL_VARS.gapdfColumnNames)
 
+    year_quarter = int(GLOBAL_VARS.OBSERVATION_START[:4])
     for obs_idx in range(len(outputArgs)):
-        rowEntry = pd.Series([*outputArgs[obs_idx], obs_idx < len(quarterlyColumn)-1], index=GLOBAL_VARS.gapdfColumnNames)
+        rowEntry = pd.Series([year_quarter, *outputArgs[obs_idx], obs_idx < len(quarterlyColumn)-1], index=GLOBAL_VARS.gapdfColumnNames)
         gapdf = gapdf.append(rowEntry, ignore_index=True)
+        year_quarter += 0.25
 
-    gapdf.to_sql(GLOBAL_VARS.TEMPORARYgapTableName, con=engine, if_exists='replace', index_label='obsIndex')
+    gapdf.to_sql(GLOBAL_VARS.TEMPORARYgapTableName, con=engine, if_exists='replace', index=False)
 
     nowcastBase.updateLast4MonthsResults(engine, Mdf, MSdf, GLOBAL_VARS.TEMPORARYlast4MonthsDispResultsTableName)
 
     nowcastBase.updateSingletonUpdateTime(engine, currUTCTimeStr, GLOBAL_VARS.TEMPORARYlatestNowcasterUpdateSingletonTableName)
 
-    populateDatabase.write_recession_to_database(GLOBAL_VARS.TEMPORARYrecessionsDataTableName, pd.DataFrame(columns=GLOBAL_VARS.RECSdfColumnNames), engine)
+    populateDatabase.write_recession_to_database(GLOBAL_VARS.TEMPORARYrecessionsDataTableName,
+                                                 pd.DataFrame(columns=GLOBAL_VARS.RECSdfColumnNames), engine)
 
     engine.dispose()
 

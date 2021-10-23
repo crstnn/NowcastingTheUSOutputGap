@@ -40,14 +40,13 @@ def updateLast4MonthsResults(engine, Mdf, MSdf, tableName=GLOBAL_VARS.last4Month
 def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLOBAL_VARS.gapHistoricalDataTableName):
     dateUTC = currUTCTimeStr[:10]
 
-
     def doesTableExist(tableName):
         return engine.has_table(tableName)
 
     if doesTableExist(GLOBAL_VARS.latestHistoricNowcastsSingletonTableName):
         timeOfLastUpdateUTC = pd.read_sql(GLOBAL_VARS.latestHistoricNowcastsSingletonTableName, con=engine,
                                           index_col='obsIndex')[GLOBAL_VARS.latestUpdatedfColumnNames[0]].iloc[0][:10]
-    else: # only necessary on setup
+    else:  # only necessary on setup
         timeOfLastUpdateUTC = "0000-00-00"
 
     def isNewQuarter():
@@ -57,14 +56,15 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
 
     if not doesTableExist(GLOBAL_VARS.gapHistoricalDataTableName) or isNewQuarter():
         pd.DataFrame(columns=GLOBAL_VARS.gapHistoricaldfColumnNames) \
-            .to_sql(con=engine, name=GLOBAL_VARS.gapHistoricalDataTableName, if_exists='replace', index_label='obsIndex')
-
+            .to_sql(con=engine, name=GLOBAL_VARS.gapHistoricalDataTableName, if_exists='replace',
+                    index_label='obsIndex')
 
     historicNowcastsdf = pd.read_sql(GLOBAL_VARS.gapHistoricalDataTableName, con=engine, index_col='obsIndex',
                                      coerce_float=True).sort_values('obsIndex')
 
-
-    dataRow = [dateUTC, gapdf[GLOBAL_VARS.gapdfColumnNames[0]][gapdf.index[-GLOBAL_VARS.numberOfNowcastedAndForecastedValues]], True]
+    dataRow = [dateUTC,
+               gapdf[GLOBAL_VARS.gapdfColumnNames[0]][gapdf.index[-GLOBAL_VARS.numberOfNowcastedAndForecastedValues]],
+               True]
 
     if dateUTC not in getattr(historicNowcastsdf, GLOBAL_VARS.gapHistoricaldfColumnNames[0]).values:
         rowEntry = pd.Series(dataRow, index=historicNowcastsdf.columns)
@@ -72,7 +72,8 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
 
     else:
 
-        historicNowcastsdf[getattr(historicNowcastsdf, GLOBAL_VARS.gapHistoricaldfColumnNames[0]) == dateUTC[:7]] = dataRow
+        historicNowcastsdf[
+            getattr(historicNowcastsdf, GLOBAL_VARS.gapHistoricaldfColumnNames[0]) == dateUTC[:7]] = dataRow
 
     historicNowcastsdf.to_sql(tableName, con=engine, if_exists='replace', index_label='obsIndex')
 

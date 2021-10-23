@@ -15,14 +15,16 @@ recessionsDataTableName = "recessionsData"
 gapTableName = 'gap'
 TEMPORARYgapTableName = 'temporaryGap'
 gapHistoricalDataTableName = 'historicalGap'
-MdfColumnNames = ["FEDFUNDS", "UMCSENT", "UNRATE", "CPIAUCSL", "INDPRO", "HOUST", "SP500"]
-MSdfColumnNames = ["BAA", "AAA", "DGS10", "DGS1"]
-QdfColumnNames = ["GDPC1"]
-gapdfColumnNames = ["gapPercentage", "isRealized"]
+MdfColumnNames = ["date", "FEDFUNDS", "UMCSENT", "UNRATE", "CPIAUCSL", "INDPRO", "HOUST", "SP500"]
+MSdfColumnNames = ["date", "BAA", "AAA", "DGS10", "DGS1"]
+QdfColumnNames = ["date", "GDPC1"]
+gapdfColumnNames = ["date", "gapPercentage", "isRealized"]
 latestUpdatedfColumnNames = ["latestRunUTCDateTime"]
 RECSdfColumnNames = ["peakDate", "troughDate"]
 last4MonthsDispResultsColumnNames = ["FEDFUNDS", "TERMSPREAD", "RISKSPREAD", "SP500PERC", "UMCSENT", "UNRATE", "CPIAUCSLPERC", "INDPROPERC", "HOUSTPERC"]
 gapHistoricaldfColumnNames = ["date", "gapPercentage", "isDaysFinalEstimate"]
+
+OBSERVATION_START = "1967-01-01"
 
 numberOfNowcastedAndForecastedValues = 6
 
