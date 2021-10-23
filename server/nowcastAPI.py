@@ -211,6 +211,14 @@ def serveGapAll():
                             if not isInUpdateState
                             else GLOBAL_VARS.TEMPORARYlatestNowcasterUpdateSingletonTableName)
 
+    historicalObsDict = fetchData(False, GLOBAL_VARS.gapHistoricalDataTableName
+                        if not isInUpdateState
+                        else GLOBAL_VARS.TEMPORARYgapHistoricalDataTableName,
+                          GLOBAL_VARS.gapHistoricaldfColumnNames, None,
+                          GLOBAL_VARS.latestHistoricNowcastsSingletonTableName
+                          if not isInUpdateState
+                          else GLOBAL_VARS.TEMPORARYlatestHistoricNowcastsSingletonTableName)
+
     d = {'recessions': fetchRecessionData(
                         GLOBAL_VARS.recessionsDataTableName
                         if not isInUpdateState
@@ -221,13 +229,5 @@ def serveGapAll():
                             if not isInUpdateState
                             else GLOBAL_VARS.TEMPORARYlast4MonthsDispResultsTableName)
     }
-    return jsonify({**d, **obsDict, 'historicalNowcasts':
-        fetchData(False, GLOBAL_VARS.gapHistoricalDataTableName
-                        if not isInUpdateState
-                        else GLOBAL_VARS.TEMPORARYgapHistoricalDataTableName,
-                  GLOBAL_VARS.gapHistoricaldfColumnNames, None,
-                  GLOBAL_VARS.latestHistoricNowcastsSingletonTableName
-                  if not isInUpdateState
-                  else GLOBAL_VARS.TEMPORARYlatestHistoricNowcastsSingletonTableName
-                  )})
+    return jsonify({**d, **obsDict, 'historicalNowcasts': historicalObsDict})
 
