@@ -167,6 +167,10 @@ def performNowcast():
 
     nowcastBase.updateSingletonUpdateTime(engine, currUTCTimeStr, GLOBAL_VARS.TEMPORARYlatestNowcasterUpdateSingletonTableName)
 
+    nowcastBase.updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf,
+                                                GLOBAL_VARS.TEMPORARYgapHistoricalDataTableName,
+                                                GLOBAL_VARS.TEMPORARYlatestHistoricNowcastsSingletonTableName)
+
     populateDatabase.write_recession_to_database(GLOBAL_VARS.TEMPORARYrecessionsDataTableName, pd.DataFrame(columns=GLOBAL_VARS.RECSdfColumnNames), engine)
 
     engine.dispose()

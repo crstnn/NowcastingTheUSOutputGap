@@ -37,14 +37,14 @@ def updateLast4MonthsResults(engine, Mdf, MSdf, tableName=GLOBAL_VARS.last4Month
     last4MonthsDispResultsdf.to_sql(tableName, con=engine, if_exists='replace')
 
 
-def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLOBAL_VARS.gapHistoricalDataTableName):
+def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLOBAL_VARS.gapHistoricalDataTableName, singletonTableName=GLOBAL_VARS.latestHistoricNowcastsSingletonTableName):
     dateUTC = currUTCTimeStr[:10]
 
     def doesTableExist(tableName):
         return engine.has_table(tableName)
 
-    if doesTableExist(GLOBAL_VARS.latestHistoricNowcastsSingletonTableName):
-        timeOfLastUpdateUTC = pd.read_sql(GLOBAL_VARS.latestHistoricNowcastsSingletonTableName, con=engine,
+    if doesTableExist(singletonTableName):
+        timeOfLastUpdateUTC = pd.read_sql(singletonTableName, con=engine,
                                           index_col='obsIndex')[GLOBAL_VARS.latestUpdatedfColumnNames[0]].iloc[0][:10]
     else:  # only necessary on setup
         timeOfLastUpdateUTC = "0000-00-00"
@@ -54,11 +54,11 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
         currentMonth = int(dateUTC[5:7])
         return currentMonth in [1, 5, 9] and currentMonth > monthOfLastUpdateUTC
 
-    if not doesTableExist(GLOBAL_VARS.gapHistoricalDataTableName) or isNewQuarter():
+    if not doesTableExist(tableName) or isNewQuarter():
         pd.DataFrame(columns=GLOBAL_VARS.gapHistoricaldfColumnNames).set_index('date') \
-            .to_sql(con=engine, name=GLOBAL_VARS.gapHistoricalDataTableName, if_exists='replace')
+            .to_sql(con=engine, name=tableName, if_exists='replace')
 
-    historicNowcastsdf = pd.read_sql(GLOBAL_VARS.gapHistoricalDataTableName, con=engine, index_col='date',
+    historicNowcastsdf = pd.read_sql(tableName, con=engine, index_col='date',
                                      coerce_float=True)
 
 
@@ -69,4 +69,4 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
 
     historicNowcastsdf.to_sql(tableName, con=engine, if_exists='replace')
 
-    updateSingletonUpdateTime(engine, currUTCTimeStr, GLOBAL_VARS.latestHistoricNowcastsSingletonTableName)
+    updateSingletonUpdateTime(engine, currUTCTimeStr, singletonTableName)
