@@ -138,7 +138,7 @@ def performNowcast():
 
     nowcastBase.updateSingletonUpdateTime(engine, currUTCTimeStr, GLOBAL_VARS.latestNowcasterUpdateSingletonTableName)
 
-    #nowcastBase.updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf)
+    nowcastBase.updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf)
 
     nowcastBase.isInUpdateState = False
 

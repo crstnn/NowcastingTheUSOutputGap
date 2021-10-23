@@ -40,21 +40,22 @@ def updateLast4MonthsResults(engine, Mdf, MSdf, tableName=GLOBAL_VARS.last4Month
 def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLOBAL_VARS.gapHistoricDataTableName):
     dateUTC = currUTCTimeStr[:10]
 
-    timeOfLastUpdateUTC = pd.DataFrame(columns=GLOBAL_VARS.latestUpdatedfColumnNames) \
-                           .read_sql(con=engine, name=GLOBAL_VARS.latestHistoricNowcastsSingletonTableName,
-                                     index_label='obsIndex') \
-                           [GLOBAL_VARS.latestUpdatedfColumnNames[0]].iloc[0][:10]
 
+    def doesTableExist(tableName):
+        return engine.has_table(tableName)
 
-    def doesTableExist():
-        return engine.has_table(GLOBAL_VARS.gapHistoricDataTableName)
+    if doesTableExist(GLOBAL_VARS.latestHistoricNowcastsSingletonTableName):
+        timeOfLastUpdateUTC = pd.read_sql(GLOBAL_VARS.latestHistoricNowcastsSingletonTableName, con=engine,
+                                          index_col='obsIndex')[GLOBAL_VARS.latestUpdatedfColumnNames[0]].iloc[0][:10]
+    else: # only necessary on setup
+        timeOfLastUpdateUTC = "0000-00-00"
 
     def isNewQuarter():
         monthOfLastUpdateUTC = int(timeOfLastUpdateUTC[5:7])
         currentMonth = int(dateUTC[5:7])
         return currentMonth in [1, 5, 9] and currentMonth > monthOfLastUpdateUTC
 
-    if not doesTableExist() or isNewQuarter():
+    if not doesTableExist(GLOBAL_VARS.gapHistoricDataTableName) or isNewQuarter():
         pd.DataFrame(columns=GLOBAL_VARS.gapHistoricdfColumnNames) \
             .to_sql(con=engine, name=GLOBAL_VARS.gapHistoricDataTableName, if_exists='replace', index_label='obsIndex')
 
