@@ -7,7 +7,7 @@ isInUpdateState = False
 
 
 def updateSingletonUpdateTime(engine, currUTCTimeStr, tableName=GLOBAL_VARS.latestNowcasterUpdateSingletonTableName):
-    LUdf = pd.DataFrame(columns=GLOBAL_VARS.LatestUpdatedfColumnNames)
+    LUdf = pd.DataFrame(columns=GLOBAL_VARS.latestUpdatedfColumnNames)
     dataRow = [currUTCTimeStr]
     rowEntry = pd.Series(dataRow, index=LUdf.columns)
     LUdf = LUdf.append(rowEntry, ignore_index=True)
@@ -40,11 +40,19 @@ def updateLast4MonthsResults(engine, Mdf, MSdf, tableName=GLOBAL_VARS.last4Month
 def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLOBAL_VARS.gapHistoricDataTableName):
     dateUTC = currUTCTimeStr[:10]
 
+    timeOfLastUpdateUTC = pd.DataFrame(columns=GLOBAL_VARS.latestUpdatedfColumnNames) \
+                           .read_sql(con=engine, name=GLOBAL_VARS.latestHistoricNowcastsSingletonTableName,
+                                     index_label='obsIndex') \
+                           [GLOBAL_VARS.latestUpdatedfColumnNames[0]].iloc[0][:10]
+
+
     def doesTableExist():
-        if not engine.has_table(GLOBAL_VARS.gapHistoricDataTableName): return False
+        return engine.has_table(GLOBAL_VARS.gapHistoricDataTableName)
 
     def isNewQuarter():
-        return True
+        monthOfLastUpdateUTC = int(timeOfLastUpdateUTC[5:7])
+        currentMonth = int(dateUTC[5:7])
+        return currentMonth in [1, 5, 9] and currentMonth > monthOfLastUpdateUTC
 
     if not doesTableExist() or isNewQuarter():
         pd.DataFrame(columns=GLOBAL_VARS.gapHistoricdfColumnNames) \
@@ -54,7 +62,15 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
     historicNowcastsdf = pd.read_sql(GLOBAL_VARS.gapHistoricDataTableName, con=engine, index_col='obsIndex',
                                      coerce_float=True).sort_values('obsIndex')
 
-    dataRow = [dateUTC, gapdf[GLOBAL_VARS.gapdfColumnNames[0]][gapdf.index[-GLOBAL_VARS.numberOfNowcastedAndForecastedValues]]]
-    rowEntry = pd.Series(dataRow, index=historicNowcastsdf.columns)
-    LUdf = historicNowcastsdf.append(rowEntry, ignore_index=True)
-    LUdf.to_sql(tableName, con=engine, if_exists='replace', index_label='obsIndex')
+
+    dataRow = [dateUTC, gapdf[GLOBAL_VARS.gapdfColumnNames[0]][gapdf.index[-GLOBAL_VARS.numberOfNowcastedAndForecastedValues]], True]
+
+    if dateUTC not in getattr(historicNowcastsdf, GLOBAL_VARS.gapHistoricdfColumnNames[0]):
+        rowEntry = pd.Series(dataRow, index=historicNowcastsdf.columns)
+        historicNowcastsdf = historicNowcastsdf.append(rowEntry, ignore_index=True)
+    else:
+        historicNowcastsdf[getattr(historicNowcastsdf, GLOBAL_VARS.gapHistoricdfColumnNames[0]) == dateUTC[:7]] = dataRow
+
+    historicNowcastsdf.to_sql(tableName, con=engine, if_exists='replace', index_label='obsIndex')
+
+    updateSingletonUpdateTime(engine, currUTCTimeStr, GLOBAL_VARS.latestHistoricNowcastsSingletonTableName)

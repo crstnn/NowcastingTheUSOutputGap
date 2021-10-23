@@ -9,7 +9,7 @@ import dicttoxml
 import datetime
 import nowcastBase
 
-ANCHOR_YEAR = 1967.50  # the decimal is only the anchor for the estimates
+ANCHOR_YEAR = 1967.25  # the decimal is only the anchor for the estimates
 
 currUTCTimeStr = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
 
@@ -117,9 +117,9 @@ def fetchDataAsCSV(fileName, tableName):
                                  "attachment; filename=" + fileName + ".csv"})
 
 
-def fetchData(typeF, tableName, columnNames, fileName, singletonTableName, singletonTableColumnNames):
+def fetchData(typeF, tableName, columnNames, fileName, singletonTableName):
     if typeF != 'csv':
-        latestRunUTC = fetchProcessingDateTime(singletonTableColumnNames, singletonTableName)
+        latestRunUTC = fetchProcessingDateTime(GLOBAL_VARS.latestUpdatedfColumnNames, singletonTableName)
         if typeF in ['json', 'xml', False]:
             isQuarterly = False
             if tableName == GLOBAL_VARS.quarterlyDataTableName or tableName == GLOBAL_VARS.gapTableName:
@@ -155,7 +155,6 @@ def serveMontlyData():
     return fetchData(typeF=request.args.get("type"),
                      tableName=GLOBAL_VARS.monthlyDataTableName,
                      columnNames=GLOBAL_VARS.MdfColumnNames,
-                     singletonTableColumnNames=GLOBAL_VARS.LatestUpdatedfColumnNames,
                      singletonTableName=GLOBAL_VARS.latestDataUpdateSingletonTableName,
                      fileName="monthly")
 
@@ -165,7 +164,6 @@ def serveMontlySpreadData():
     return fetchData(typeF=request.args.get("type"),
                      tableName=GLOBAL_VARS.monthlySpreadDataTableName,
                      columnNames=GLOBAL_VARS.MSdfColumnNames,
-                     singletonTableColumnNames=GLOBAL_VARS.LatestUpdatedfColumnNames,
                      singletonTableName=GLOBAL_VARS.latestDataUpdateSingletonTableName,
                      fileName="monthly_spread")
 
@@ -175,7 +173,6 @@ def serveQuarterlyData():
     return fetchData(typeF=request.args.get("type"),
                      tableName=GLOBAL_VARS.quarterlyDataTableName,
                      columnNames=GLOBAL_VARS.QdfColumnNames,
-                     singletonTableColumnNames=GLOBAL_VARS.LatestUpdatedfColumnNames,
                      singletonTableName=GLOBAL_VARS.latestDataUpdateSingletonTableName,
                      fileName="quarterly")
 
@@ -186,18 +183,16 @@ def serveGapData():
     return fetchData(typeF=request.args.get("type"),
                      tableName=GLOBAL_VARS.gapTableName,
                      columnNames=GLOBAL_VARS.gapdfColumnNames,
-                     singletonTableColumnNames=GLOBAL_VARS.LatestUpdatedfColumnNames,
                      singletonTableName=GLOBAL_VARS.latestNowcasterUpdateSingletonTableName,
                      fileName="gap")
 
 
-@app.route('/time-series-data/monthly-indicators-last_4-months/', methods=['GET'])
+@app.route('/time-series-data/monthly-indicators-last-4-months/', methods=['GET'])
 @cross_origin()
 def serveMontlyDataLast4Months():
     return fetchData(typeF=request.args.get("type"),
                      tableName=GLOBAL_VARS.last4MonthsDispResultsTableName,
                      columnNames=GLOBAL_VARS.last4MonthsDispResultsColumnNames,
-                     singletonTableColumnNames=GLOBAL_VARS.LatestUpdatedfColumnNames,
                      singletonTableName=GLOBAL_VARS.latestNowcasterUpdateSingletonTableName,
                      fileName="monthly_indicators_last_4_months")
 
@@ -208,8 +203,7 @@ def serveHistoricalGapData():
     return fetchData(typeF=request.args.get("type"),
                      tableName=GLOBAL_VARS.gapHistoricDataTableName,
                      columnNames=GLOBAL_VARS.gapHistoricdfColumnNames,
-                     singletonTableColumnNames=GLOBAL_VARS.LatestUpdatedfColumnNames,
-                     singletonTableName=GLOBAL_VARS.latestNowcasterUpdateSingletonTableName,
+                     singletonTableName=GLOBAL_VARS.latestHistoricNowcastsSingletonTableName,
                      fileName="historical_nowcasts")
 
 
@@ -218,18 +212,17 @@ def serveHistoricalGapData():
 def serveGapAll():
     isInUpdateState = nowcastBase.isInUpdateState
     obsDict = fetchData(False, GLOBAL_VARS.gapTableName
-    if not isInUpdateState
-    else GLOBAL_VARS.TEMPORARYgapTableName,
+                            if not isInUpdateState
+                            else GLOBAL_VARS.TEMPORARYgapTableName,
                         GLOBAL_VARS.gapdfColumnNames, None,
                         GLOBAL_VARS.latestNowcasterUpdateSingletonTableName
-                        if not isInUpdateState
-                        else GLOBAL_VARS.TEMPORARYlatestNowcasterUpdateSingletonTableName,
-                        GLOBAL_VARS.LatestUpdatedfColumnNames)
+                            if not isInUpdateState
+                            else GLOBAL_VARS.TEMPORARYlatestNowcasterUpdateSingletonTableName)
 
     d = {'recessions': fetchRecessionData(
-        GLOBAL_VARS.recessionsDataTableName
-        if not isInUpdateState
-        else GLOBAL_VARS.TEMPORARYrecessionsDataTableName),
+                        GLOBAL_VARS.recessionsDataTableName
+                        if not isInUpdateState
+                        else GLOBAL_VARS.TEMPORARYrecessionsDataTableName),
         'last4MonthsTable':
             fetchDataAsDict(GLOBAL_VARS.last4MonthsDispResultsColumnNames,
                             GLOBAL_VARS.last4MonthsDispResultsTableName

@@ -154,7 +154,7 @@ def performNowcast():
 
     for obs_idx in range(getattr(retVal.contents, "size")[0]):
         print(getattr(retVal.contents, "data")[obs_idx])
-        rowEntry = pd.Series([getattr(retVal.contents, "data")[obs_idx], obs_idx < len(quarterlyColumn)-1], index=GLOBAL_VARS.gapdfColumnNames)
+        rowEntry = pd.Series([getattr(retVal.contents, "data")[obs_idx], bool(obs_idx < len(quarterlyColumn)-1)], index=GLOBAL_VARS.gapdfColumnNames)
         gapdf = gapdf.append(rowEntry, ignore_index=True)
 
     gapdf.to_sql(GLOBAL_VARS.TEMPORARYgapTableName, con=engine, if_exists='replace', index_label='obsIndex')
