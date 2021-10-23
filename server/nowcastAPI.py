@@ -201,8 +201,8 @@ def serveMontlyDataLast4Months():
 @cross_origin()
 def serveHistoricalGapData():
     return fetchData(typeF=request.args.get("type"),
-                     tableName=GLOBAL_VARS.gapHistoricDataTableName,
-                     columnNames=GLOBAL_VARS.gapHistoricdfColumnNames,
+                     tableName=GLOBAL_VARS.gapHistoricalDataTableName,
+                     columnNames=GLOBAL_VARS.gapHistoricaldfColumnNames,
                      singletonTableName=GLOBAL_VARS.latestHistoricNowcastsSingletonTableName,
                      fileName="historical_nowcasts")
 
@@ -227,6 +227,11 @@ def serveGapAll():
             fetchDataAsDict(GLOBAL_VARS.last4MonthsDispResultsColumnNames,
                             GLOBAL_VARS.last4MonthsDispResultsTableName
                             if not isInUpdateState
-                            else GLOBAL_VARS.TEMPORARYlast4MonthsDispResultsTableName, False, True)
+                            else GLOBAL_VARS.TEMPORARYlast4MonthsDispResultsTableName, False, True),
+        'historicalNowcasts':
+            fetchDataAsDict(GLOBAL_VARS.gapHistoricaldfColumnNames,
+                            GLOBAL_VARS.gapHistoricalDataTableName
+                            if not isInUpdateState
+                            else GLOBAL_VARS.gapHistoricalDataTableName, False, True)
     }
     return jsonify({**d, **obsDict})

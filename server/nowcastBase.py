@@ -37,7 +37,7 @@ def updateLast4MonthsResults(engine, Mdf, MSdf, tableName=GLOBAL_VARS.last4Month
                                     index_label='obsIndex')
 
 
-def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLOBAL_VARS.gapHistoricDataTableName):
+def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLOBAL_VARS.gapHistoricalDataTableName):
     dateUTC = currUTCTimeStr[:10]
 
 
@@ -55,24 +55,24 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
         currentMonth = int(dateUTC[5:7])
         return currentMonth in [1, 5, 9] and currentMonth > monthOfLastUpdateUTC
 
-    if not doesTableExist(GLOBAL_VARS.gapHistoricDataTableName) or isNewQuarter():
-        pd.DataFrame(columns=GLOBAL_VARS.gapHistoricdfColumnNames) \
-            .to_sql(con=engine, name=GLOBAL_VARS.gapHistoricDataTableName, if_exists='replace', index_label='obsIndex')
+    if not doesTableExist(GLOBAL_VARS.gapHistoricalDataTableName) or isNewQuarter():
+        pd.DataFrame(columns=GLOBAL_VARS.gapHistoricaldfColumnNames) \
+            .to_sql(con=engine, name=GLOBAL_VARS.gapHistoricalDataTableName, if_exists='replace', index_label='obsIndex')
 
 
-    historicNowcastsdf = pd.read_sql(GLOBAL_VARS.gapHistoricDataTableName, con=engine, index_col='obsIndex',
+    historicNowcastsdf = pd.read_sql(GLOBAL_VARS.gapHistoricalDataTableName, con=engine, index_col='obsIndex',
                                      coerce_float=True).sort_values('obsIndex')
 
 
     dataRow = [dateUTC, gapdf[GLOBAL_VARS.gapdfColumnNames[0]][gapdf.index[-GLOBAL_VARS.numberOfNowcastedAndForecastedValues]], True]
 
-    if dateUTC not in getattr(historicNowcastsdf, GLOBAL_VARS.gapHistoricdfColumnNames[0]).values:
+    if dateUTC not in getattr(historicNowcastsdf, GLOBAL_VARS.gapHistoricaldfColumnNames[0]).values:
         rowEntry = pd.Series(dataRow, index=historicNowcastsdf.columns)
         historicNowcastsdf = historicNowcastsdf.append(rowEntry, ignore_index=True)
 
     else:
 
-        historicNowcastsdf[getattr(historicNowcastsdf, GLOBAL_VARS.gapHistoricdfColumnNames[0]) == dateUTC[:7]] = dataRow
+        historicNowcastsdf[getattr(historicNowcastsdf, GLOBAL_VARS.gapHistoricaldfColumnNames[0]) == dateUTC[:7]] = dataRow
 
     historicNowcastsdf.to_sql(tableName, con=engine, if_exists='replace', index_label='obsIndex')
 
