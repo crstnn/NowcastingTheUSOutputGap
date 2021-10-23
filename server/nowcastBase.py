@@ -33,8 +33,7 @@ def updateLast4MonthsResults(engine, Mdf, MSdf, tableName=GLOBAL_VARS.last4Month
 
     last4MonthsDispResultsdf = last4MonthsDispResultsdf.replace(np.NaN, "None")
 
-    last4MonthsDispResultsdf.to_sql(tableName, con=engine, if_exists='replace',
-                                    index_label='obsIndex')
+    last4MonthsDispResultsdf.to_sql(tableName, con=engine, if_exists='replace', index=False)
 
 
 def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLOBAL_VARS.gapHistoricalDataTableName):

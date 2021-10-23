@@ -21,7 +21,7 @@ QdfColumnNames = ["date", "GDPC1"]
 gapdfColumnNames = ["date", "gapPercentage", "isRealized"]
 latestUpdatedfColumnNames = ["latestRunUTCDateTime"]
 RECSdfColumnNames = ["peakDate", "troughDate"]
-last4MonthsDispResultsColumnNames = ["FEDFUNDS", "TERMSPREAD", "RISKSPREAD", "SP500PERC", "UMCSENT", "UNRATE", "CPIAUCSLPERC", "INDPROPERC", "HOUSTPERC"]
+last4MonthsDispResultsColumnNames = ["date", "FEDFUNDS", "TERMSPREAD", "RISKSPREAD", "SP500PERC", "UMCSENT", "UNRATE", "CPIAUCSLPERC", "INDPROPERC", "HOUSTPERC"]
 gapHistoricaldfColumnNames = ["date", "gapPercentage", "isDaysFinalEstimate"]
 
 OBSERVATION_START = "1967-01-01"
