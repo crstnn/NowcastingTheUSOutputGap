@@ -117,10 +117,6 @@ def fetchData(typeF, tableName, columnNames, fileName, singletonTableName):
     if typeF != 'csv':
         latestRunUTC = fetchProcessingDateTime(GLOBAL_VARS.latestUpdatedfColumnNames, singletonTableName)
         if typeF in ['json', 'xml', False]:
-            isQuarterly = False
-            if tableName == GLOBAL_VARS.quarterlyDataTableName or tableName == GLOBAL_VARS.gapTableName:
-                isQuarterly = True
-
             if tableName == GLOBAL_VARS.gapTableName:
                 obsDict = fetchDataAsDict(columnNames, tableName)
                 dictToList = sorted(list(obsDict.items()), key=lambda k: k[0])
