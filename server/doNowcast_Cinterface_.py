@@ -69,14 +69,14 @@ def performNowcast():
         GLOBAL_VARS.URI,
         echo=False)
 
-    Mdf = pd.read_sql(GLOBAL_VARS.monthlyDataTableName, con=engine, index_col='obsIndex',
-                      coerce_float=True).sort_values('obsIndex').replace('', float('nan')).\
+    Mdf = pd.read_sql(GLOBAL_VARS.monthlyDataTableName, con=engine, index_col='date',
+                      coerce_float=True).replace('', float('nan')).\
                         replace('#NA', float('nan')).dropna(how='all').astype(float)
-    MSdf = pd.read_sql(GLOBAL_VARS.monthlySpreadDataTableName, con=engine, index_col='obsIndex',
-                       coerce_float=True).sort_values('obsIndex').replace('', float('nan')).\
+    MSdf = pd.read_sql(GLOBAL_VARS.monthlySpreadDataTableName, con=engine, index_col='date',
+                       coerce_float=True).replace('', float('nan')).\
                         replace('#NA', float('nan')).dropna(how='all').astype(float)
-    Qdf = pd.read_sql(GLOBAL_VARS.quarterlyDataTableName, con=engine, index_col='obsIndex',
-                      coerce_float=True).sort_values('obsIndex').replace('', float('nan')).\
+    Qdf = pd.read_sql(GLOBAL_VARS.quarterlyDataTableName, con=engine, index_col='date',
+                      coerce_float=True).replace('', float('nan')).\
         replace('#NA', float('nan')).dropna(how='all').astype(float)
 
     engine.dispose()
@@ -86,15 +86,15 @@ def performNowcast():
     quarterlyArgs = []
 
 
-    for col in GLOBAL_VARS.MdfColumnNames:
+    for col in GLOBAL_VARS.MdfColumnNames[1:]:
         monthlyColumn = Mdf[col].to_list()
         monthlyArgs.append(create_EMX_array2(monthlyColumn))
 
-    for col in GLOBAL_VARS.MSdfColumnNames:
+    for col in GLOBAL_VARS.MSdfColumnNames[1:]:
         monthlySpreadColumn = MSdf[col].to_list()
         monthlySpreadArgs.append(create_EMX_array2(monthlySpreadColumn))
 
-    for col in GLOBAL_VARS.QdfColumnNames:
+    for col in GLOBAL_VARS.QdfColumnNames[1:]:
         quarterlyColumn = Qdf[col].to_list()
         quarterlyArgs.append(create_EMX_array2(quarterlyColumn))
 
@@ -123,16 +123,18 @@ def performNowcast():
 
     gapdf = pd.DataFrame(columns=GLOBAL_VARS.gapdfColumnNames)
 
+    year_quarter = GLOBAL_VARS.ESTIMATION_ANCHOR_YEAR
     for obs_idx in range(getattr(retVal.contents, "size")[0]):
         print(getattr(retVal.contents, "data")[obs_idx])
-        rowEntry = pd.Series([getattr(retVal.contents, "data")[obs_idx], obs_idx < len(quarterlyColumn)-1], index=GLOBAL_VARS.gapdfColumnNames)
+        rowEntry = pd.Series([year_quarter, getattr(retVal.contents, "data")[obs_idx], obs_idx < len(quarterlyColumn)-1], index=GLOBAL_VARS.gapdfColumnNames)
         gapdf = gapdf.append(rowEntry, ignore_index=True)
+        year_quarter += 0.25
 
     engine = create_engine(
         GLOBAL_VARS.URI,
         echo=False)
 
-    gapdf.to_sql(GLOBAL_VARS.gapTableName, con=engine, if_exists='replace', index_label='obsIndex')
+    gapdf.set_index('date').to_sql(GLOBAL_VARS.gapTableName, con=engine, if_exists='replace')
 
     nowcastBase.updateLast4MonthsResults(engine, Mdf, MSdf)
 
@@ -152,12 +154,14 @@ def performNowcast():
 
     gapdf = pd.DataFrame(columns=GLOBAL_VARS.gapdfColumnNames)
 
+    year_quarter = GLOBAL_VARS.ESTIMATION_ANCHOR_YEAR
     for obs_idx in range(getattr(retVal.contents, "size")[0]):
         print(getattr(retVal.contents, "data")[obs_idx])
-        rowEntry = pd.Series([getattr(retVal.contents, "data")[obs_idx], bool(obs_idx < len(quarterlyColumn)-1)], index=GLOBAL_VARS.gapdfColumnNames)
+        rowEntry = pd.Series([year_quarter, getattr(retVal.contents, "data")[obs_idx], bool(obs_idx < len(quarterlyColumn)-1)], index=GLOBAL_VARS.gapdfColumnNames)
         gapdf = gapdf.append(rowEntry, ignore_index=True)
+        year_quarter += 0.25
 
-    gapdf.to_sql(GLOBAL_VARS.TEMPORARYgapTableName, con=engine, if_exists='replace', index_label='obsIndex')
+    gapdf.set_index('date').to_sql(GLOBAL_VARS.TEMPORARYgapTableName, con=engine, if_exists='replace', index_label='obsIndex')
 
     nowcastBase.updateLast4MonthsResults(engine, Mdf, MSdf, GLOBAL_VARS.TEMPORARYlast4MonthsDispResultsTableName)
 

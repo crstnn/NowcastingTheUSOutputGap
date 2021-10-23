@@ -75,7 +75,7 @@ def doNowcast():
         GLOBAL_VARS.URI,
         echo=False)
 
-    gapdf.to_sql(GLOBAL_VARS.gapTableName, con=engine, if_exists='replace', index=False)
+    gapdf.set_index('date').to_sql(GLOBAL_VARS.gapTableName, con=engine, if_exists='replace')
 
     nowcastBase.updateLast4MonthsResults(engine, Mdf, MSdf)
 
@@ -101,7 +101,7 @@ def doNowcast():
         gapdf = gapdf.append(rowEntry, ignore_index=True)
         year_quarter += 0.25
 
-    gapdf.to_sql(GLOBAL_VARS.TEMPORARYgapTableName, con=engine, if_exists='replace', index=False)
+    gapdf.set_index('date').to_sql(GLOBAL_VARS.TEMPORARYgapTableName, con=engine, if_exists='replace')
 
     nowcastBase.updateLast4MonthsResults(engine, Mdf, MSdf, GLOBAL_VARS.TEMPORARYlast4MonthsDispResultsTableName)
 

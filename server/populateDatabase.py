@@ -283,12 +283,11 @@ def scrape_data():
         year_quarter += 0.25
 
 
+    Mdf.set_index('date').to_sql(GLOBAL_VARS.monthlyDataTableName, con=engine, if_exists='replace')
 
-    Mdf.to_sql(GLOBAL_VARS.monthlyDataTableName, con=engine, if_exists='replace', index=False)
+    MSdf.set_index('date').to_sql(GLOBAL_VARS.monthlySpreadDataTableName, con=engine, if_exists='replace')
 
-    MSdf.to_sql(GLOBAL_VARS.monthlySpreadDataTableName, con=engine, if_exists='replace', index=False)
-
-    Qdf.to_sql(GLOBAL_VARS.quarterlyDataTableName, con=engine, if_exists='replace', index=False)
+    Qdf.set_index('date').to_sql(GLOBAL_VARS.quarterlyDataTableName, con=engine, if_exists='replace')
 
     write_recession_to_database(GLOBAL_VARS.TEMPORARYrecessionsDataTableName, RECSdf, engine)
 
