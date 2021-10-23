@@ -26,6 +26,8 @@ gapHistoricaldfColumnNames = ["date", "gapPercentage", "isDaysFinalEstimate"]
 
 OBSERVATION_START = "1967-01-01"
 
+ESTIMATION_ANCHOR_YEAR = 1967.25  # the decimal is only the anchor for the estimates
+
 numberOfNowcastedAndForecastedValues = 6
 
 

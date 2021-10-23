@@ -10,7 +10,7 @@ import matlab
 
 
 def doNowcast():
-    #populateDatabase.scrape_data()
+    populateDatabase.scrape_data()
 
     nowcastBase.isInUpdateState = True
 
@@ -65,7 +65,7 @@ def doNowcast():
     gapdf = pd.DataFrame(columns=GLOBAL_VARS.gapdfColumnNames)
 
 
-    year_quarter = int(GLOBAL_VARS.OBSERVATION_START[:4])
+    year_quarter = GLOBAL_VARS.ESTIMATION_ANCHOR_YEAR
     for obs_idx in range(len(outputArgs)):
         rowEntry = pd.Series([year_quarter, *outputArgs[obs_idx], obs_idx < len(quarterlyColumn)-1], index=GLOBAL_VARS.gapdfColumnNames)
         gapdf = gapdf.append(rowEntry, ignore_index=True)
@@ -95,7 +95,7 @@ def doNowcast():
 
     gapdf = pd.DataFrame(columns=GLOBAL_VARS.gapdfColumnNames)
 
-    year_quarter = int(GLOBAL_VARS.OBSERVATION_START[:4])
+    year_quarter = GLOBAL_VARS.ESTIMATION_ANCHOR_YEAR
     for obs_idx in range(len(outputArgs)):
         rowEntry = pd.Series([year_quarter, *outputArgs[obs_idx], obs_idx < len(quarterlyColumn)-1], index=GLOBAL_VARS.gapdfColumnNames)
         gapdf = gapdf.append(rowEntry, ignore_index=True)

@@ -9,8 +9,6 @@ import dicttoxml
 import datetime
 import nowcastBase
 
-ANCHOR_YEAR = 1967.25  # the decimal is only the anchor for the estimates
-
 currUTCTimeStr = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
 
 app = flask.Flask(__name__)
@@ -48,10 +46,10 @@ def calculateDate(idx, isQuarterly):
         4: 10
     }
     if isQuarterly:
-        return str(int(ANCHOR_YEAR) + (idx // monthDivisor)) + '-' + str(
+        return str(int(GLOBAL_VARS.ESTIMATION_ANCHOR_YEAR) + (idx // monthDivisor)) + '-' + str(
             packMonthString(toQuarter[((idx % monthDivisor) + 1)]))
     else:
-        return str(int(ANCHOR_YEAR) + (idx // monthDivisor)) + '-' + str(
+        return str(int(GLOBAL_VARS.ESTIMATION_ANCHOR_YEAR) + (idx // monthDivisor)) + '-' + str(
             packMonthString((idx % monthDivisor) + 1))
 
 
