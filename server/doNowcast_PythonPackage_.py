@@ -10,7 +10,7 @@ import matlab
 
 
 def doNowcast():
-    # populateDatabase.scrape_data()
+    populateDatabase.scrape_data()
 
     nowcastBase.isInUpdateState = True
 
