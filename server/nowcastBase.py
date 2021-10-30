@@ -56,6 +56,7 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
 
 
     if not doesTableExist(tableName) or isNewQuarter():
+        # empty table
         pd.DataFrame(columns=GLOBAL_VARS.gapHistoricaldfColumnNames).set_index('date') \
             .to_sql(con=engine, name=tableName, if_exists='replace')
 
