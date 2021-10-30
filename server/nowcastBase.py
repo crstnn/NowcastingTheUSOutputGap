@@ -22,7 +22,7 @@ def updateLast4MonthsResults(engine, Mdf, MSdf, tableName=GLOBAL_VARS.last4Month
         MSdf["DGS1"].iloc[-4:])
     last4MonthsDispResultsdf["RISKSPREAD"] = pd.to_numeric(MSdf["BAA"].iloc[-4:]) - pd.to_numeric(MSdf["AAA"].iloc[-4:])
     last4MonthsDispResultsdf["UMCSENT"] = Mdf["UMCSENT"].iloc[-4:]
-    last4MonthsDispResultsdf["UNRATE"] = Mdf["UNRATE"].iloc[-4:]
+    last4MonthsDispResultsdf["U2RATE"] = Mdf["U2RATE"].iloc[-4:]
     last4MonthsDispResultsdf["CPIAUCSLPERC"] = (
             pd.to_numeric(Mdf["CPIAUCSL"].iloc[-5:]).pct_change(fill_method=None).iloc[-4:] * 100)
     last4MonthsDispResultsdf["INDPROPERC"] = (
@@ -37,7 +37,8 @@ def updateLast4MonthsResults(engine, Mdf, MSdf, tableName=GLOBAL_VARS.last4Month
     last4MonthsDispResultsdf.to_sql(tableName, con=engine, if_exists='replace')
 
 
-def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLOBAL_VARS.gapHistoricalDataTableName, singletonTableName=GLOBAL_VARS.latestHistoricNowcastsSingletonTableName):
+def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLOBAL_VARS.gapHistoricalDataTableName,
+                                    singletonTableName=GLOBAL_VARS.latestHistoricNowcastsSingletonTableName):
     dateUTC = currUTCTimeStr[:10]
     currentNowcastPeriod = gapdf.index[-GLOBAL_VARS.numberOfNowcastedAndForecastedValues]
 
