@@ -148,7 +148,7 @@ def serveMontlyData():
                      tableName=GLOBAL_VARS.monthlyDataTableName,
                      columnNames=GLOBAL_VARS.MdfColumnNames,
                      singletonTableName=GLOBAL_VARS.latestDataUpdateSingletonTableName,
-                     fileName="monthly")
+                     fileName="monthly_data")
 
 
 @app.route('/time-series-data/monthly-spread/', methods=['GET'])
@@ -157,7 +157,7 @@ def serveMontlySpreadData():
                      tableName=GLOBAL_VARS.monthlySpreadDataTableName,
                      columnNames=GLOBAL_VARS.MSdfColumnNames,
                      singletonTableName=GLOBAL_VARS.latestDataUpdateSingletonTableName,
-                     fileName="monthly_spread")
+                     fileName="monthly_spread_data")
 
 
 @app.route('/time-series-data/quarterly/', methods=['GET'])
@@ -166,7 +166,7 @@ def serveQuarterlyData():
                      tableName=GLOBAL_VARS.quarterlyDataTableName,
                      columnNames=GLOBAL_VARS.QdfColumnNames,
                      singletonTableName=GLOBAL_VARS.latestDataUpdateSingletonTableName,
-                     fileName="quarterly")
+                     fileName="quarterly_data")
 
 
 @app.route('/time-series-data/gap/', methods=['GET'])
@@ -176,7 +176,7 @@ def serveGapData():
                      tableName=GLOBAL_VARS.gapTableName,
                      columnNames=GLOBAL_VARS.gapdfColumnNames,
                      singletonTableName=GLOBAL_VARS.latestNowcasterUpdateSingletonTableName,
-                     fileName="gap")
+                     fileName="gap_data")
 
 
 @app.route('/time-series-data/monthly-indicators-last-4-months/', methods=['GET'])
