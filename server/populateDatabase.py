@@ -210,6 +210,8 @@ def write_recession_to_database(tableName, RECSdf, engine):
 
 def scrape_data():
 
+    nowcastBase.isInDataUpdateState = True
+
     # Monthly Data
     FEDFUNDS_req = FREDAPIGET(MONTHLY_SERIES_ID.EFFECTIVE_FED_FUND_RATE, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
     U2RATE_req = FREDAPIGET(MONTHLY_SERIES_ID.UNEMPLOYMENT_RATE, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
@@ -291,9 +293,20 @@ def scrape_data():
 
     write_recession_to_database(GLOBAL_VARS.TEMPORARYrecessionsDataTableName, RECSdf, engine)
 
+
     nowcastBase.updateSingletonUpdateTime(engine, DATE_TODAY, GLOBAL_VARS.latestDataUpdateSingletonTableName)
 
+
     engine.dispose()
+
+    nowcastBase.isInDataUpdateState = False
+
+    # Temporary tables
+
+    Qdf.set_index('date').to_sql(GLOBAL_VARS.TEMPORARYquarterlyDataTableName, con=engine, if_exists='replace')
+
+    nowcastBase.updateSingletonUpdateTime(engine, DATE_TODAY, GLOBAL_VARS.TEMPORARYlatestDataUpdateSingletonTableName)
+
 
     print("population of database successful")
 

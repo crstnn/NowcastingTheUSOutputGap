@@ -3,7 +3,8 @@ import pandas as pd
 import GLOBAL_VARS
 
 # bit flipped when nowcast is ran and serves data from temporary table.
-isInUpdateState = False
+isInNowcastUpdateState = False
+isInDataUpdateState = False
 
 
 def updateSingletonUpdateTime(engine, currUTCTimeStr, tableName=GLOBAL_VARS.latestNowcasterUpdateSingletonTableName):

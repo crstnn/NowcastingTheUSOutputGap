@@ -12,7 +12,7 @@ import matlab
 def doNowcast():
     populateDatabase.scrape_data()
 
-    nowcastBase.isInUpdateState = True
+    nowcastBase.isInNowcastUpdateState = True
 
     currUTCTimeStr = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
 
@@ -85,25 +85,11 @@ def doNowcast():
 
     nowcastBase.updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf)
 
-    nowcastBase.isInUpdateState = False
+    nowcastBase.isInNowcastUpdateState = False
 
-    engine.dispose()
 
     ########################### write to temporary table ###############################
 
-    engine = create_engine(
-        GLOBAL_VARS.URI,
-        echo=False)
-
-    gapdf = pd.DataFrame(columns=GLOBAL_VARS.gapdfColumnNames)
-
-    year_quarter = GLOBAL_VARS.ESTIMATION_ANCHOR_YEAR
-    for obs_idx in range(len(outputArgs)):
-        rowEntry = pd.Series([year_quarter, *outputArgs[obs_idx], obs_idx < len(quarterlyColumn)-1], index=GLOBAL_VARS.gapdfColumnNames)
-        gapdf = gapdf.append(rowEntry, ignore_index=True)
-        year_quarter += 0.25
-
-    gapdf = gapdf.set_index('date')
 
     gapdf.to_sql(GLOBAL_VARS.TEMPORARYgapTableName, con=engine, if_exists='replace')
 

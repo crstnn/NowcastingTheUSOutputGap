@@ -59,9 +59,7 @@ def create_Empty_EMX_array():
     return ctypes.pointer(DataStruct(array, size, allocatedSize, numDimensions, canFreeData))
 
 def performNowcast():
-    populateDatabase.scrape_data()
-
-    nowcastBase.isInUpdateState = True
+    populateDatabase.scrape_data(True)
 
     currUTCTimeStr = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
 
@@ -144,26 +142,10 @@ def performNowcast():
 
     nowcastBase.updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf)
 
-    nowcastBase.isInUpdateState = False
-
-    engine.dispose()
+    nowcastBase.isInNowcastUpdateState = False
 
     ########################### write to temporary table ###############################
 
-    engine = create_engine(
-        GLOBAL_VARS.URI,
-        echo=False)
-
-    gapdf = pd.DataFrame(columns=GLOBAL_VARS.gapdfColumnNames)
-
-    year_quarter = GLOBAL_VARS.ESTIMATION_ANCHOR_YEAR
-    for obs_idx in range(getattr(retVal.contents, "size")[0]):
-        print(getattr(retVal.contents, "data")[obs_idx])
-        rowEntry = pd.Series([year_quarter, getattr(retVal.contents, "data")[obs_idx], bool(obs_idx < len(quarterlyColumn)-1)], index=GLOBAL_VARS.gapdfColumnNames)
-        gapdf = gapdf.append(rowEntry, ignore_index=True)
-        year_quarter += 0.25
-
-    gapdf = gapdf.set_index('date')
 
     gapdf.to_sql(GLOBAL_VARS.TEMPORARYgapTableName, con=engine, if_exists='replace', index_label='obsIndex')
 
