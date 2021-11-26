@@ -59,7 +59,9 @@ def create_Empty_EMX_array():
     return ctypes.pointer(DataStruct(array, size, allocatedSize, numDimensions, canFreeData))
 
 def performNowcast():
-    populateDatabase.scrape_data(True)
+    populateDatabase.scrape_data()
+
+    nowcastBase.isInNowcastUpdateState = True
 
     currUTCTimeStr = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
 
