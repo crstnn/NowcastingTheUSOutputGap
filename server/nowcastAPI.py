@@ -161,6 +161,7 @@ def serveMontlySpreadData():
 
 
 @app.route('/time-series-data/quarterly/', methods=['GET'])
+@cross_origin()
 def serveQuarterlyData():
     isInDataUpdateState = nowcastBase.isInDataUpdateState
     return fetchData(typeF=request.args.get("type"),
