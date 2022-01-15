@@ -1,5 +1,5 @@
 <deployment-project plugin="plugin.coder" plugin-version="R2021a">
-  <configuration build-checksum="3380969436" file="/home/cc/Desktop/MATLAB_code_v2/gap_calc.prj" location="/home/cc/Desktop/MATLAB_code_v2" name="gap_calc" target="target.unifiedcoder" target-name="MATLAB Coder">
+  <configuration build-checksum="3195002937" file="C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\gap_calc.prj" location="C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2" name="gap_calc" target="target.unifiedcoder" target-name="MATLAB Coder">
     <profile key="profile.mex">
       <param.BuiltInstrumentedMex>false</param.BuiltInstrumentedMex>
       <param.RanInstrumentedMex>false</param.RanInstrumentedMex>
@@ -245,7 +245,7 @@
       <param.CodeReplacementLibrary>None</param.CodeReplacementLibrary>
       <param.DeprecatedCRLFlag>false</param.DeprecatedCRLFlag>
       <param.SameHardware>true</param.SameHardware>
-      <param.Toolchain>GNU gcc/g++ | gmake (64-bit Linux)</param.Toolchain>
+      <param.Toolchain>Automatically locate an installed toolchain</param.Toolchain>
       <param.BuildConfiguration>Faster Runs</param.BuildConfiguration>
       <param.CustomToolchainOptions />
       <var.ToolchainSettingsVisible>true</var.ToolchainSettingsVisible>
@@ -259,7 +259,7 @@
       <param.HardwareSizeChar.Production>8</param.HardwareSizeChar.Production>
       <param.HardwareSizeShort.Production>16</param.HardwareSizeShort.Production>
       <param.HardwareSizeInt.Production>32</param.HardwareSizeInt.Production>
-      <param.HardwareSizeLong.Production>64</param.HardwareSizeLong.Production>
+      <param.HardwareSizeLong.Production>32</param.HardwareSizeLong.Production>
       <param.HardwareSizeLongLong.Production>64</param.HardwareSizeLongLong.Production>
       <param.HardwareSizeFloat.Production>32</param.HardwareSizeFloat.Production>
       <param.HardwareSizeDouble.Production>64</param.HardwareSizeDouble.Production>
@@ -280,7 +280,7 @@
       <param.HardwareSizeChar.Target>8</param.HardwareSizeChar.Target>
       <param.HardwareSizeShort.Target>16</param.HardwareSizeShort.Target>
       <param.HardwareSizeInt.Target>32</param.HardwareSizeInt.Target>
-      <param.HardwareSizeLong.Target>64</param.HardwareSizeLong.Target>
+      <param.HardwareSizeLong.Target>32</param.HardwareSizeLong.Target>
       <param.HardwareSizeLongLong.Target>64</param.HardwareSizeLongLong.Target>
       <param.HardwareSizeFloat.Target>32</param.HardwareSizeFloat.Target>
       <param.HardwareSizeDouble.Target>64</param.HardwareSizeDouble.Target>
@@ -438,6 +438,7 @@
         <param.CodeReplacementLibrary />
         <param.DeprecatedCRLFlag />
         <param.SameHardware />
+        <param.Toolchain />
         <param.BuildConfiguration />
         <param.CustomToolchainOptions />
         <var.ToolchainSettingsVisible />
@@ -450,6 +451,7 @@
         <param.HardwareSizeChar.Production />
         <param.HardwareSizeShort.Production />
         <param.HardwareSizeInt.Production />
+        <param.HardwareSizeLong.Production />
         <param.HardwareSizeLongLong.Production />
         <param.HardwareSizeFloat.Production />
         <param.HardwareSizeDouble.Production />
@@ -463,6 +465,7 @@
         <param.HardwareSizeChar.Target />
         <param.HardwareSizeShort.Target />
         <param.HardwareSizeInt.Target />
+        <param.HardwareSizeLong.Target />
         <param.HardwareSizeLongLong.Target />
         <param.HardwareSizeFloat.Target />
         <param.HardwareSizeDouble.Target />
@@ -866,13 +869,13 @@
       </unset>
     </profile>
     <param.objective>option.objective.c</param.objective>
-    <param.WorkflowStep>generateCode</param.WorkflowStep>
+    <param.WorkflowStep>workflowSummary</param.WorkflowStep>
     <param.TestSnippets>
       <item>RUN_ME</item>
     </param.TestSnippets>
     <param.ExternalFcnMajority>column</param.ExternalFcnMajority>
     <param.UseGlobals>option.UseGlobals.No</param.UseGlobals>
-    <param.outputfile>${PROJECT_ROOT}/codegen/dll/gap_calc/gap_calc.so</param.outputfile>
+    <param.outputfile>${PROJECT_ROOT}\codegen\dll\gap_calc\gap_calc.dll</param.outputfile>
     <param.version>R2012a</param.version>
     <param.HasECoderFeatures>true</param.HasECoderFeatures>
     <param.HasGpuCoder>false</param.HasGpuCoder>
@@ -894,15 +897,15 @@
     <var.redirectedInputTypeData />
     <var.DismissScreener>true</var.DismissScreener>
     <param.unifiedParamStorage />
-    <var.gc.lastOutputRoot>codegen/dll/gap_calc</var.gc.lastOutputRoot>
+    <var.gc.lastOutputRoot>codegen\dll\gap_calc</var.gc.lastOutputRoot>
     <var.gc.lastOutputType>SHARED_LIBRARY</var.gc.lastOutputType>
-    <var.gc.preBuildChecksum>917522569</var.gc.preBuildChecksum>
-    <var.cfi.lastOutputRoot>codegen/mex/gap_calc</var.cfi.lastOutputRoot>
-    <var.cfi.preBuildChecksum>1520260127</var.cfi.preBuildChecksum>
+    <var.gc.preBuildChecksum>1689986872</var.gc.preBuildChecksum>
+    <var.cfi.lastOutputRoot>codegen\mex\gap_calc</var.cfi.lastOutputRoot>
+    <var.cfi.preBuildChecksum>1979826590</var.cfi.preBuildChecksum>
     <var.lastCfiTestSnippet>RUN_ME</var.lastCfiTestSnippet>
     <var.outdatedOnRestore>false</var.outdatedOnRestore>
-    <var.lastUserSourceChecksum>&lt;?xml version="1.0" encoding="UTF-8" standalone="yes"?&gt;&lt;checksum&gt;&lt;includedFiles&gt;&lt;file&gt;/home/cc/Desktop/MATLAB_code_v2/BN_state_space.m&lt;/file&gt;&lt;file&gt;/home/cc/Desktop/MATLAB_code_v2/Bayes_MF_BN.m&lt;/file&gt;&lt;file&gt;/home/cc/Desktop/MATLAB_code_v2/Bayes_MF_BN_oos_RMSE.m&lt;/file&gt;&lt;file&gt;/home/cc/Desktop/MATLAB_code_v2/calculate_IRF_FEVD.m&lt;/file&gt;&lt;file&gt;/home/cc/Desktop/MATLAB_code_v2/conditional_forecast.m&lt;/file&gt;&lt;file&gt;/home/cc/Desktop/MATLAB_code_v2/gap_calc.m&lt;/file&gt;&lt;file&gt;/home/cc/Desktop/MATLAB_code_v2/getdata2.m&lt;/file&gt;&lt;file&gt;/home/cc/Desktop/MATLAB_code_v2/olsvar.m&lt;/file&gt;&lt;file&gt;/home/cc/Desktop/MATLAB_code_v2/percdev.m&lt;/file&gt;&lt;file&gt;/home/cc/Desktop/MATLAB_code_v2/scenario_nowcast.m&lt;/file&gt;&lt;file&gt;/home/cc/Desktop/MATLAB_code_v2/unconditional_forecast.m&lt;/file&gt;&lt;/includedFiles&gt;&lt;value&gt;1985942089&lt;/value&gt;&lt;/checksum&gt;</var.lastUserSourceChecksum>
-    <var.sourceSetState>&lt;?xml version="1.0" encoding="UTF-8" standalone="yes"?&gt;&lt;sourceModel&gt;&lt;primarySourceFiles&gt;&lt;file&gt;/home/cc/Desktop/MATLAB_code_v2/BN_state_space.m&lt;/file&gt;&lt;file&gt;/home/cc/Desktop/MATLAB_code_v2/Bayes_MF_BN.m&lt;/file&gt;&lt;file&gt;/home/cc/Desktop/MATLAB_code_v2/Bayes_MF_BN_oos_RMSE.m&lt;/file&gt;&lt;file&gt;/home/cc/Desktop/MATLAB_code_v2/calculate_IRF_FEVD.m&lt;/file&gt;&lt;file&gt;/home/cc/Desktop/MATLAB_code_v2/conditional_forecast.m&lt;/file&gt;&lt;file&gt;/home/cc/Desktop/MATLAB_code_v2/gap_calc.m&lt;/file&gt;&lt;file&gt;/home/cc/Desktop/MATLAB_code_v2/getdata2.m&lt;/file&gt;&lt;file&gt;/home/cc/Desktop/MATLAB_code_v2/olsvar.m&lt;/file&gt;&lt;file&gt;/home/cc/Desktop/MATLAB_code_v2/percdev.m&lt;/file&gt;&lt;file&gt;/home/cc/Desktop/MATLAB_code_v2/scenario_nowcast.m&lt;/file&gt;&lt;file&gt;/home/cc/Desktop/MATLAB_code_v2/unconditional_forecast.m&lt;/file&gt;&lt;/primarySourceFiles&gt;&lt;fixedPointSourceFiles/&gt;&lt;fixedPointSourceRegistered&gt;false&lt;/fixedPointSourceRegistered&gt;&lt;fixedPointSourceSelected&gt;false&lt;/fixedPointSourceSelected&gt;&lt;/sourceModel&gt;</var.sourceSetState>
+    <var.lastUserSourceChecksum>&lt;?xml version="1.0" encoding="UTF-8" standalone="yes"?&gt;&lt;checksum&gt;&lt;includedFiles&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\Bayes_MF_BN.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\Bayes_MF_BN_oos_RMSE.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\BN_state_space.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\calculate_IRF_FEVD.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\conditional_forecast.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\gap_calc.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\getdata2.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\olsvar.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\percdev.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\scenario_nowcast.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\unconditional_forecast.m&lt;/file&gt;&lt;/includedFiles&gt;&lt;value&gt;1233499578&lt;/value&gt;&lt;/checksum&gt;</var.lastUserSourceChecksum>
+    <var.sourceSetState>&lt;?xml version="1.0" encoding="UTF-8" standalone="yes"?&gt;&lt;sourceModel&gt;&lt;primarySourceFiles&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\Bayes_MF_BN.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\Bayes_MF_BN_oos_RMSE.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\BN_state_space.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\calculate_IRF_FEVD.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\conditional_forecast.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\gap_calc.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\getdata2.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\olsvar.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\percdev.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\scenario_nowcast.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\unconditional_forecast.m&lt;/file&gt;&lt;/primarySourceFiles&gt;&lt;fixedPointSourceFiles/&gt;&lt;fixedPointSourceRegistered&gt;false&lt;/fixedPointSourceRegistered&gt;&lt;fixedPointSourceSelected&gt;false&lt;/fixedPointSourceSelected&gt;&lt;/sourceModel&gt;</var.sourceSetState>
     <param.forceMexBuild>false</param.forceMexBuild>
     <param.NoDefaultJIT>false</param.NoDefaultJIT>
     <param.configImportActive>false</param.configImportActive>
@@ -914,7 +917,7 @@
     <param.mex.outputfile>gap_calc_mex</param.mex.outputfile>
     <param.grt.outputfile>gap_calc</param.grt.outputfile>
     <param.artifact>option.target.artifact.dll</param.artifact>
-    <param.outputfile>${PROJECT_ROOT}/codegen/dll/gap_calc/gap_calc.so</param.outputfile>
+    <param.outputfile>${PROJECT_ROOT}\codegen\dll\gap_calc\gap_calc.dll</param.outputfile>
     <param.CppNamespace />
     <param.CppPackagesToNamespaces>true</param.CppPackagesToNamespaces>
     <param.CppNamespaceForMathworksCode>coder</param.CppNamespaceForMathworksCode>
@@ -940,8 +943,8 @@
     <param.deeplearning.EnableDeepLearning>false</param.deeplearning.EnableDeepLearning>
     <param.deeplearning.TargetLib>option.deeplearning.targetlibrary.none</param.deeplearning.TargetLib>
     <var.cfiTargetLibSuppression>false</var.cfiTargetLibSuppression>
-    <var.hasMatlabDeepLearningSupportPackage>false</var.hasMatlabDeepLearningSupportPackage>
-    <var.hasGpuDeepLearningSupportPackage>false</var.hasGpuDeepLearningSupportPackage>
+    <var.hasMatlabDeepLearningSupportPackage>true</var.hasMatlabDeepLearningSupportPackage>
+    <var.hasGpuDeepLearningSupportPackage>true</var.hasGpuDeepLearningSupportPackage>
     <param.tensorrt.DataType>option.tensorrt.datatype.fp32</param.tensorrt.DataType>
     <param.tensorrt.DataPath />
     <param.tensorrt.NumCalibrationBatches>0</param.tensorrt.NumCalibrationBatches>
@@ -1059,6 +1062,8 @@
       <param.deeplearning.EnableDeepLearning />
       <param.deeplearning.TargetLib />
       <var.cfiTargetLibSuppression />
+      <var.hasMatlabDeepLearningSupportPackage />
+      <var.hasGpuDeepLearningSupportPackage />
       <param.tensorrt.DataType />
       <param.tensorrt.DataPath />
       <param.tensorrt.NumCalibrationBatches />
@@ -1118,15 +1123,15 @@
       <param.FixedPointUseDesignRanges />
     </unset>
     <fileset.entrypoints>
-      <file custom-data-expanded="false" value="${PROJECT_ROOT}/gap_calc.m">
+      <file custom-data-expanded="false" value="${PROJECT_ROOT}\gap_calc.m">
         <Marker>1637404756051</Marker>
       </file>
     </fileset.entrypoints>
     <fileset.testbench>
-      <file>${PROJECT_ROOT}/RUN_ME.m</file>
+      <file>${PROJECT_ROOT}\RUN_ME.m</file>
     </fileset.testbench>
     <fileset.inputtypes>
-      <file custom-data-expanded="false" value="${PROJECT_ROOT}/gap_calc.m">
+      <file custom-data-expanded="false" value="${PROJECT_ROOT}\gap_calc.m">
         <Inputs fileName="gap_calc.m" functionName="gap_calc">
           <Input Name="GDPC1" typeId="0" />
           <Input Name="FEDFUNDS" typeId="0" />
@@ -1155,11 +1160,11 @@
       </file>
     </fileset.inputtypes>
     <build-deliverables>
-      <file location="${PROJECT_ROOT}/codegen/dll/gap_calc" name="gap_calc.so" optional="false">/home/cc/Desktop/MATLAB_code_v2/codegen/dll/gap_calc/gap_calc.so</file>
+      <file location="${PROJECT_ROOT}\codegen\dll\gap_calc" name="gap_calc.dll" optional="false">C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\codegen\dll\gap_calc\gap_calc.dll</file>
     </build-deliverables>
     <workflow />
     <matlab>
-      <root>/home/cc/Documents/MATLAB</root>
+      <root>C:\Program Files\MATLAB\R2021a</root>
       <toolboxes>
         <toolbox name="matlabcoder" />
         <toolbox name="embeddedcoder" />
@@ -1176,18 +1181,18 @@
       </toolbox>
     </matlab>
     <platform>
-      <unix>true</unix>
+      <unix>false</unix>
       <mac>false</mac>
-      <windows>false</windows>
+      <windows>true</windows>
       <win2k>false</win2k>
       <winxp>false</winxp>
       <vista>false</vista>
-      <linux>true</linux>
+      <linux>false</linux>
       <solaris>false</solaris>
-      <osver>5.8.0-63-generic</osver>
+      <osver>10.0</osver>
       <os32>false</os32>
       <os64>true</os64>
-      <arch>glnxa64</arch>
+      <arch>win64</arch>
       <matlab>true</matlab>
     </platform>
   </configuration>

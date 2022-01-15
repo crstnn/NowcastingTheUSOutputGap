@@ -126,7 +126,9 @@ def performNowcast():
     year_quarter = GLOBAL_VARS.ESTIMATION_ANCHOR_YEAR
     for obs_idx in range(getattr(retVal.contents, "size")[0]):
         print(getattr(retVal.contents, "data")[obs_idx])
-        rowEntry = pd.Series([year_quarter, getattr(retVal.contents, "data")[obs_idx], obs_idx < len(quarterlyColumn)-1], index=GLOBAL_VARS.gapdfColumnNames)
+        rowEntry = pd.Series([year_quarter, getattr(retVal.contents, "data")[obs_idx],
+                              obs_idx < len(quarterlyColumn)-1],
+                             index=GLOBAL_VARS.gapdfColumnNames)
         gapdf = gapdf.append(rowEntry, ignore_index=True)
         year_quarter += 0.25
 

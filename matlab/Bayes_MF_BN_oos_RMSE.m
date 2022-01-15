@@ -1,9 +1,4 @@
 function oos_RMSE = Bayes_MF_BN_oos_RMSE(y_mf,p,lambda,nHF,nLF,target_variable)
-                          
-
-
-
-
 % Benjamin Wong
 % Monash University
 % July 2019
@@ -24,6 +19,7 @@ function oos_RMSE = Bayes_MF_BN_oos_RMSE(y_mf,p,lambda,nHF,nLF,target_variable)
 %% Preliminaries
 y = y_mf;
 [T N] = size(y);
+mean_hf = zeros(1, nHF);
 
 for jj = 1:nHF
 

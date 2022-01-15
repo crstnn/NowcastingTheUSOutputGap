@@ -15,7 +15,7 @@ function ret_val = gap_calc(GDPC1,FEDFUNDS,UMCSENT,U2RATE,CPIAUCSL,INDPRO,HOUST,
     %ind_end_estimation = max(find(sum(isfinite(y_mf),2)==size(y_mf,2)));
     
     %check for first non
-    ind_end_estimation = find(sum(isnan(y_mf),2)>0)-1;
+    ind_end_estimation = min(find(sum(isnan(y_mf),2)>0)-1);
     
     
     %ind_end_estimation = 211;
@@ -32,7 +32,7 @@ function ret_val = gap_calc(GDPC1,FEDFUNDS,UMCSENT,U2RATE,CPIAUCSL,INDPRO,HOUST,
     lambda_MF = fminsearch(@(lambda0) Bayes_MF_BN_oos_RMSE(y_mf(1:ind_end_estimation,:),p,lambda0,nHF,nLF,size(y_mf,2)),0,options.optimisation);  
     % We are just using this for the BVAR estimates
     [~,BVAR_obj] = Bayes_MF_BN(y_mf(1:ind_end_estimation,:),p,lambda_MF,nHF,nLF,size(y_mf,2));
-
+    
     %% Produce Output Gap up till latest quarter with full information
 
     %Find quarter where data is complete
