@@ -63,7 +63,7 @@ def isShiftADisplayQuarterForward(quarter):
     return not currUTCTimeStr[5:7] in d[quarter]
 
 
-def fetchDataFrameFromDatabase(tableName, isGenericIndex = False):
+def fetchDataFrameFromDatabase(tableName, isGenericIndex=False):
     if isGenericIndex:
         df = pd.read_sql_table(table_name=tableName, con=engine, index_col='obsIndex')
     else:
@@ -92,7 +92,6 @@ def fetchDataAsText(columnNames, tableName, latestRunUTC):
         ret += ','.join(map(str, row.values)) + '<br>'
     return '<html><body>' + ','.join(
         columnNames) + " || Latest Run (UTC): " + latestRunUTC + " " + '<br>' + ret + '</html></body>'
-
 
 
 def fetchDataAsDict(columnNames, tableName):
@@ -166,12 +165,12 @@ def serveQuarterlyData():
     isInDataUpdateState = nowcastBase.isInDataUpdateState
     return fetchData(typeF=request.args.get("type"),
                      tableName=GLOBAL_VARS.quarterlyDataTableName
-                                if not isInDataUpdateState
-                                else GLOBAL_VARS.TEMPORARYquarterlyDataTableName,
+                     if not isInDataUpdateState
+                     else GLOBAL_VARS.TEMPORARYquarterlyDataTableName,
                      columnNames=GLOBAL_VARS.QdfColumnNames,
                      singletonTableName=GLOBAL_VARS.latestDataUpdateSingletonTableName
-                                    if not isInDataUpdateState
-                                    else GLOBAL_VARS.TEMPORARYlatestDataUpdateSingletonTableName,
+                     if not isInDataUpdateState
+                     else GLOBAL_VARS.TEMPORARYlatestDataUpdateSingletonTableName,
                      fileName="quarterly_data")
 
 
@@ -191,12 +190,12 @@ def serveMontlyDataLast4Months():
     isInNowcastUpdateState = nowcastBase.isInNowcastUpdateState
     return fetchData(typeF=request.args.get("type"),
                      tableName=GLOBAL_VARS.last4MonthsDispResultsTableName
-                             if not isInNowcastUpdateState
-                             else GLOBAL_VARS.TEMPORARYlast4MonthsDispResultsTableName,
+                     if not isInNowcastUpdateState
+                     else GLOBAL_VARS.TEMPORARYlast4MonthsDispResultsTableName,
                      columnNames=GLOBAL_VARS.last4MonthsDispResultsColumnNames,
                      singletonTableName=GLOBAL_VARS.latestNowcasterUpdateSingletonTableName
-                                    if not isInNowcastUpdateState
-                                    else GLOBAL_VARS.TEMPORARYlatestNowcasterUpdateSingletonTableName,
+                     if not isInNowcastUpdateState
+                     else GLOBAL_VARS.TEMPORARYlatestNowcasterUpdateSingletonTableName,
                      fileName="monthly_indicators_last_4_months")
 
 
@@ -210,20 +209,29 @@ def serveHistoricalGapData():
                      fileName="historical_nowcasts")
 
 
+@app.route('/historical-data/quarters/', methods=['GET'])
+@cross_origin()
+def serveHistoricalQuartersData():
+    return fetchData(typeF=request.args.get("type"),
+                     tableName=GLOBAL_VARS.oldHistoricalQuartersDataTableName,
+                     columnNames=GLOBAL_VARS.oldHistoricalQuartersDataColumnNames,
+                     singletonTableName=GLOBAL_VARS.latestHistoricNowcastsSingletonTableName,
+                     fileName="historical_nowcasts_quarters")
+
+
 @app.route('/gap-all-data/', methods=['GET'])
 @cross_origin()
 def serveGapAll():
     isInNowcastUpdateState = nowcastBase.isInNowcastUpdateState
     obsDict = fetchData(False, GLOBAL_VARS.gapTableName
-                            if not isInNowcastUpdateState
-                            else GLOBAL_VARS.TEMPORARYgapTableName,
+    if not isInNowcastUpdateState
+    else GLOBAL_VARS.TEMPORARYgapTableName,
                         GLOBAL_VARS.gapdfColumnNames, None,
                         GLOBAL_VARS.latestNowcasterUpdateSingletonTableName
-                            if not isInNowcastUpdateState
-                            else GLOBAL_VARS.TEMPORARYlatestNowcasterUpdateSingletonTableName)
+                        if not isInNowcastUpdateState
+                        else GLOBAL_VARS.TEMPORARYlatestNowcasterUpdateSingletonTableName)
 
     return jsonify({'recessions': fetchRecessionData(
-                        GLOBAL_VARS.recessionsDataTableName
-                        if not isInNowcastUpdateState
-                        else GLOBAL_VARS.TEMPORARYrecessionsDataTableName), **obsDict})
-
+        GLOBAL_VARS.recessionsDataTableName
+        if not isInNowcastUpdateState
+        else GLOBAL_VARS.TEMPORARYrecessionsDataTableName), **obsDict})

@@ -59,6 +59,8 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
             .to_sql(con=engine, name=tableName, if_exists='replace')
 
     if currentNowcastPeriod > yearAndQuarterOfLastUpdateUTC:  # isNewQuarter
+
+        # create new table in the database for the previous quarter's historical nowcasts
         historicNowcastsdf = pd.read_sql(tableName, con=engine, index_col='date',
                                          coerce_float=True)
 
@@ -66,6 +68,7 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
 
         historicNowcastsdf.to_sql(oldHistoricNowcastsTableName, con=engine, if_exists='replace')
 
+        # create new historical nowcast date in list of old dates
         oldHistoricalQuartersDataTableName = pd.read_sql(GLOBAL_VARS.oldHistoricalQuartersDataTableName,
                                                          con=engine)
 
@@ -74,7 +77,7 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
         oldHistoricalQuartersDataTableName.to_sql(GLOBAL_VARS.oldHistoricalQuartersDataTableName, con=engine,
                                                   if_exists='replace')
 
-        # empty table
+        # empty latest historical nowcasts table
         pd.DataFrame(columns=GLOBAL_VARS.gapHistoricaldfColumnNames).set_index('date') \
             .to_sql(con=engine, name=tableName, if_exists='replace')
 
