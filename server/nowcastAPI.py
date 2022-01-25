@@ -209,7 +209,7 @@ def serveHistoricalGapData():
                      fileName="historical_nowcasts")
 
 
-@app.route('/historical-data/quarters/', methods=['GET'])
+@app.route('/historical-data/available-quarters/', methods=['GET'])
 @cross_origin()
 def serveHistoricalQuartersData():
     return fetchData(typeF=request.args.get("type"),
