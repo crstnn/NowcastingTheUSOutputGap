@@ -72,7 +72,8 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
         oldHistoricalQuartersDataTableName = pd.read_sql(GLOBAL_VARS.oldHistoricalQuartersDataTableName,
                                                          con=engine)
 
-        oldHistoricalQuartersDataTableName.append([oldHistoricNowcastsTableName], ignore_index=True)
+        oldHistoricalQuartersDataTableName = \
+            oldHistoricalQuartersDataTableName.append([oldHistoricNowcastsTableName], ignore_index=True)
 
         oldHistoricalQuartersDataTableName.to_sql(GLOBAL_VARS.oldHistoricalQuartersDataTableName, con=engine,
                                                   if_exists='replace')
