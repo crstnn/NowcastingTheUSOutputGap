@@ -50,10 +50,30 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
     else:  # only necessary on setup
         yearAndQuarterOfLastUpdateUTC = -1
 
-    def isNewQuarter():
-        return currentNowcastPeriod > yearAndQuarterOfLastUpdateUTC
+    if not engine.has_table(GLOBAL_VARS.oldHistoricalQuartersDataTableName):
+        pd.DataFrame(columns=GLOBAL_VARS.oldHistoricalQuartersDataColumnNames) \
+            .to_sql(con=engine, name=GLOBAL_VARS.oldHistoricalQuartersDataTableName, if_exists='replace')
 
-    if not engine.has_table(tableName) or isNewQuarter():
+    if not engine.has_table(tableName):
+        pd.DataFrame(columns=GLOBAL_VARS.gapHistoricaldfColumnNames).set_index('date') \
+            .to_sql(con=engine, name=tableName, if_exists='replace')
+
+    if currentNowcastPeriod > yearAndQuarterOfLastUpdateUTC:  # isNewQuarter
+        historicNowcastsdf = pd.read_sql(tableName, con=engine, index_col='date',
+                                         coerce_float=True)
+
+        oldHistoricNowcastsTableName = tableName + str(yearAndQuarterOfLastUpdateUTC)
+
+        historicNowcastsdf.to_sql(oldHistoricNowcastsTableName, con=engine, if_exists='replace')
+
+        oldHistoricalQuartersDataTableName = pd.read_sql(GLOBAL_VARS.oldHistoricalQuartersDataTableName,
+                                                         con=engine)
+
+        oldHistoricalQuartersDataTableName.append([oldHistoricNowcastsTableName], ignore_index=True)
+
+        oldHistoricalQuartersDataTableName.to_sql(GLOBAL_VARS.oldHistoricalQuartersDataTableName, con=engine,
+                                                  if_exists='replace')
+
         # empty table
         pd.DataFrame(columns=GLOBAL_VARS.gapHistoricaldfColumnNames).set_index('date') \
             .to_sql(con=engine, name=tableName, if_exists='replace')
@@ -61,8 +81,8 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
     historicNowcastsdf = pd.read_sql(tableName, con=engine, index_col='date',
                                      coerce_float=True)
 
-    dataRow = [gapdf[GLOBAL_VARS.gapdfColumnNames[1]][gapdf.index[-GLOBAL_VARS.numberOfNowcastedAndForecastedValues]]]
-    historicNowcastsdf.loc[dateUTC] = dataRow
+    historicNowcastsdf.loc[dateUTC] = \
+        [gapdf[GLOBAL_VARS.gapdfColumnNames[1]][gapdf.index[-GLOBAL_VARS.numberOfNowcastedAndForecastedValues]]]
 
     historicNowcastsdf.to_sql(tableName, con=engine, if_exists='replace')
 
