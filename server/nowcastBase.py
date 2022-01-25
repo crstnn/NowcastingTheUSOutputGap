@@ -43,20 +43,17 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
     dateUTC = currUTCTimeStr[:10]
     currentNowcastPeriod = gapdf.index[-GLOBAL_VARS.numberOfNowcastedAndForecastedValues]
 
-    def doesTableExist(tN):
-        return engine.has_table(tN)
-
-    if doesTableExist(singletonTableName):
+    if engine.has_table(singletonTableName):
         yearAndQuarterOfLastUpdateUTC = float(pd.read_sql(singletonTableName, con=engine,
-                                          index_col='obsIndex')[GLOBAL_VARS.latestUpdatedfColumnNames[0]].iloc[0])
+                                                          index_col='obsIndex')[
+                                                  GLOBAL_VARS.latestUpdatedfColumnNames[0]].iloc[0])
     else:  # only necessary on setup
         yearAndQuarterOfLastUpdateUTC = -1
 
     def isNewQuarter():
         return currentNowcastPeriod > yearAndQuarterOfLastUpdateUTC
 
-
-    if not doesTableExist(tableName) or isNewQuarter():
+    if not engine.has_table(tableName) or isNewQuarter():
         # empty table
         pd.DataFrame(columns=GLOBAL_VARS.gapHistoricaldfColumnNames).set_index('date') \
             .to_sql(con=engine, name=tableName, if_exists='replace')
@@ -64,10 +61,10 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
     historicNowcastsdf = pd.read_sql(tableName, con=engine, index_col='date',
                                      coerce_float=True)
 
-    dataRow = [gapdf[GLOBAL_VARS.gapdfColumnNames[1]][gapdf.index[-GLOBAL_VARS.numberOfNowcastedAndForecastedValues]], True]
+    dataRow = [gapdf[GLOBAL_VARS.gapdfColumnNames[1]]
+               [gapdf.index[-GLOBAL_VARS.numberOfNowcastedAndForecastedValues]]]
 
     historicNowcastsdf.loc[dateUTC] = dataRow
-
 
     historicNowcastsdf.to_sql(tableName, con=engine, if_exists='replace')
 

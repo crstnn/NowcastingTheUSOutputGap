@@ -26,7 +26,7 @@ gapdfColumnNames = ["date", "gapPercentage", "isRealized"]
 latestUpdatedfColumnNames = ["latestRunUTCDateTime"]
 RECSdfColumnNames = ["peakDate", "troughDate"]
 last4MonthsDispResultsColumnNames = ["date", "FEDFUNDS", "TERMSPREAD", "RISKSPREAD", "SP500PERC", "UMCSENT", "U2RATE", "CPIAUCSLPERC", "INDPROPERC", "HOUSTPERC"]
-gapHistoricaldfColumnNames = ["date", "gapPercentage", "isDaysFinalEstimate"]
+gapHistoricaldfColumnNames = ["date", "gapPercentage"]
 
 OBSERVATION_START = "1967-01-01"
 
