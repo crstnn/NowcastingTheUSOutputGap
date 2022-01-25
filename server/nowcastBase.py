@@ -61,9 +61,7 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
     historicNowcastsdf = pd.read_sql(tableName, con=engine, index_col='date',
                                      coerce_float=True)
 
-    dataRow = [gapdf[GLOBAL_VARS.gapdfColumnNames[1]]
-               [gapdf.index[-GLOBAL_VARS.numberOfNowcastedAndForecastedValues]]]
-
+    dataRow = [gapdf[GLOBAL_VARS.gapdfColumnNames[1]][gapdf.index[-GLOBAL_VARS.numberOfNowcastedAndForecastedValues]]]
     historicNowcastsdf.loc[dateUTC] = dataRow
 
     historicNowcastsdf.to_sql(tableName, con=engine, if_exists='replace')
