@@ -219,6 +219,16 @@ def serveHistoricalQuartersData():
                      fileName="historical_nowcasts_quarters")
 
 
+@app.route('/historical-data/previous-quarters/', methods=['GET'])
+@cross_origin()
+def servePreviousQuarterHistoricalData():
+    return fetchData(typeF=request.args.get("type"),
+                     tableName=GLOBAL_VARS.gapHistoricalDataTableName + str(request.args.get("yearquarter")),
+                     columnNames=GLOBAL_VARS.gapHistoricaldfColumnNames,
+                     singletonTableName=GLOBAL_VARS.latestHistoricNowcastsSingletonTableName,
+                     fileName="historical_nowcasts_" + str(request.args.get("yearquarter")) + "_yearquarter")
+
+
 @app.route('/gap-all-data/', methods=['GET'])
 @cross_origin()
 def serveGapAll():
