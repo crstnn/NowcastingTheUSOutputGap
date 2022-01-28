@@ -227,7 +227,7 @@ def servePreviousQuarterHistoricalData():
                      tableName=GLOBAL_VARS.gapHistoricalDataTableName + str(request.args.get("yearquarter")),
                      columnNames=GLOBAL_VARS.gapHistoricaldfColumnNames,
                      singletonTableName=GLOBAL_VARS.latestHistoricalNowcastsSingletonTableName,
-                     fileName="historical_nowcasts_" + str(request.args.get("yearquarter")) + "_yearquarter")
+                     fileName="historical_nowcasts_" + str(request.args.get("yearquarter")) + "yearquarter")
 
 
 @app.route('/gap-all-data/', methods=['GET'])
