@@ -43,8 +43,7 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
 
     if engine.has_table(singletonTableName):
         yearAndQuarterOfLastUpdateUTC = float(pd.read_sql(singletonTableName, con=engine,
-                                                          index_col='index')[
-                                                  GLOBAL_VARS.latestUpdatedfColumnNames[0]].iloc[0])
+                                                          index_col='index')[GLOBAL_VARS.latestUpdatedfColumnNames[0]].iloc[0])
     else:  # only necessary on setup
         yearAndQuarterOfLastUpdateUTC = -1
 
