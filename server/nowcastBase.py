@@ -120,4 +120,3 @@ def updateTEMPORARYHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf,
 
     historicalNowcastsdf.to_sql(tableName, con=engine, if_exists='replace')
 
-    updateSingletonUpdateTime(engine, str(currentNowcastPeriod), singletonTableName)
