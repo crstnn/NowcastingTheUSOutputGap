@@ -50,11 +50,11 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
     if not engine.has_table(GLOBAL_VARS.oldHistoricalQuartersDataTableName):  # only on initial setup
         pd.DataFrame(columns=GLOBAL_VARS.oldHistoricalQuartersDataColumnNames) \
             .to_sql(con=engine, name=GLOBAL_VARS.oldHistoricalQuartersDataTableName,
-                    if_exists='replace', index_label='index')
+                    if_exists='replace')
 
     if not engine.has_table(tableName):  # only on initial setup
         pd.DataFrame(columns=GLOBAL_VARS.gapHistoricaldfColumnNames).set_index('date') \
-            .to_sql(con=engine, name=tableName, if_exists='replace')
+            .to_sql(con=engine, name=tableName, if_exists='replace', index_label='index')
 
     if currentNowcastPeriod > yearAndQuarterOfLastUpdateUTC:  # isNewQuarter
 
