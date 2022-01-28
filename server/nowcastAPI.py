@@ -65,7 +65,7 @@ def isShiftADisplayQuarterForward(quarter):
 
 def fetchDataFrameFromDatabase(tableName, isGenericIndex=False):
     if isGenericIndex:
-        df = pd.read_sql_table(table_name=tableName, con=engine, index_col='obsIndex')
+        df = pd.read_sql_table(table_name=tableName, con=engine, index_col='index')
     else:
         df = pd.read_sql_table(table_name=tableName, con=engine)
     return df
