@@ -50,12 +50,12 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
     else:  # only necessary on setup
         yearAndQuarterOfLastUpdateUTC = -1
 
-    if not engine.has_table(GLOBAL_VARS.oldHistoricalQuartersDataTableName):
+    if not engine.has_table(GLOBAL_VARS.oldHistoricalQuartersDataTableName):  # only on initial setup
         pd.DataFrame(columns=GLOBAL_VARS.oldHistoricalQuartersDataColumnNames) \
             .to_sql(con=engine, name=GLOBAL_VARS.oldHistoricalQuartersDataTableName,
-                    if_exists='replace')
+                    if_exists='replace', index_label='obsIndex')
 
-    if not engine.has_table(tableName):
+    if not engine.has_table(tableName):  # only on initial setup
         pd.DataFrame(columns=GLOBAL_VARS.gapHistoricaldfColumnNames).set_index('date') \
             .to_sql(con=engine, name=tableName, if_exists='replace')
 
@@ -70,7 +70,7 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
         historicalNowcastsdf.to_sql(oldHistoricNowcastsTableName, con=engine, if_exists='replace')
 
         # create new historical nowcast date in list of old dates
-        oldHistoricalQuartersdf = pd.read_sql(GLOBAL_VARS.oldHistoricalQuartersDataTableName,
+        oldHistoricalQuartersdf = pd.read_sql(GLOBAL_VARS.oldHistoricalQuartersDataTableName, index_col='obsIndex',
                                               con=engine)
 
         oldHistoricalQuartersdf = \
@@ -79,7 +79,7 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
                                            ignore_index=True)
 
         oldHistoricalQuartersdf.to_sql(GLOBAL_VARS.oldHistoricalQuartersDataTableName, con=engine,
-                                       if_exists='replace')
+                                   if_exists='replace')
 
         # empty latest historical nowcasts table
         pd.DataFrame(columns=GLOBAL_VARS.gapHistoricaldfColumnNames).set_index('date') \
