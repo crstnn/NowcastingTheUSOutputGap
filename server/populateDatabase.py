@@ -209,7 +209,7 @@ def write_recession_to_database(tableName, RECSdf, engine):
         rowEntry = pd.Series(NBER_recessions_observations[obs_idx], index=RECSdf.columns)
         RECSdf = RECSdf.append(rowEntry, ignore_index=True)
 
-    RECSdf.to_sql(tableName, con=engine, if_exists='replace', index_label='obsIndex')
+    RECSdf.to_sql(tableName, con=engine, if_exists='replace', index_label='index')
 
 
 def scrape_data():

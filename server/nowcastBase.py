@@ -43,7 +43,7 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
 
     if engine.has_table(singletonTableName):
         yearAndQuarterOfLastUpdateUTC = float(pd.read_sql(singletonTableName, con=engine,
-                                                          index_col='obsIndex')[GLOBAL_VARS.latestUpdatedfColumnNames[0]].iloc[0])
+                                                          index_col='index')[GLOBAL_VARS.latestUpdatedfColumnNames[0]].iloc[0])
     else:  # only necessary on setup
         yearAndQuarterOfLastUpdateUTC = -1
 
@@ -95,13 +95,14 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
 
 def updateTEMPORARYHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf,
                                              tableName=GLOBAL_VARS.TEMPORARYgapHistoricalDataTableName,
-                                             singletonTableName=GLOBAL_VARS.latestHistoricNowcastsSingletonTableName):
+                                             singletonTableName=GLOBAL_VARS.TEMPORARYlatestHistoricNowcastsSingletonTableName):
     dateUTC = currUTCTimeStr[:10]
     currentNowcastPeriod = gapdf.index[-GLOBAL_VARS.numberOfNowcastedAndForecastedValues]
 
     if engine.has_table(singletonTableName):
+        print(pd.read_sql(singletonTableName, con=engine))
         yearAndQuarterOfLastUpdateUTC = float(pd.read_sql(singletonTableName, con=engine,
-                                                          index_col='obsIndex')[
+                                                          index_col='index')[
                                                   GLOBAL_VARS.latestUpdatedfColumnNames[0]].iloc[0])
     else:  # only necessary on setup
         yearAndQuarterOfLastUpdateUTC = -1
