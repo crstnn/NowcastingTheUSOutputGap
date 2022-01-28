@@ -85,6 +85,9 @@ def doNowcast():
 
     nowcastBase.updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf)
 
+    populateDatabase.write_recession_to_database(GLOBAL_VARS.recessionsDataTableName,
+                                                 pd.DataFrame(columns=GLOBAL_VARS.RECSdfColumnNames), engine)
+
     nowcastBase.isInNowcastUpdateState = False
 
     ########################### write to temporary table ###############################
