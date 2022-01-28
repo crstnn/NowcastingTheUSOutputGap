@@ -52,7 +52,8 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
 
     if not engine.has_table(GLOBAL_VARS.oldHistoricalQuartersDataTableName):
         pd.DataFrame(columns=GLOBAL_VARS.oldHistoricalQuartersDataColumnNames) \
-            .to_sql(con=engine, name=GLOBAL_VARS.oldHistoricalQuartersDataTableName, if_exists='replace')
+            .to_sql(con=engine, name=GLOBAL_VARS.oldHistoricalQuartersDataTableName,
+                    if_exists='replace')
 
     if not engine.has_table(tableName):
         pd.DataFrame(columns=GLOBAL_VARS.gapHistoricaldfColumnNames).set_index('date') \
@@ -73,7 +74,9 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
                                               con=engine)
 
         oldHistoricalQuartersdf = \
-            oldHistoricalQuartersdf.append(pd.Series([oldHistoricNowcastsTableName]), ignore_index=True)
+            oldHistoricalQuartersdf.append(pd.Series([oldHistoricNowcastsTableName],
+                                                     index=GLOBAL_VARS.oldHistoricalQuartersDataColumnNames),
+                                           ignore_index=True)
 
         oldHistoricalQuartersdf.to_sql(GLOBAL_VARS.oldHistoricalQuartersDataTableName, con=engine,
                                        if_exists='replace')
@@ -119,4 +122,3 @@ def updateTEMPORARYHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf,
         [gapdf[GLOBAL_VARS.gapdfColumnNames[1]][gapdf.index[-GLOBAL_VARS.numberOfNowcastedAndForecastedValues]]]
 
     historicalNowcastsdf.to_sql(tableName, con=engine, if_exists='replace')
-
