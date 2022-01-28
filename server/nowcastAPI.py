@@ -212,11 +212,14 @@ def serveHistoricalGapData():
 @app.route('/historical-data/available-quarters/', methods=['GET'])
 @cross_origin()
 def serveHistoricalQuartersData():
+    typeF = request.args.get("type")
+    tableName = GLOBAL_VARS.oldHistoricalQuartersDataTableName
+    columnNames = GLOBAL_VARS.oldHistoricalQuartersDataColumnNames
+
     if typeF != 'csv':
-        latestRunUTC = fetchProcessingDateTime(GLOBAL_VARS.latestUpdatedfColumnNames, singletonTableName)
+
         if typeF in ['json', 'xml', False]:
-            d = {'latestRunUTC': latestRunUTC,
-                 'observations': fetchDataAsDict(columnNames, tableName)}
+            d = {'observations': fetchDataAsDict(columnNames, tableName, True)}
 
             if typeF == 'json':
                 return jsonify(d)
@@ -225,15 +228,10 @@ def serveHistoricalQuartersData():
             else:  # just return dictionary
                 return d
         else:  # typeF == 'text'
-            return fetchDataAsText(columnNames, tableName, latestRunUTC)
+            return fetchDataAsText(columnNames, tableName, "None", True)
     else:  # typeF == 'csv'
-        return fetchDataAsCSV(fileName, tableName)
+        return fetchDataAsCSV("historical_nowcasts_quarters", tableName, True)
 
-    return fetchData(typeF=request.args.get("type"),
-                     tableName=GLOBAL_VARS.oldHistoricalQuartersDataTableName,
-                     columnNames=GLOBAL_VARS.oldHistoricalQuartersDataColumnNames,
-                     singletonTableName=GLOBAL_VARS.latestHistoricalNowcastsSingletonTableName,
-                     fileName="historical_nowcasts_quarters")
 
 
 @app.route('/historical-data/previous-quarters/', methods=['GET'])
