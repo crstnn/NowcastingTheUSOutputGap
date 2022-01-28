@@ -205,7 +205,7 @@ def serveHistoricalGapData():
     return fetchData(typeF=request.args.get("type"),
                      tableName=GLOBAL_VARS.gapHistoricalDataTableName,
                      columnNames=GLOBAL_VARS.gapHistoricaldfColumnNames,
-                     singletonTableName=GLOBAL_VARS.latestHistoricNowcastsSingletonTableName,
+                     singletonTableName=GLOBAL_VARS.latestHistoricalNowcastsSingletonTableName,
                      fileName="historical_nowcasts")
 
 
@@ -215,7 +215,7 @@ def serveHistoricalQuartersData():
     return fetchData(typeF=request.args.get("type"),
                      tableName=GLOBAL_VARS.oldHistoricalQuartersDataTableName,
                      columnNames=GLOBAL_VARS.oldHistoricalQuartersDataColumnNames,
-                     singletonTableName=GLOBAL_VARS.latestHistoricNowcastsSingletonTableName,
+                     singletonTableName=GLOBAL_VARS.latestHistoricalNowcastsSingletonTableName,
                      fileName="historical_nowcasts_quarters")
 
 
@@ -225,7 +225,7 @@ def servePreviousQuarterHistoricalData():
     return fetchData(typeF=request.args.get("type"),
                      tableName=GLOBAL_VARS.gapHistoricalDataTableName + str(request.args.get("yearquarter")),
                      columnNames=GLOBAL_VARS.gapHistoricaldfColumnNames,
-                     singletonTableName=GLOBAL_VARS.latestHistoricNowcastsSingletonTableName,
+                     singletonTableName=GLOBAL_VARS.latestHistoricalNowcastsSingletonTableName,
                      fileName="historical_nowcasts_" + str(request.args.get("yearquarter")) + "_yearquarter")
 
 

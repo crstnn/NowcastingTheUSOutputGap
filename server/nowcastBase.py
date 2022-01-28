@@ -37,7 +37,7 @@ def updateLast4MonthsResults(engine, Mdf, MSdf, tableName=GLOBAL_VARS.last4Month
 
 
 def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLOBAL_VARS.gapHistoricalDataTableName,
-                                    singletonTableName=GLOBAL_VARS.latestHistoricNowcastsSingletonTableName):
+                                    singletonTableName=GLOBAL_VARS.latestHistoricalNowcastsSingletonTableName):
     dateUTC = currUTCTimeStr[:10]
     currentNowcastPeriod = gapdf.index[-GLOBAL_VARS.numberOfNowcastedAndForecastedValues]
 
@@ -50,7 +50,7 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
     if not engine.has_table(GLOBAL_VARS.oldHistoricalQuartersDataTableName):  # only on initial setup
         pd.DataFrame(columns=GLOBAL_VARS.oldHistoricalQuartersDataColumnNames) \
             .to_sql(con=engine, name=GLOBAL_VARS.oldHistoricalQuartersDataTableName,
-                    if_exists='replace', index_label='obsIndex')
+                    if_exists='replace', index_label='index')
 
     if not engine.has_table(tableName):  # only on initial setup
         pd.DataFrame(columns=GLOBAL_VARS.gapHistoricaldfColumnNames).set_index('date') \
@@ -66,21 +66,23 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
 
         historicalNowcastsdf.to_sql(oldHistoricNowcastsTableName, con=engine, if_exists='replace')
 
-        # create new historical nowcast date in list of old dates
-        oldHistoricalQuartersdf = pd.read_sql(GLOBAL_VARS.oldHistoricalQuartersDataTableName, index_col='obsIndex',
-                                              con=engine)
+    oldHistoricNowcastsTableName = tableName + str(yearAndQuarterOfLastUpdateUTC)
 
-        oldHistoricalQuartersdf = \
-            oldHistoricalQuartersdf.append(pd.Series([oldHistoricNowcastsTableName],
-                                                     index=GLOBAL_VARS.oldHistoricalQuartersDataColumnNames),
-                                           ignore_index=True)
+    # create new historical nowcast date in list of old dates
+    oldHistoricalQuartersdf = pd.read_sql(GLOBAL_VARS.oldHistoricalQuartersDataTableName, index_col='index',
+                                          con=engine)
 
-        oldHistoricalQuartersdf.to_sql(GLOBAL_VARS.oldHistoricalQuartersDataTableName, con=engine,
-                                   if_exists='replace')
+    oldHistoricalQuartersdf = \
+        oldHistoricalQuartersdf.append(pd.Series([oldHistoricNowcastsTableName],
+                                                 index=GLOBAL_VARS.oldHistoricalQuartersDataColumnNames),
+                                       ignore_index=True)
 
-        # empty latest historical nowcasts table
-        pd.DataFrame(columns=GLOBAL_VARS.gapHistoricaldfColumnNames).set_index('date') \
-            .to_sql(con=engine, name=tableName, if_exists='replace')
+    oldHistoricalQuartersdf.to_sql(GLOBAL_VARS.oldHistoricalQuartersDataTableName, con=engine,
+                               if_exists='replace')
+
+        # # empty latest historical nowcasts table
+        # pd.DataFrame(columns=GLOBAL_VARS.gapHistoricaldfColumnNames).set_index('date') \
+        #     .to_sql(con=engine, name=tableName, if_exists='replace')
 
     historicalNowcastsdf = pd.read_sql(tableName, con=engine, index_col='date',
                                        coerce_float=True)
