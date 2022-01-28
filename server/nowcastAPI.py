@@ -68,6 +68,7 @@ def fetchDataFrameFromDatabase(tableName, isGenericIndex=False):
         df = pd.read_sql_table(table_name=tableName, con=engine, index_col='index')
     else:
         df = pd.read_sql_table(table_name=tableName, con=engine)
+    print(df)
     return df
 
 
@@ -212,26 +213,11 @@ def serveHistoricalGapData():
 @app.route('/historical-data/available-quarters/', methods=['GET'])
 @cross_origin()
 def serveHistoricalQuartersData():
-    typeF = request.args.get("type")
-    tableName = GLOBAL_VARS.oldHistoricalQuartersDataTableName
-    columnNames = GLOBAL_VARS.oldHistoricalQuartersDataColumnNames
-
-    if typeF != 'csv':
-
-        if typeF in ['json', 'xml', False]:
-            d = {'observations': fetchDataAsDict(columnNames, tableName, True)}
-
-            if typeF == 'json':
-                return jsonify(d)
-            elif typeF == 'xml':
-                return dicttoxml.dicttoxml(d)
-            else:  # just return dictionary
-                return d
-        else:  # typeF == 'text'
-            return fetchDataAsText(columnNames, tableName, "None", True)
-    else:  # typeF == 'csv'
-        return fetchDataAsCSV("historical_nowcasts_quarters", tableName, True)
-
+    return fetchData(typeF=request.args.get("type"),
+                     tableName=GLOBAL_VARS.oldHistoricalQuartersDataTableName,
+                     columnNames=["index"] + GLOBAL_VARS.oldHistoricalQuartersDataColumnNames,
+                     singletonTableName=GLOBAL_VARS.latestHistoricalNowcastsSingletonTableName,
+                     fileName="historical_nowcasts_quarters")
 
 
 @app.route('/historical-data/previous-quarters/', methods=['GET'])
