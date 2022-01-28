@@ -8,6 +8,7 @@ from sqlalchemy import create_engine
 import dicttoxml
 import datetime
 import nowcastBase
+import math
 
 currUTCTimeStr = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
 
@@ -48,7 +49,7 @@ def getQuarter(val):
 
 
 def getYearAndQuarter(val):
-    return str(val) + getQuarter(val)
+    return str(math.floor(val)) + getQuarter(val)
 
 
 def fetchDataFrameFromDatabase(tableName, isGenericIndex=False):
