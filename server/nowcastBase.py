@@ -61,33 +61,33 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
     if currentNowcastPeriod > yearAndQuarterOfLastUpdateUTC:  # isNewQuarter
 
         # create new table in the database for the previous quarter's historical nowcasts
-        historicNowcastsdf = pd.read_sql(tableName, con=engine, index_col='date',
+        historicalNowcastsdf = pd.read_sql(tableName, con=engine, index_col='date',
                                          coerce_float=True)
 
         oldHistoricNowcastsTableName = tableName + str(yearAndQuarterOfLastUpdateUTC)
 
-        historicNowcastsdf.to_sql(oldHistoricNowcastsTableName, con=engine, if_exists='replace')
+        historicalNowcastsdf.to_sql(oldHistoricNowcastsTableName, con=engine, if_exists='replace')
 
         # create new historical nowcast date in list of old dates
-        oldHistoricalQuartersDataTableName = pd.read_sql(GLOBAL_VARS.oldHistoricalQuartersDataTableName,
+        oldHistoricalQuartersdf = pd.read_sql(GLOBAL_VARS.oldHistoricalQuartersDataTableName,
                                                          con=engine)
 
-        oldHistoricalQuartersDataTableName = \
-            oldHistoricalQuartersDataTableName.append(pd.Series([oldHistoricNowcastsTableName]), ignore_index=True)
+        oldHistoricalQuartersdf = \
+            oldHistoricalQuartersdf.append(pd.Series([oldHistoricNowcastsTableName]), ignore_index=True)
 
-        oldHistoricalQuartersDataTableName.to_sql(GLOBAL_VARS.oldHistoricalQuartersDataTableName, con=engine,
+        oldHistoricalQuartersdf.to_sql(GLOBAL_VARS.oldHistoricalQuartersDataTableName, con=engine,
                                                   if_exists='replace')
 
         # empty latest historical nowcasts table
         pd.DataFrame(columns=GLOBAL_VARS.gapHistoricaldfColumnNames).set_index('date') \
             .to_sql(con=engine, name=tableName, if_exists='replace')
 
-    historicNowcastsdf = pd.read_sql(tableName, con=engine, index_col='date',
+    historicalNowcastsdf = pd.read_sql(tableName, con=engine, index_col='date',
                                      coerce_float=True)
 
-    historicNowcastsdf.loc[dateUTC] = \
+    historicalNowcastsdf.loc[dateUTC] = \
         [gapdf[GLOBAL_VARS.gapdfColumnNames[1]][gapdf.index[-GLOBAL_VARS.numberOfNowcastedAndForecastedValues]]]
 
-    historicNowcastsdf.to_sql(tableName, con=engine, if_exists='replace')
+    historicalNowcastsdf.to_sql(tableName, con=engine, if_exists='replace')
 
     updateSingletonUpdateTime(engine, str(currentNowcastPeriod), singletonTableName)
