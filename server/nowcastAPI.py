@@ -37,30 +37,18 @@ def packMonthString(m):
         return str(m_int)
 
 
-def calculateDate(idx, isQuarterly):
-    monthDivisor = 4 if isQuarterly else 12
-    toQuarter = {
-        1: 1,
-        2: 4,
-        3: 7,
-        4: 10
+def getQuarter(val):
+    QUARTER = {
+        0: "Q1",
+        0.25: "Q2",
+        0.5: "Q3",
+        0.75: "Q4"
     }
-    if isQuarterly:
-        return str(int(GLOBAL_VARS.ESTIMATION_ANCHOR_YEAR) + (idx // monthDivisor)) + '-' + str(
-            packMonthString(toQuarter[((idx % monthDivisor) + 1)]))
-    else:
-        return str(int(GLOBAL_VARS.ESTIMATION_ANCHOR_YEAR) + (idx // monthDivisor)) + '-' + str(
-            packMonthString((idx % monthDivisor) + 1))
+    return QUARTER[val % 1]
 
 
-def isShiftADisplayQuarterForward(quarter):
-    d = {
-        ".0": ['01', '02', '03'],
-        ".25": ['04', '05', '06'],
-        ".5": ['07', '08', '09'],
-        ".75": ['10', '11', '12'],
-    }
-    return not currUTCTimeStr[5:7] in d[quarter]
+def getYearAndQuarter(val):
+    return str(val) + getQuarter(val)
 
 
 def fetchDataFrameFromDatabase(tableName, isGenericIndex=False):
@@ -207,7 +195,7 @@ def serveHistoricalGapData():
                      tableName=GLOBAL_VARS.gapHistoricalDataTableName,
                      columnNames=GLOBAL_VARS.gapHistoricaldfColumnNames,
                      singletonTableName=GLOBAL_VARS.latestHistoricalNowcastsSingletonTableName,
-                     fileName="historical_nowcasts")
+                     fileName="current_quarter_historical_nowcasts")
 
 
 @app.route('/historical-data/available-quarters/', methods=['GET'])
@@ -227,7 +215,7 @@ def servePreviousQuarterHistoricalData():
                      tableName=GLOBAL_VARS.gapHistoricalDataTableName + str(request.args.get("yearquarter")),
                      columnNames=GLOBAL_VARS.gapHistoricaldfColumnNames,
                      singletonTableName=GLOBAL_VARS.latestHistoricalNowcastsSingletonTableName,
-                     fileName="historical_nowcasts_" + str(request.args.get("yearquarter")) + "yearquarter")
+                     fileName="historical_nowcasts_" + getYearAndQuarter(float(request.args.get("yearquarter"))))
 
 
 @app.route('/gap-all-data/', methods=['GET'])
