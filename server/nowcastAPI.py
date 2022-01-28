@@ -85,17 +85,17 @@ def fetchRecessionData(table=GLOBAL_VARS.recessionsDataTableName):
     return d
 
 
-def fetchDataAsText(columnNames, tableName, latestRunUTC):
+def fetchDataAsText(columnNames, tableName, latestRunUTC, isGenericIndex=False):
     ret = ''
-    table = fetchDataFrameFromDatabase(tableName)
+    table = fetchDataFrameFromDatabase(tableName, isGenericIndex)
     for index, row in table.iterrows():
         ret += ','.join(map(str, row.values)) + '<br>'
     return '<html><body>' + ','.join(
         columnNames) + " || Latest Run (UTC): " + latestRunUTC + " " + '<br>' + ret + '</html></body>'
 
 
-def fetchDataAsDict(columnNames, tableName):
-    table = fetchDataFrameFromDatabase(tableName)
+def fetchDataAsDict(columnNames, tableName, isGenericIndex=False):
+    table = fetchDataFrameFromDatabase(tableName, isGenericIndex)
     d = dict()
     for idx, row in table.iterrows():
         r = list(map(str, row.values))
@@ -104,8 +104,8 @@ def fetchDataAsDict(columnNames, tableName):
     return d
 
 
-def fetchDataAsCSV(fileName, tableName):
-    return Response(fetchDataFrameFromDatabase(tableName).
+def fetchDataAsCSV(fileName, tableName, isGenericIndex=False):
+    return Response(fetchDataFrameFromDatabase(tableName, isGenericIndex).
                     to_csv(index=False, header=False),
                     mimetype="text/csv",
                     headers={"Content-disposition":
@@ -212,6 +212,23 @@ def serveHistoricalGapData():
 @app.route('/historical-data/available-quarters/', methods=['GET'])
 @cross_origin()
 def serveHistoricalQuartersData():
+    if typeF != 'csv':
+        latestRunUTC = fetchProcessingDateTime(GLOBAL_VARS.latestUpdatedfColumnNames, singletonTableName)
+        if typeF in ['json', 'xml', False]:
+            d = {'latestRunUTC': latestRunUTC,
+                 'observations': fetchDataAsDict(columnNames, tableName)}
+
+            if typeF == 'json':
+                return jsonify(d)
+            elif typeF == 'xml':
+                return dicttoxml.dicttoxml(d)
+            else:  # just return dictionary
+                return d
+        else:  # typeF == 'text'
+            return fetchDataAsText(columnNames, tableName, latestRunUTC)
+    else:  # typeF == 'csv'
+        return fetchDataAsCSV(fileName, tableName)
+
     return fetchData(typeF=request.args.get("type"),
                      tableName=GLOBAL_VARS.oldHistoricalQuartersDataTableName,
                      columnNames=GLOBAL_VARS.oldHistoricalQuartersDataColumnNames,

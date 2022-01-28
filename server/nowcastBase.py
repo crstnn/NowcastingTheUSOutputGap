@@ -66,23 +66,21 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
 
         historicalNowcastsdf.to_sql(oldHistoricNowcastsTableName, con=engine, if_exists='replace')
 
-    oldHistoricNowcastsTableName = tableName + str(yearAndQuarterOfLastUpdateUTC)
+        # create new historical nowcast date in list of old dates
+        oldHistoricalQuartersdf = pd.read_sql(GLOBAL_VARS.oldHistoricalQuartersDataTableName, index_col='index',
+                                              con=engine)
 
-    # create new historical nowcast date in list of old dates
-    oldHistoricalQuartersdf = pd.read_sql(GLOBAL_VARS.oldHistoricalQuartersDataTableName, index_col='index',
-                                          con=engine)
+        oldHistoricalQuartersdf = \
+            oldHistoricalQuartersdf.append(pd.Series([oldHistoricNowcastsTableName],
+                                                     index=GLOBAL_VARS.oldHistoricalQuartersDataColumnNames),
+                                           ignore_index=True)
 
-    oldHistoricalQuartersdf = \
-        oldHistoricalQuartersdf.append(pd.Series([oldHistoricNowcastsTableName],
-                                                 index=GLOBAL_VARS.oldHistoricalQuartersDataColumnNames),
-                                       ignore_index=True)
-
-    oldHistoricalQuartersdf.to_sql(GLOBAL_VARS.oldHistoricalQuartersDataTableName, con=engine,
+        oldHistoricalQuartersdf.to_sql(GLOBAL_VARS.oldHistoricalQuartersDataTableName, con=engine,
                                if_exists='replace')
 
-        # # empty latest historical nowcasts table
-        # pd.DataFrame(columns=GLOBAL_VARS.gapHistoricaldfColumnNames).set_index('date') \
-        #     .to_sql(con=engine, name=tableName, if_exists='replace')
+        # empty latest historical nowcasts table
+        pd.DataFrame(columns=GLOBAL_VARS.gapHistoricaldfColumnNames).set_index('date') \
+            .to_sql(con=engine, name=tableName, if_exists='replace')
 
     historicalNowcastsdf = pd.read_sql(tableName, con=engine, index_col='date',
                                        coerce_float=True)
