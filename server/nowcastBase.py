@@ -9,10 +9,8 @@ isInDataUpdateState = False
 
 def updateSingletonUpdateTime(engine, currUTCTimeStr, tableName=GLOBAL_VARS.latestNowcasterUpdateSingletonTableName):
     LUdf = pd.DataFrame(columns=GLOBAL_VARS.latestUpdatedfColumnNames)
-    dataRow = [currUTCTimeStr]
-    rowEntry = pd.Series(dataRow, index=LUdf.columns)
-    LUdf = LUdf.append(rowEntry, ignore_index=True)
-    LUdf.to_sql(tableName, con=engine, if_exists='replace', index_label='obsIndex')
+    LUdf = LUdf.append(pd.Series([currUTCTimeStr], index=LUdf.columns), ignore_index=True)
+    LUdf.to_sql(tableName, con=engine, if_exists='replace', index_label='index')
 
 
 def updateLast4MonthsResults(engine, Mdf, MSdf, tableName=GLOBAL_VARS.last4MonthsDispResultsTableName):
@@ -45,7 +43,7 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
 
     if engine.has_table(singletonTableName):
         yearAndQuarterOfLastUpdateUTC = float(pd.read_sql(singletonTableName, con=engine,
-                                                          index_col='obsIndex')[
+                                                          index_col='index')[
                                                   GLOBAL_VARS.latestUpdatedfColumnNames[0]].iloc[0])
     else:  # only necessary on setup
         yearAndQuarterOfLastUpdateUTC = -1
