@@ -62,7 +62,7 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
 
         # create new table in the database for the previous quarter's historical nowcasts
         historicalNowcastsdf = pd.read_sql(tableName, con=engine, index_col='date',
-                                         coerce_float=True)
+                                           coerce_float=True)
 
         oldHistoricNowcastsTableName = tableName + str(yearAndQuarterOfLastUpdateUTC)
 
@@ -70,20 +70,50 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
 
         # create new historical nowcast date in list of old dates
         oldHistoricalQuartersdf = pd.read_sql(GLOBAL_VARS.oldHistoricalQuartersDataTableName,
-                                                         con=engine)
+                                              con=engine)
 
         oldHistoricalQuartersdf = \
             oldHistoricalQuartersdf.append(pd.Series([oldHistoricNowcastsTableName]), ignore_index=True)
 
         oldHistoricalQuartersdf.to_sql(GLOBAL_VARS.oldHistoricalQuartersDataTableName, con=engine,
-                                                  if_exists='replace')
+                                       if_exists='replace')
 
         # empty latest historical nowcasts table
         pd.DataFrame(columns=GLOBAL_VARS.gapHistoricaldfColumnNames).set_index('date') \
             .to_sql(con=engine, name=tableName, if_exists='replace')
 
     historicalNowcastsdf = pd.read_sql(tableName, con=engine, index_col='date',
-                                     coerce_float=True)
+                                       coerce_float=True)
+
+    historicalNowcastsdf.loc[dateUTC] = \
+        [gapdf[GLOBAL_VARS.gapdfColumnNames[1]][gapdf.index[-GLOBAL_VARS.numberOfNowcastedAndForecastedValues]]]
+
+    historicalNowcastsdf.to_sql(tableName, con=engine, if_exists='replace')
+
+    updateSingletonUpdateTime(engine, str(currentNowcastPeriod), singletonTableName)
+
+
+def updateTEMPORARYHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf,
+                                             tableName=GLOBAL_VARS.TEMPORARYgapHistoricalDataTableName,
+                                             singletonTableName=GLOBAL_VARS.latestHistoricNowcastsSingletonTableName):
+    dateUTC = currUTCTimeStr[:10]
+    currentNowcastPeriod = gapdf.index[-GLOBAL_VARS.numberOfNowcastedAndForecastedValues]
+
+    if engine.has_table(singletonTableName):
+        yearAndQuarterOfLastUpdateUTC = float(pd.read_sql(singletonTableName, con=engine,
+                                                          index_col='obsIndex')[
+                                                  GLOBAL_VARS.latestUpdatedfColumnNames[0]].iloc[0])
+    else:  # only necessary on setup
+        yearAndQuarterOfLastUpdateUTC = -1
+
+    if currentNowcastPeriod > yearAndQuarterOfLastUpdateUTC or not engine.has_table(tableName):  # isNewQuarter
+
+        # empty latest historical nowcasts table
+        pd.DataFrame(columns=GLOBAL_VARS.gapHistoricaldfColumnNames).set_index('date') \
+            .to_sql(con=engine, name=tableName, if_exists='replace')
+
+    historicalNowcastsdf = pd.read_sql(tableName, con=engine, index_col='date',
+                                       coerce_float=True)
 
     historicalNowcastsdf.loc[dateUTC] = \
         [gapdf[GLOBAL_VARS.gapdfColumnNames[1]][gapdf.index[-GLOBAL_VARS.numberOfNowcastedAndForecastedValues]]]

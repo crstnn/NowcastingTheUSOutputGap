@@ -27,7 +27,8 @@ QdfColumnNames = ["date", "GDPC1"]
 gapdfColumnNames = ["date", "gapPercentage", "isRealized"]
 latestUpdatedfColumnNames = ["latestRunUTCDateTime"]
 RECSdfColumnNames = ["peakDate", "troughDate"]
-last4MonthsDispResultsColumnNames = ["date", "FEDFUNDS", "TERMSPREAD", "RISKSPREAD", "SP500PERC", "UMCSENT", "U2RATE", "CPIAUCSLPERC", "INDPROPERC", "HOUSTPERC"]
+last4MonthsDispResultsColumnNames = ["date", "FEDFUNDS", "TERMSPREAD", "RISKSPREAD", "SP500PERC", "UMCSENT", "U2RATE",
+                                     "CPIAUCSLPERC", "INDPROPERC", "HOUSTPERC"]
 gapHistoricaldfColumnNames = ["date", "gapPercentage"]
 
 OBSERVATION_START = "1967-01-01"
@@ -35,5 +36,3 @@ OBSERVATION_START = "1967-01-01"
 ESTIMATION_ANCHOR_YEAR = 1967.25  # the decimal is only the anchor for the estimates
 
 numberOfNowcastedAndForecastedValues = 6
-
-

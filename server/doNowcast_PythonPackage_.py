@@ -21,14 +21,14 @@ def doNowcast():
         echo=False)
 
     Mdf = pd.read_sql(GLOBAL_VARS.monthlyDataTableName, con=engine, index_col='date',
-                      coerce_float=True).replace('', float('nan')).\
-                        replace('#NA', float('nan')).dropna(how='all')
+                      coerce_float=True).replace('', float('nan')). \
+        replace('#NA', float('nan')).dropna(how='all')
     MSdf = pd.read_sql(GLOBAL_VARS.monthlySpreadDataTableName, con=engine, index_col='date',
-                       coerce_float=True).replace('', float('nan')).\
-                        replace('#NA', float('nan')).dropna(how='all')
+                       coerce_float=True).replace('', float('nan')). \
+        replace('#NA', float('nan')).dropna(how='all')
     Qdf = pd.read_sql(GLOBAL_VARS.quarterlyDataTableName, con=engine, index_col='date',
-                      coerce_float=True).replace('', float('nan')).\
-                        replace('#NA', float('nan')).dropna(how='all')
+                      coerce_float=True).replace('', float('nan')). \
+        replace('#NA', float('nan')).dropna(how='all')
 
     engine.dispose()
 
@@ -64,10 +64,10 @@ def doNowcast():
 
     gapdf = pd.DataFrame(columns=GLOBAL_VARS.gapdfColumnNames)
 
-
     year_quarter = GLOBAL_VARS.ESTIMATION_ANCHOR_YEAR
     for obs_idx in range(len(outputArgs)):
-        rowEntry = pd.Series([year_quarter, *outputArgs[obs_idx], obs_idx < len(quarterlyColumn)-1], index=GLOBAL_VARS.gapdfColumnNames)
+        rowEntry = pd.Series([year_quarter, *outputArgs[obs_idx], obs_idx < len(quarterlyColumn) - 1],
+                             index=GLOBAL_VARS.gapdfColumnNames)
         gapdf = gapdf.append(rowEntry, ignore_index=True)
         year_quarter += 0.25
 
@@ -87,19 +87,18 @@ def doNowcast():
 
     nowcastBase.isInNowcastUpdateState = False
 
-
     ########################### write to temporary table ###############################
-
 
     gapdf.to_sql(GLOBAL_VARS.TEMPORARYgapTableName, con=engine, if_exists='replace')
 
     nowcastBase.updateLast4MonthsResults(engine, Mdf, MSdf, GLOBAL_VARS.TEMPORARYlast4MonthsDispResultsTableName)
 
-    nowcastBase.updateSingletonUpdateTime(engine, currUTCTimeStr, GLOBAL_VARS.TEMPORARYlatestNowcasterUpdateSingletonTableName)
+    nowcastBase.updateSingletonUpdateTime(engine, currUTCTimeStr,
+                                          GLOBAL_VARS.TEMPORARYlatestNowcasterUpdateSingletonTableName)
 
-    nowcastBase.updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf,
-                                                GLOBAL_VARS.TEMPORARYgapHistoricalDataTableName,
-                                                GLOBAL_VARS.TEMPORARYlatestHistoricNowcastsSingletonTableName)
+    nowcastBase.updateTEMPORARYHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf,
+                                                         GLOBAL_VARS.TEMPORARYgapHistoricalDataTableName,
+                                                         GLOBAL_VARS.TEMPORARYlatestHistoricNowcastsSingletonTableName)
 
     populateDatabase.write_recession_to_database(GLOBAL_VARS.TEMPORARYrecessionsDataTableName,
                                                  pd.DataFrame(columns=GLOBAL_VARS.RECSdfColumnNames), engine)
@@ -109,6 +108,7 @@ def doNowcast():
     ######################################################################################
 
     print("nowcast model run successful")
+
 
 if __name__ == "__main__":
     doNowcast()

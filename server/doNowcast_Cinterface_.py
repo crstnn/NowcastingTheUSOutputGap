@@ -17,6 +17,7 @@ class DataStruct(ctypes.Structure):
         ('canFreeData', ctypes.c_bool)
     ]
 
+
 def create_EMX_array(arr):
     rows = len(arr)
     cols = 0
@@ -32,6 +33,7 @@ def create_EMX_array(arr):
     canFreeData = True
     return ctypes.pointer(DataStruct(array, size, allocatedSize, numDimensions, canFreeData))
 
+
 def create_EMX_array2(arr):
     rows = len(arr)
     numEl = rows
@@ -46,8 +48,8 @@ def create_EMX_array2(arr):
     canFreeData = True
     return ctypes.pointer(DataStruct(array, size, allocatedSize, numDimensions, canFreeData))
 
-def create_Empty_EMX_array():
 
+def create_Empty_EMX_array():
     array = ctypes.POINTER(ctypes.c_double)()
 
     size_list = [0]
@@ -57,6 +59,7 @@ def create_Empty_EMX_array():
     numDimensions = 1
     canFreeData = True
     return ctypes.pointer(DataStruct(array, size, allocatedSize, numDimensions, canFreeData))
+
 
 def performNowcast():
     populateDatabase.scrape_data()
@@ -70,13 +73,13 @@ def performNowcast():
         echo=False)
 
     Mdf = pd.read_sql(GLOBAL_VARS.monthlyDataTableName, con=engine, index_col='date',
-                      coerce_float=True).replace('', float('nan')).\
-                        replace('#NA', float('nan')).dropna(how='all').astype(float)
+                      coerce_float=True).replace('', float('nan')). \
+        replace('#NA', float('nan')).dropna(how='all').astype(float)
     MSdf = pd.read_sql(GLOBAL_VARS.monthlySpreadDataTableName, con=engine, index_col='date',
-                       coerce_float=True).replace('', float('nan')).\
-                        replace('#NA', float('nan')).dropna(how='all').astype(float)
+                       coerce_float=True).replace('', float('nan')). \
+        replace('#NA', float('nan')).dropna(how='all').astype(float)
     Qdf = pd.read_sql(GLOBAL_VARS.quarterlyDataTableName, con=engine, index_col='date',
-                      coerce_float=True).replace('', float('nan')).\
+                      coerce_float=True).replace('', float('nan')). \
         replace('#NA', float('nan')).dropna(how='all').astype(float)
 
     engine.dispose()
@@ -84,7 +87,6 @@ def performNowcast():
     monthlyArgs = []
     monthlySpreadArgs = []
     quarterlyArgs = []
-
 
     for col in GLOBAL_VARS.MdfColumnNames[1:]:
         monthlyColumn = Mdf[col].to_list()
@@ -98,7 +100,6 @@ def performNowcast():
         quarterlyColumn = Qdf[col].to_list()
         quarterlyArgs.append(create_EMX_array2(quarterlyColumn))
 
-
     if os.name == "nt":
         print("gap_calc.dll about to load")
         nowcastAlg = ctypes.cdll.LoadLibrary('./codegen/dll/gap_calc/gap_calc.dll').gap_calc
@@ -109,7 +110,6 @@ def performNowcast():
         print("gap_calc.so loaded")
     else:
         raise OSError('Code invoked on the wrong operating system')
-
 
     nowcastAlg.argtypes = [ctypes.POINTER(DataStruct)] * 13
     nowcastAlg.restype = None
@@ -127,7 +127,7 @@ def performNowcast():
     for obs_idx in range(getattr(retVal.contents, "size")[0]):
         print(getattr(retVal.contents, "data")[obs_idx])
         rowEntry = pd.Series([year_quarter, getattr(retVal.contents, "data")[obs_idx],
-                              obs_idx < len(quarterlyColumn)-1],
+                              obs_idx < len(quarterlyColumn) - 1],
                              index=GLOBAL_VARS.gapdfColumnNames)
         gapdf = gapdf.append(rowEntry, ignore_index=True)
         year_quarter += 0.25
@@ -150,24 +150,26 @@ def performNowcast():
 
     ########################### write to temporary table ###############################
 
-
     gapdf.to_sql(GLOBAL_VARS.TEMPORARYgapTableName, con=engine, if_exists='replace', index_label='obsIndex')
 
     nowcastBase.updateLast4MonthsResults(engine, Mdf, MSdf, GLOBAL_VARS.TEMPORARYlast4MonthsDispResultsTableName)
 
-    nowcastBase.updateSingletonUpdateTime(engine, currUTCTimeStr, GLOBAL_VARS.TEMPORARYlatestNowcasterUpdateSingletonTableName)
+    nowcastBase.updateSingletonUpdateTime(engine, currUTCTimeStr,
+                                          GLOBAL_VARS.TEMPORARYlatestNowcasterUpdateSingletonTableName)
 
-    nowcastBase.updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf,
-                                                GLOBAL_VARS.TEMPORARYgapHistoricalDataTableName,
-                                                GLOBAL_VARS.TEMPORARYlatestHistoricNowcastsSingletonTableName)
+    nowcastBase.updateTEMPORARYHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf,
+                                                         GLOBAL_VARS.TEMPORARYgapHistoricalDataTableName,
+                                                         GLOBAL_VARS.TEMPORARYlatestHistoricNowcastsSingletonTableName)
 
-    populateDatabase.write_recession_to_database(GLOBAL_VARS.TEMPORARYrecessionsDataTableName, pd.DataFrame(columns=GLOBAL_VARS.RECSdfColumnNames), engine)
+    populateDatabase.write_recession_to_database(GLOBAL_VARS.TEMPORARYrecessionsDataTableName,
+                                                 pd.DataFrame(columns=GLOBAL_VARS.RECSdfColumnNames), engine)
 
     engine.dispose()
 
     ######################################################################################
 
     print("nowcast model run successful")
+
 
 if __name__ == "__main__":
     performNowcast()
