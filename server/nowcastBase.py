@@ -100,7 +100,6 @@ def updateTEMPORARYHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf,
     currentNowcastPeriod = gapdf.index[-GLOBAL_VARS.numberOfNowcastedAndForecastedValues]
 
     if engine.has_table(singletonTableName):
-        print(pd.read_sql(singletonTableName, con=engine))
         yearAndQuarterOfLastUpdateUTC = float(pd.read_sql(singletonTableName, con=engine,
                                                           index_col='index')[
                                                   GLOBAL_VARS.latestUpdatedfColumnNames[0]].iloc[0])

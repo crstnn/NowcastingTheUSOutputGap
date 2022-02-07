@@ -57,7 +57,6 @@ def fetchDataFrameFromDatabase(tableName, isGenericIndex=False):
         df = pd.read_sql_table(table_name=tableName, con=engine, index_col='index')
     else:
         df = pd.read_sql_table(table_name=tableName, con=engine)
-    print(df)
     return df
 
 
