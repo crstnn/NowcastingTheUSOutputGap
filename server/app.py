@@ -80,7 +80,7 @@ def fetchDataAsText(columnNames, tableName, latestRunUTC, isGenericIndex=False):
     for index, row in table.iterrows():
         ret += ','.join(map(str, row.values)) + '<br>'
     return '<html><body>' + ','.join(
-        columnNames) + " || Latest Run (UTC): " + latestRunUTC + " " + '<br>' + ret + '</html></body>'
+        columnNames) + " || Latest Run (UTC): " + str(latestRunUTC) + " " + '<br>' + ret + '</html></body>'
 
 
 def fetchDataAsDict(columnNames, tableName, isGenericIndex=False):
