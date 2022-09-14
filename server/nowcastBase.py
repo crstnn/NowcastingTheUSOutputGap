@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import GLOBAL_VARS
 
-# bit flipped when nowcast is ran and serves data from temporary table.
+# bit flipped when nowcast is run and serves data from temporary table.
 isInNowcastUpdateState = False
 isInDataUpdateState = False
 
