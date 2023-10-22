@@ -1,12 +1,13 @@
-import numpy as np
+import datetime
+
+import matlab
+import nowcaster
+import pandas as pd
+from sqlalchemy import create_engine
+
 import GLOBAL_VARS
 import nowcastBase
 import populateDatabase
-from sqlalchemy import create_engine
-import datetime
-import pandas as pd
-import nowcaster
-import matlab
 
 
 def doNowcast():

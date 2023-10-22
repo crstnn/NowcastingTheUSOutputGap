@@ -1,11 +1,13 @@
+import ctypes
 import datetime
+import os
+
+import pandas as pd
+from sqlalchemy import create_engine
+
 import GLOBAL_VARS
 import nowcastBase
 import populateDatabase
-from sqlalchemy import create_engine
-import pandas as pd
-import ctypes
-import os
 
 
 class DataStruct(ctypes.Structure):
@@ -148,7 +150,6 @@ def performNowcast():
 
     populateDatabase.write_recession_to_database(GLOBAL_VARS.recessionsDataTableName,
                                                  pd.DataFrame(columns=GLOBAL_VARS.RECSdfColumnNames), engine)
-
 
     nowcastBase.isInNowcastUpdateState = False
 

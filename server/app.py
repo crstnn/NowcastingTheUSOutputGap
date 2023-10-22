@@ -1,14 +1,16 @@
+import datetime
+import math
+
+import dicttoxml
 import flask
+import pandas as pd
 from flask import Response, jsonify, request
 from flask_cors import CORS, cross_origin
-from sqlalchemy.pool import QueuePool
-import GLOBAL_VARS
-import pandas as pd
 from sqlalchemy import create_engine
-import dicttoxml
-import datetime
+from sqlalchemy.pool import QueuePool
+
+import GLOBAL_VARS
 import nowcastBase
-import math
 
 currUTCTimeStr = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
 

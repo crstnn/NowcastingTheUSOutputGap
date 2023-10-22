@@ -1,12 +1,12 @@
-from sqlalchemy import create_engine
-import requests
-import datetime
-from bs4 import BeautifulSoup
-import lxml
-import yfinance as yf
-import pandas as pd
-import numpy as np
 import calendar
+import datetime
+
+import pandas as pd
+import requests
+import yfinance as yf
+from bs4 import BeautifulSoup
+from sqlalchemy import create_engine
+
 import GLOBAL_VARS
 import nowcastBase
 
@@ -17,6 +17,7 @@ FREQUENCY_Q = 'q'
 OBSERVATION_START = "1967-01-01"
 FRED_OB_LIMIT = 100000
 FRED_OB_ORD = 'asc'
+
 
 class MONTHLY_SERIES_ID:
     EFFECTIVE_FED_FUND_RATE = 'FEDFUNDS'  # FRED

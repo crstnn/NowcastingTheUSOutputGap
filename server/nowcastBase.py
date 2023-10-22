@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+
 import GLOBAL_VARS
 
 # bit flipped when nowcast is run and serves data from temporary table.
@@ -43,7 +44,8 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
 
     if engine.has_table(singletonTableName):
         yearAndQuarterOfLastUpdateUTC = float(pd.read_sql(singletonTableName, con=engine,
-                                                          index_col='index')[GLOBAL_VARS.latestUpdatedfColumnNames[0]].iloc[0])
+                                                          index_col='index')[
+                                                  GLOBAL_VARS.latestUpdatedfColumnNames[0]].iloc[0])
     else:  # only necessary on setup
         yearAndQuarterOfLastUpdateUTC = -1
 
@@ -76,7 +78,7 @@ def updateHistoricalNowcastsResults(engine, currUTCTimeStr, gapdf, tableName=GLO
                                            ignore_index=True)
 
         oldHistoricalQuartersdf.to_sql(GLOBAL_VARS.oldHistoricalQuartersDataTableName, con=engine,
-                               if_exists='replace')
+                                       if_exists='replace')
 
         # empty latest historical nowcasts table
         pd.DataFrame(columns=GLOBAL_VARS.gapHistoricaldfColumnNames).set_index('date') \
