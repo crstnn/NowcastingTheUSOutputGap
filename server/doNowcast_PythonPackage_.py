@@ -111,7 +111,7 @@ def doNowcast():
 
     ######################################################################################
 
-    print("nowcast model run successful")
+    print("nowcast update successful")
 
 
 if __name__ == "__main__":
