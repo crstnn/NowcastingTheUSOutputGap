@@ -73,14 +73,14 @@ def performNowcast():
         echo=False)
 
     Mdf = pd.read_sql(GLOBAL_VARS.monthlyDataTableName, con=engine, index_col='date',
-                      coerce_float=True).replace('', float('nan')). \
-        replace('#NA', float('nan')).dropna(how='all').astype(float)
+                      coerce_float=True).replace('', float('nan')).replace('.', float('nan')) \
+        .replace('#NA', float('nan')).dropna(how='all').astype(float)
     MSdf = pd.read_sql(GLOBAL_VARS.monthlySpreadDataTableName, con=engine, index_col='date',
-                       coerce_float=True).replace('', float('nan')). \
-        replace('#NA', float('nan')).dropna(how='all').astype(float)
+                       coerce_float=True).replace('', float('nan')).replace('.', float('nan')) \
+        .replace('#NA', float('nan')).dropna(how='all').astype(float)
     Qdf = pd.read_sql(GLOBAL_VARS.quarterlyDataTableName, con=engine, index_col='date',
-                      coerce_float=True).replace('', float('nan')). \
-        replace('#NA', float('nan')).dropna(how='all').astype(float)
+                      coerce_float=True).replace('', float('nan')).replace('.', float('nan')) \
+        .replace('#NA', float('nan')).dropna(how='all').astype(float)
 
     engine.dispose()
 

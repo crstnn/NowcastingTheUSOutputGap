@@ -18,12 +18,6 @@ OBSERVATION_START = "1967-01-01"
 FRED_OB_LIMIT = 100000
 FRED_OB_ORD = 'asc'
 
-
-class MONTHLY_SERIES_QUANDL_ID:
-    SANDP_500_REAL = 'MULTPL/SP500_REAL_PRICE_MONTH.json'
-    CONSUMER_SENTIMENT = 'UMICH/SOC1.json'
-
-
 class MONTHLY_SERIES_ID:
     EFFECTIVE_FED_FUND_RATE = 'FEDFUNDS'  # FRED
     UNEMPLOYMENT_RATE = 'U2RATE'  # FRED
@@ -31,6 +25,7 @@ class MONTHLY_SERIES_ID:
     INDUSTRIAL_PRODUCTION_INDEX = 'INDPRO'  # FRED
     HOUSING_STARTS = 'HOUST'
     SANDP_500 = 'SP500'  # FRED
+    CONSUMER_SENTIMENT = 'UMCSENT'  # FRED
 
 
 class QUARTERLY_SERIES_ID:
@@ -77,7 +72,7 @@ def NBERAPIGET():
 
 
 def QUANDLAPIGET(serieID, apiKey, obStart=GLOBAL_VARS.OBSERVATION_START, obEnd=False):
-    QUANDLapiBaseURL = 'https://www.quandl.com/api/v3/datasets/'
+    QUANDLapiBaseURL = 'https://data.nasdaq.com/api/v3/datasets/'
 
     parameters = {
         'api_key': apiKey,
@@ -116,8 +111,8 @@ def increment_month_date(year_month):
 
 
 def process_consumer_sentiment(QUANDL_req, latest_scraped_values_dict):
-    consumer_sentinment_data = getQUANDLData(QUANDL_req)
-    d = {cs[0][:7]: cs[1] for cs in consumer_sentinment_data}
+    consumer_sentinment_data = convertFREDRequestListToObservationJSON(QUANDL_req)
+    d = {cs['date'][:7]: cs['value'] for idx, cs in enumerate(consumer_sentinment_data)}
     for v in list(latest_scraped_values_dict.keys()):
         if v is not None:
             d[v] = latest_scraped_values_dict[v]
@@ -223,8 +218,7 @@ def scrape_data():
     INDPRO_req = FREDAPIGET(MONTHLY_SERIES_ID.INDUSTRIAL_PRODUCTION_INDEX, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
     HOUST_req = FREDAPIGET(MONTHLY_SERIES_ID.HOUSING_STARTS, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
 
-    UMCSENT_QUANDL_req = QUANDLAPIGET(MONTHLY_SERIES_QUANDL_ID.CONSUMER_SENTIMENT, GLOBAL_VARS.QUANDL_API_KEY,
-                                      GLOBAL_VARS.OBSERVATION_START)
+    UMCSENT_req = FREDAPIGET(MONTHLY_SERIES_ID.CONSUMER_SENTIMENT, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
 
     # Monthly Spread Data
     BAA_CORP_B_req = FREDAPIGET(MONTHLY_SPREAD_SERIES_ID.BAA_CORP_BOND, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
@@ -255,7 +249,7 @@ def scrape_data():
     Qdf = pd.DataFrame(columns=GLOBAL_VARS.QdfColumnNames)
     RECSdf = pd.DataFrame(columns=GLOBAL_VARS.RECSdfColumnNames)
 
-    get_consumer_sentiment_by_year_month = process_consumer_sentiment(UMCSENT_QUANDL_req,
+    get_consumer_sentiment_by_year_month = process_consumer_sentiment(UMCSENT_req,
                                                                       get_latest_consumer_sentiment_values())
     get_s_and_p_500_by_str_date = process_SANDP500()
     year_month_t = GLOBAL_VARS.OBSERVATION_START[:7]
