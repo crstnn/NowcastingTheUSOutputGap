@@ -1,5 +1,6 @@
 import calendar
 import datetime
+from dataclasses import dataclass
 
 import pandas as pd
 import requests
@@ -8,7 +9,7 @@ from bs4 import BeautifulSoup
 from sqlalchemy import create_engine
 
 import GLOBAL_VARS
-import nowcastBase
+import nowcast_base
 
 DATE_TODAY = datetime.datetime.utcnow()
 
@@ -19,45 +20,48 @@ FRED_OB_LIMIT = 100000
 FRED_OB_ORD = 'asc'
 
 
-class MONTHLY_SERIES_ID:
+@dataclass
+class MonthlySeries:
     EFFECTIVE_FED_FUND_RATE = 'FEDFUNDS'  # FRED
     UNEMPLOYMENT_RATE = 'U2RATE'  # FRED
     CONSUMER_PRICE_INDEX_FOR_ALL_URBAN_CONSUMERS = 'CPIAUCSL'  # FRED
     INDUSTRIAL_PRODUCTION_INDEX = 'INDPRO'  # FRED
     HOUSING_STARTS = 'HOUST'
-    SANDP_500 = 'SP500'  # FRED
+    S_AND_P_500 = 'SP500'  # FRED
     CONSUMER_SENTIMENT = 'UMCSENT'  # FRED
 
 
-class QUARTERLY_SERIES_ID:
+@dataclass
+class QuarterlySeries:
     RGDP = 'GDPC1'  # FRED
 
 
+@dataclass
 class Y_CHARTS_URL:
     UMCSENT = "https://ycharts.com/indicators/us_consumer_sentiment_index"
 
 
-class MONTHLY_SPREAD_SERIES_ID:
+@dataclass
+class MonthlySpreadSeries:
     BAA_CORP_BOND = 'BAA'  # FRED
     AAA_CORP_BOND = 'AAA'  # FRED
     TEN_YEAR_CONST_MATURITY_RATE = 'DGS10'  # FRED
     ONE_YEAR_CONST_MATURITY_RATE = 'DGS1'  # FRED
 
 
-convertFREDRequestListToObservationJSON = lambda o: o.json()['observations']
-getCurrFREDObservationList = lambda ob_idx: lambda o: o[ob_idx]['value'] if ob_idx < len(o) and o[ob_idx][
+FRED_req_to_obs_dict = lambda o: o.json()['observations']
+get_curr_fred_observation_list = lambda ob_idx: lambda o: o[ob_idx]['value'] if ob_idx < len(o) and o[ob_idx][
     'value'] != '.' else ''
-getQUANDLData = lambda q: q.json()['dataset']['data']
 
 
-def FREDAPIGET(serieID, apiKey, frequency, limit=FRED_OB_LIMIT, sort_order=FRED_OB_ORD,
-               obStart=GLOBAL_VARS.OBSERVATION_START):
+def FREDAPIGET(seriesID, apiKey, frequency, limit=FRED_OB_LIMIT, sort_order=FRED_OB_ORD,
+               obs_start=GLOBAL_VARS.OBSERVATION_START):
     parameters = {
-        'series_id': serieID,
+        'series_id': seriesID,
         'api_key': apiKey,
         'file_type': 'json',
         'frequency': frequency,
-        'observation_start': obStart,
+        'observation_start': obs_start,
         'limit': limit,
         'sort_order': sort_order
     }
@@ -68,23 +72,7 @@ def FREDAPIGET(serieID, apiKey, frequency, limit=FRED_OB_LIMIT, sort_order=FRED_
 
 
 def NBERAPIGET():
-    req = requests.get("http://data.nber.org/data/cycles/business_cycle_dates.json")
-    return req
-
-
-def QUANDLAPIGET(serieID, apiKey, obStart=GLOBAL_VARS.OBSERVATION_START, obEnd=False):
-    QUANDLapiBaseURL = 'https://data.nasdaq.com/api/v3/datasets/'
-
-    parameters = {
-        'api_key': apiKey,
-        'start_date': obStart,
-        'order': 'asc'
-    }
-
-    if obEnd: parameters['end_date'] = obEnd
-
-    req = requests.get(QUANDLapiBaseURL + serieID, params=parameters)
-
+    req = requests.get("https://data.nber.org/data/cycles/business_cycle_dates.json")
     return req
 
 
@@ -106,14 +94,14 @@ def increment_month_string(m):
 
 def increment_month_date(year_month):
     month_string = year_month[5:7]
-    if (year_month[5:7] == '12'):
+    if year_month[5:7] == '12':
         return str(int(year_month[:4]) + 1) + '-01'
     return year_month[:4] + '-' + increment_month_string(month_string)
 
 
 def process_consumer_sentiment(QUANDL_req, latest_scraped_values_dict):
-    consumer_sentinment_data = convertFREDRequestListToObservationJSON(QUANDL_req)
-    d = {cs['date'][:7]: cs['value'] for idx, cs in enumerate(consumer_sentinment_data)}
+    consumer_sentiment_data = FRED_req_to_obs_dict(QUANDL_req)
+    d = {cs['date'][:7]: cs['value'] for idx, cs in enumerate(consumer_sentiment_data)}
     for v in list(latest_scraped_values_dict.keys()):
         if v is not None:
             d[v] = latest_scraped_values_dict[v]
@@ -135,9 +123,9 @@ def process_SANDP500():
     s_data = s_data.Close
 
     def get_sandp_by_year_month(obs_date):
-        if (obs_date == str(DATE_TODAY)[:7] and \
-                str(DATE_TODAY)[8:] != str(
-                    calendar.monthrange(int(str(DATE_TODAY)[:4]), int(str(DATE_TODAY)[5:7]))[1])): return ''
+        if (obs_date == str(DATE_TODAY)[:7] and str(DATE_TODAY)[8:] != str(
+                calendar.monthrange(int(str(DATE_TODAY)[:4]), int(str(DATE_TODAY)[5:7]))[1])):
+            return ''
         try:
             curr_month = s_data[obs_date]
             return curr_month[curr_month.last_valid_index()]
@@ -150,7 +138,8 @@ def process_SANDP500():
 def get_latest_consumer_sentiment_values():
     # Web scraping the latest value of consumer sentiment
     header = {
-        "User-Agent": "Monzilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/50.0.2661.75 Safari/537.36"
+        "User-Agent":  # to appear as normal user
+            "Monzilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/50.0.2661.75 Safari/537.36"
     }
     latest_consumer_sentiment_date = \
         latest_consumer_sentiment_value = \
@@ -209,46 +198,46 @@ def write_recession_to_database(tableName, RECSdf, engine):
 
 
 def scrape_data():
-    nowcastBase.isInDataUpdateState = True
+    nowcast_base.is_in_data_update_state = True
 
     # Monthly Data
-    FEDFUNDS_req = FREDAPIGET(MONTHLY_SERIES_ID.EFFECTIVE_FED_FUND_RATE, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
-    U2RATE_req = FREDAPIGET(MONTHLY_SERIES_ID.UNEMPLOYMENT_RATE, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
-    CPIAUCSL_req = FREDAPIGET(MONTHLY_SERIES_ID.CONSUMER_PRICE_INDEX_FOR_ALL_URBAN_CONSUMERS, GLOBAL_VARS.FRED_API_KEY,
+    FEDFUNDS_req = FREDAPIGET(MonthlySeries.EFFECTIVE_FED_FUND_RATE, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
+    U2RATE_req = FREDAPIGET(MonthlySeries.UNEMPLOYMENT_RATE, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
+    CPIAUCSL_req = FREDAPIGET(MonthlySeries.CONSUMER_PRICE_INDEX_FOR_ALL_URBAN_CONSUMERS, GLOBAL_VARS.FRED_API_KEY,
                               FREQUENCY_M)
-    INDPRO_req = FREDAPIGET(MONTHLY_SERIES_ID.INDUSTRIAL_PRODUCTION_INDEX, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
-    HOUST_req = FREDAPIGET(MONTHLY_SERIES_ID.HOUSING_STARTS, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
+    INDPRO_req = FREDAPIGET(MonthlySeries.INDUSTRIAL_PRODUCTION_INDEX, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
+    HOUST_req = FREDAPIGET(MonthlySeries.HOUSING_STARTS, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
 
-    UMCSENT_req = FREDAPIGET(MONTHLY_SERIES_ID.CONSUMER_SENTIMENT, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
+    UMCSENT_req = FREDAPIGET(MonthlySeries.CONSUMER_SENTIMENT, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
 
     # Monthly Spread Data
-    BAA_CORP_B_req = FREDAPIGET(MONTHLY_SPREAD_SERIES_ID.BAA_CORP_BOND, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
-    AAA_CORP_B_req = FREDAPIGET(MONTHLY_SPREAD_SERIES_ID.AAA_CORP_BOND, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
-    TEN_M_R_req = FREDAPIGET(MONTHLY_SPREAD_SERIES_ID.TEN_YEAR_CONST_MATURITY_RATE, GLOBAL_VARS.FRED_API_KEY,
+    BAA_CORP_B_req = FREDAPIGET(MonthlySpreadSeries.BAA_CORP_BOND, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
+    AAA_CORP_B_req = FREDAPIGET(MonthlySpreadSeries.AAA_CORP_BOND, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
+    TEN_M_R_req = FREDAPIGET(MonthlySpreadSeries.TEN_YEAR_CONST_MATURITY_RATE, GLOBAL_VARS.FRED_API_KEY,
                              FREQUENCY_M)
-    ONE_M_R_req = FREDAPIGET(MONTHLY_SPREAD_SERIES_ID.ONE_YEAR_CONST_MATURITY_RATE, GLOBAL_VARS.FRED_API_KEY,
+    ONE_M_R_req = FREDAPIGET(MonthlySpreadSeries.ONE_YEAR_CONST_MATURITY_RATE, GLOBAL_VARS.FRED_API_KEY,
                              FREQUENCY_M)
 
     # Quarterly Data
-    RGDP_req = FREDAPIGET(QUARTERLY_SERIES_ID.RGDP, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_Q)
+    RGDP_req = FREDAPIGET(QuarterlySeries.RGDP, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_Q)
 
     FRED_monthly_data = [FEDFUNDS_req, U2RATE_req, CPIAUCSL_req, INDPRO_req, HOUST_req]
     FRED_monthly_spread_data = [BAA_CORP_B_req, AAA_CORP_B_req, TEN_M_R_req, ONE_M_R_req]
     FRED_quarterly_data = [RGDP_req]
-    # check whether or not a successful GET call
+    # check whether a successful GET call
 
-    FRED_monthly_data_observations = list(map(convertFREDRequestListToObservationJSON, FRED_monthly_data))
-    FRED_monthly_spread_observations = list(map(convertFREDRequestListToObservationJSON, FRED_monthly_spread_data))
-    FRED_quarterly_data_observations = list(map(convertFREDRequestListToObservationJSON, FRED_quarterly_data))
+    FRED_monthly_data_observations = list(map(FRED_req_to_obs_dict, FRED_monthly_data))
+    FRED_monthly_spread_observations = list(map(FRED_req_to_obs_dict, FRED_monthly_spread_data))
+    FRED_quarterly_data_observations = list(map(FRED_req_to_obs_dict, FRED_quarterly_data))
 
     engine = create_engine(
         GLOBAL_VARS.URI,
         echo=False)
 
-    Mdf = pd.DataFrame(columns=GLOBAL_VARS.MdfColumnNames)
-    MSdf = pd.DataFrame(columns=GLOBAL_VARS.MSdfColumnNames)
-    Qdf = pd.DataFrame(columns=GLOBAL_VARS.QdfColumnNames)
-    RECSdf = pd.DataFrame(columns=GLOBAL_VARS.RECSdfColumnNames)
+    Mdf = pd.DataFrame(columns=GLOBAL_VARS.m_df_column_names)
+    MSdf = pd.DataFrame(columns=GLOBAL_VARS.m_s_df_column_names)
+    Qdf = pd.DataFrame(columns=GLOBAL_VARS.q_df_column_names)
+    RECSdf = pd.DataFrame(columns=GLOBAL_VARS.recs_df_column_names)
 
     get_consumer_sentiment_by_year_month = process_consumer_sentiment(UMCSENT_req,
                                                                       get_latest_consumer_sentiment_values())
@@ -258,48 +247,50 @@ def scrape_data():
     for obs_idx in range(
             ((int(str(DATE_TODAY)[:4]) - int(str(GLOBAL_VARS.OBSERVATION_START)[:4])) * 12 + int(
                 str(DATE_TODAY)[5:7]))):
-        dataRow = ([year_month_t] + list(map(getCurrFREDObservationList(obs_idx), FRED_monthly_data_observations[:1])) +
+        dataRow = ([year_month_t] + list(
+            map(get_curr_fred_observation_list(obs_idx), FRED_monthly_data_observations[:1])) +
                    [get_consumer_sentiment_by_year_month[0](year_month_t)] + list(
-                    map(getCurrFREDObservationList(obs_idx), FRED_monthly_data_observations[1:])) +
+                    map(get_curr_fred_observation_list(obs_idx), FRED_monthly_data_observations[1:])) +
                    [get_s_and_p_500_by_str_date(year_month_t)])
         rowEntry = pd.Series(dataRow, index=Mdf.columns)
         Mdf = Mdf.append(rowEntry, ignore_index=True)
         year_month_t = increment_month_date(year_month_t)
 
     year_month_t = GLOBAL_VARS.OBSERVATION_START[:7]
-    observation_length = max(len(ds) for ds in (FRED_monthly_spread_observations))
+    observation_length = max(len(ds) for ds in FRED_monthly_spread_observations)
     for obs_idx in range(observation_length):
-        dataRow = ([year_month_t] + list(map(getCurrFREDObservationList(obs_idx), FRED_monthly_spread_observations)))
+        dataRow = ([year_month_t] + list(
+            map(get_curr_fred_observation_list(obs_idx), FRED_monthly_spread_observations)))
         rowEntry = pd.Series(dataRow, index=MSdf.columns)
         MSdf = MSdf.append(rowEntry, ignore_index=True)
         year_month_t = increment_month_date(year_month_t)
 
     year_quarter = int(GLOBAL_VARS.OBSERVATION_START[:4])
     for obs_idx in range(max(len(ds) for ds in FRED_quarterly_data_observations)):
-        dataRow = ([year_quarter] + list(map(getCurrFREDObservationList(obs_idx), FRED_quarterly_data_observations)))
+        dataRow = ([year_quarter] + list(
+            map(get_curr_fred_observation_list(obs_idx), FRED_quarterly_data_observations)))
         rowEntry = pd.Series(dataRow, index=Qdf.columns)
         Qdf = Qdf.append(rowEntry, ignore_index=True)
         year_quarter += 0.25
 
-    Mdf.set_index('date').to_sql(GLOBAL_VARS.monthlyDataTableName, con=engine, if_exists='replace')
+    Mdf.set_index('date').to_sql(GLOBAL_VARS.monthly_table_name, con=engine, if_exists='replace')
+    MSdf.set_index('date').to_sql(GLOBAL_VARS.monthly_spread_table_name, con=engine, if_exists='replace')
+    Qdf.set_index('date').to_sql(GLOBAL_VARS.quarterly_table_name, con=engine, if_exists='replace')
 
-    MSdf.set_index('date').to_sql(GLOBAL_VARS.monthlySpreadDataTableName, con=engine, if_exists='replace')
+    write_recession_to_database(GLOBAL_VARS.temporary_recessions_table_name, RECSdf, engine)
 
-    Qdf.set_index('date').to_sql(GLOBAL_VARS.quarterlyDataTableName, con=engine, if_exists='replace')
-
-    write_recession_to_database(GLOBAL_VARS.TEMPORARYrecessionsDataTableName, RECSdf, engine)
-
-    nowcastBase.updateSingletonUpdateTime(engine, DATE_TODAY, GLOBAL_VARS.latestDataUpdateSingletonTableName)
+    nowcast_base.update_singleton_update_time(engine, DATE_TODAY, GLOBAL_VARS.latest_data_update_singleton_table_name)
 
     engine.dispose()
 
-    nowcastBase.isInDataUpdateState = False
+    nowcast_base.is_in_data_update_state = False
 
     # Temporary tables
 
-    Qdf.set_index('date').to_sql(GLOBAL_VARS.TEMPORARYquarterlyDataTableName, con=engine, if_exists='replace')
+    Qdf.set_index('date').to_sql(GLOBAL_VARS.temporary_quarterly_table_name, con=engine, if_exists='replace')
 
-    nowcastBase.updateSingletonUpdateTime(engine, DATE_TODAY, GLOBAL_VARS.TEMPORARYlatestDataUpdateSingletonTableName)
+    nowcast_base.update_singleton_update_time(engine, DATE_TODAY,
+                                              GLOBAL_VARS.temporary_latest_data_update_singleton_table_name)
 
     print("population of database successful")
 

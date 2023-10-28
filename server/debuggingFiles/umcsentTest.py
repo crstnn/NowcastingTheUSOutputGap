@@ -9,6 +9,7 @@ import numpy as np
 import calendar
 import GLOBAL_VARS
 
+
 class Y_CHARTS_URL:
     UMCSENT = "https://ycharts.com/indicators/us_consumer_sentiment_index"
 
@@ -20,7 +21,7 @@ def get_latest_consumer_sentiment_values():
     }
     latest_consumer_sentiment_date = latest_consumer_sentiment_value = second_latest_consumer_sentiment_date = second_latest_consumer_sentiment_value = None
     try:
-        consumer_sentiment_req = requests.get(Y_CHARTS_URL.UMCSENT, headers = header).text
+        consumer_sentiment_req = requests.get(Y_CHARTS_URL.UMCSENT, headers=header).text
         soup = BeautifulSoup(consumer_sentiment_req, 'lxml')
         data_panel = soup.findAll('div', class_='panel panel-data')
         print(soup)

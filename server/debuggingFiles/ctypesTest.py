@@ -11,6 +11,7 @@ class DataStruct(ctypes.Structure):
         ('canFreeData', ctypes.c_bool)
     ]
 
+
 def create_EMX_array(arr):
     rows = len(arr)
     numEl = rows
@@ -27,7 +28,6 @@ def create_EMX_array(arr):
 
 
 def create_Empty_EMX_array():
-
     array = ctypes.POINTER(ctypes.c_double)()
 
     size_list = [0]
@@ -48,17 +48,14 @@ elif os.name == "posix":
     nowcastAlg = ctypes.cdll.LoadLibrary('./codegen/dll/test_func/test_func.so').test_func
     print("test_func.so loaded")
 
-
 nowcastAlg.argtypes = [ctypes.POINTER(DataStruct), ctypes.c_double, ctypes.POINTER(DataStruct)]
 nowcastAlg.restype = None
-
 
 var1 = [1, 2, 3, 4, 5]
 #
 # arr = (ctypes.c_double * len(var1))(*var1)
 
 emx_arr = create_EMX_array(var1)
-
 
 # print(getattr(emx_arr.contents, "data")[1])
 
@@ -87,4 +84,3 @@ print(getattr(emx_arr.contents, "size")[1])
 print("\noutput")
 for i in (range(getattr(retEMX.contents, "size")[0])):
     print(getattr(retEMX.contents, "data")[i])
-

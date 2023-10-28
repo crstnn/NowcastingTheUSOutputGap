@@ -14,6 +14,7 @@ class DataStruct(ctypes.Structure):
         ('canFreeData', ctypes.c_bool)
     ]
 
+
 def create_EMX_array(arr):
     rows = len(arr)
     cols = 0
@@ -29,6 +30,7 @@ def create_EMX_array(arr):
     canFreeData = True
     return ctypes.pointer(DataStruct(array, size, allocatedSize, numDimensions, canFreeData))
 
+
 def create_EMX_array2(arr):
     rows = len(arr)
     numEl = rows
@@ -43,8 +45,8 @@ def create_EMX_array2(arr):
     canFreeData = True
     return ctypes.pointer(DataStruct(array, size, allocatedSize, numDimensions, canFreeData))
 
-def create_Empty_EMX_array():
 
+def create_Empty_EMX_array():
     array = ctypes.POINTER(ctypes.c_double)()
 
     size_list = [0]
@@ -69,13 +71,13 @@ engine = create_engine(
     GLOBAL_VARS.URI,
     echo=False)
 
-Mdf = pd.read_sql(GLOBAL_VARS.monthlyDataTableName, con=engine, index_col='obsIndex',
+Mdf = pd.read_sql(GLOBAL_VARS.monthly_table_name, con=engine, index_col='obsIndex',
                   coerce_float=True).sort_values('obsIndex').replace('', float('nan')). \
     replace('#NA', float('nan')).dropna(how='all').astype(float)
-MSdf = pd.read_sql(GLOBAL_VARS.monthlySpreadDataTableName, con=engine, index_col='obsIndex',
+MSdf = pd.read_sql(GLOBAL_VARS.monthly_spread_table_name, con=engine, index_col='obsIndex',
                    coerce_float=True).sort_values('obsIndex').replace('', float('nan')). \
     replace('#NA', float('nan')).dropna(how='all').astype(float)
-Qdf = pd.read_sql(GLOBAL_VARS.quarterlyDataTableName, con=engine, index_col='obsIndex',
+Qdf = pd.read_sql(GLOBAL_VARS.quarterly_table_name, con=engine, index_col='obsIndex',
                   coerce_float=True).sort_values('obsIndex').replace('', float('nan')). \
     replace('#NA', float('nan')).dropna(how='all').astype(float)
 
@@ -85,18 +87,17 @@ monthlyArgs = []
 monthlySpreadArgs = []
 quarterlyArgs = []
 
-for col in GLOBAL_VARS.MdfColumnNames:
+for col in GLOBAL_VARS.m_df_column_names:
     t = Mdf[col].to_list()
     monthlyArgs.append(create_EMX_array(t))
 
-for col in GLOBAL_VARS.MSdfColumnNames:
+for col in GLOBAL_VARS.m_s_df_column_names:
     t = MSdf[col].to_list()
     monthlySpreadArgs.append(create_EMX_array(t))
 
-for col in GLOBAL_VARS.QdfColumnNames:
+for col in GLOBAL_VARS.q_df_column_names:
     t = Qdf[col].to_list()
     quarterlyArgs.append(create_EMX_array(t))
-
 
 nowcastAlg.argtypes = [ctypes.POINTER(DataStruct)] * 13
 nowcastAlg.restype = None
@@ -114,4 +115,3 @@ print(getattr(retEMX.contents, "size")[1])
 print("\noutput")
 for i in (range(getattr(retEMX.contents, "size")[0])):
     print(getattr(retEMX.contents, "data")[i])
-

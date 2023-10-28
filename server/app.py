@@ -10,9 +10,9 @@ from sqlalchemy import create_engine
 from sqlalchemy.pool import QueuePool
 
 import GLOBAL_VARS
-import nowcastBase
+import nowcast_base
 
-currUTCTimeStr = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
+curr_utc_time_str = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
 
 app = flask.Flask(__name__)
 cors = CORS(app)
@@ -27,12 +27,12 @@ engine = create_engine(GLOBAL_VARS.URI,
                        poolclass=QueuePool)
 
 
-@app.route('/test', methods=['GET'])
-def test():
-    return 'test'
+@app.route('/health-check', methods=['GET'])
+def heath_check():
+    return 'alive'
 
 
-def packMonthString(m):
+def pack_month_string(m):
     m_int = int(m)
     if m_int <= 9:
         return '0' + str(m_int)
@@ -40,7 +40,7 @@ def packMonthString(m):
         return str(m_int)
 
 
-def getQuarter(val):
+def get_quarter(val):
     QUARTER = {
         0: "Q1",
         0.25: "Q2",
@@ -50,11 +50,11 @@ def getQuarter(val):
     return QUARTER[val % 1]
 
 
-def getYearAndQuarter(val):
-    return str(math.floor(val)) + getQuarter(val)
+def get_year_and_quarter(val):
+    return str(math.floor(val)) + get_quarter(val)
 
 
-def fetchDataFrameFromDatabase(tableName, isGenericIndex=False):
+def fetch_data_frame_from_database(tableName, isGenericIndex=False):
     if isGenericIndex:
         df = pd.read_sql_table(table_name=tableName, con=engine, index_col='index')
     else:
@@ -62,31 +62,31 @@ def fetchDataFrameFromDatabase(tableName, isGenericIndex=False):
     return df
 
 
-def fetchProcessingDateTime(columnNames, tableName):
-    table = fetchDataFrameFromDatabase(tableName, True)
+def fetch_processing_date_time(columnNames, tableName):
+    table = fetch_data_frame_from_database(tableName, True)
     return table[columnNames[0]].iloc[0]
 
 
-def fetchRecessionData(table=GLOBAL_VARS.recessionsDataTableName):
-    table = fetchDataFrameFromDatabase(table, True)
+def fetch_recession_data(table=GLOBAL_VARS.recessions_table_name):
+    table = fetch_data_frame_from_database(table, True)
     d = []
     for idx, row in table.iterrows():
         r = map(lambda x: str(int(x[:4]) + int(x[5:7]) / 12) if x != 'None' else x, row.values)
-        d.append(dict(zip(GLOBAL_VARS.RECSdfColumnNames, r)))
+        d.append(dict(zip(GLOBAL_VARS.recs_df_column_names, r)))
     return d
 
 
-def fetchDataAsText(columnNames, tableName, latestRunUTC, isGenericIndex=False):
+def fetch_data_as_text(columnNames, tableName, latestRunUTC, isGenericIndex=False):
     ret = ''
-    table = fetchDataFrameFromDatabase(tableName, isGenericIndex)
+    table = fetch_data_frame_from_database(tableName, isGenericIndex)
     for index, row in table.iterrows():
         ret += ','.join(map(str, row.values)) + '<br>'
     return '<html><body>' + ','.join(
         columnNames) + " || Latest Run (UTC): " + str(latestRunUTC) + " " + '<br>' + ret + '</html></body>'
 
 
-def fetchDataAsDict(columnNames, tableName, isGenericIndex=False):
-    table = fetchDataFrameFromDatabase(tableName, isGenericIndex)
+def fetch_data_as_dict(columnNames, tableName, isGenericIndex=False):
+    table = fetch_data_frame_from_database(tableName, isGenericIndex)
     d = dict()
     for idx, row in table.iterrows():
         r = list(map(str, row.values))
@@ -95,30 +95,30 @@ def fetchDataAsDict(columnNames, tableName, isGenericIndex=False):
     return d
 
 
-def fetchDataAsCSV(fileName, tableName, isGenericIndex=False):
-    return Response(fetchDataFrameFromDatabase(tableName, isGenericIndex).
+def fetch_data_as_csv(fileName, tableName, isGenericIndex=False):
+    return Response(fetch_data_frame_from_database(tableName, isGenericIndex).
                     to_csv(index=False, header=False),
                     mimetype="text/csv",
                     headers={"Content-disposition":
                                  "attachment; filename=" + fileName + ".csv"})
 
 
-def fetchData(typeF, tableName, columnNames, fileName, singletonTableName):
+def fetch_data(typeF, tableName, columnNames, fileName, singletonTableName):
     if typeF != 'csv':
-        latestRunUTC = fetchProcessingDateTime(GLOBAL_VARS.latestUpdatedfColumnNames, singletonTableName)
+        latest_run_utc = fetch_processing_date_time(GLOBAL_VARS.latest_update_df_column_names, singletonTableName)
         if typeF in ['json', 'xml', False]:
-            if tableName == GLOBAL_VARS.gapTableName:
-                obsDict = fetchDataAsDict(columnNames, tableName)
-                dictToList = sorted(list(obsDict.items()), key=lambda k: k[0])
-                concreteObs = dict(dictToList[:-GLOBAL_VARS.numberOfNowcastedAndForecastedValues])
-                nowcastForecastObs = dict(dictToList[-GLOBAL_VARS.numberOfNowcastedAndForecastedValues:])
-                d = {'latestRunUTC': latestRunUTC,
-                     'concreteObservations': concreteObs,
-                     'nowcastForecastObservations': nowcastForecastObs
+            if tableName == GLOBAL_VARS.gap_table_name:
+                obs_dict = fetch_data_as_dict(columnNames, tableName)
+                dict_to_list = sorted(list(obs_dict.items()), key=lambda k: k[0])
+                concrete_obs = dict(dict_to_list[:-GLOBAL_VARS.number_of_nowcast_and_forecast_values])
+                nowcast_forecast_obs = dict(dict_to_list[-GLOBAL_VARS.number_of_nowcast_and_forecast_values:])
+                d = {'latestRunUTC': latest_run_utc,
+                     'concreteObservations': concrete_obs,
+                     'nowcastForecastObservations': nowcast_forecast_obs
                      }
             else:
-                d = {'latestRunUTC': latestRunUTC,
-                     'observations': fetchDataAsDict(columnNames, tableName)}
+                d = {'latestRunUTC': latest_run_utc,
+                     'observations': fetch_data_as_dict(columnNames, tableName)}
 
             if typeF == 'json':
                 return jsonify(d)
@@ -127,112 +127,112 @@ def fetchData(typeF, tableName, columnNames, fileName, singletonTableName):
             else:  # just return dictionary
                 return d
         else:  # typeF == 'text'
-            return fetchDataAsText(columnNames, tableName, latestRunUTC)
+            return fetch_data_as_text(columnNames, tableName, latest_run_utc)
     else:  # typeF == 'csv'
-        return fetchDataAsCSV(fileName, tableName)
+        return fetch_data_as_csv(fileName, tableName)
 
 
 @app.route('/time-series-data/monthly/', methods=['GET'])
-def serveMontlyData():
-    return fetchData(typeF=request.args.get("type"),
-                     tableName=GLOBAL_VARS.monthlyDataTableName,
-                     columnNames=GLOBAL_VARS.MdfColumnNames,
-                     singletonTableName=GLOBAL_VARS.latestDataUpdateSingletonTableName,
-                     fileName="monthly_data")
+def serve_monthly_data():
+    return fetch_data(typeF=request.args.get("type"),
+                      tableName=GLOBAL_VARS.monthly_table_name,
+                      columnNames=GLOBAL_VARS.m_df_column_names,
+                      singletonTableName=GLOBAL_VARS.latest_data_update_singleton_table_name,
+                      fileName="monthly_data")
 
 
 @app.route('/time-series-data/monthly-spread/', methods=['GET'])
-def serveMontlySpreadData():
-    return fetchData(typeF=request.args.get("type"),
-                     tableName=GLOBAL_VARS.monthlySpreadDataTableName,
-                     columnNames=GLOBAL_VARS.MSdfColumnNames,
-                     singletonTableName=GLOBAL_VARS.latestDataUpdateSingletonTableName,
-                     fileName="monthly_spread_data")
+def serve_monthly_spread_data():
+    return fetch_data(typeF=request.args.get("type"),
+                      tableName=GLOBAL_VARS.monthly_spread_table_name,
+                      columnNames=GLOBAL_VARS.m_s_df_column_names,
+                      singletonTableName=GLOBAL_VARS.latest_data_update_singleton_table_name,
+                      fileName="monthly_spread_data")
 
 
 @app.route('/time-series-data/quarterly/', methods=['GET'])
 @cross_origin()
-def serveQuarterlyData():
-    isInDataUpdateState = nowcastBase.isInDataUpdateState
-    return fetchData(typeF=request.args.get("type"),
-                     tableName=GLOBAL_VARS.quarterlyDataTableName
-                     if not isInDataUpdateState
-                     else GLOBAL_VARS.TEMPORARYquarterlyDataTableName,
-                     columnNames=GLOBAL_VARS.QdfColumnNames,
-                     singletonTableName=GLOBAL_VARS.latestDataUpdateSingletonTableName
-                     if not isInDataUpdateState
-                     else GLOBAL_VARS.TEMPORARYlatestDataUpdateSingletonTableName,
-                     fileName="quarterly_data")
+def serve_quarterly_data():
+    is_in_data_update_state = nowcast_base.is_in_data_update_state
+    return fetch_data(typeF=request.args.get("type"),
+                      tableName=GLOBAL_VARS.quarterly_table_name
+                      if not is_in_data_update_state
+                      else GLOBAL_VARS.temporary_quarterly_table_name,
+                      columnNames=GLOBAL_VARS.q_df_column_names,
+                      singletonTableName=GLOBAL_VARS.latest_data_update_singleton_table_name
+                      if not is_in_data_update_state
+                      else GLOBAL_VARS.temporary_latest_data_update_singleton_table_name,
+                      fileName="quarterly_data")
 
 
 @app.route('/time-series-data/gap/', methods=['GET'])
 @cross_origin()
-def serveGapData():
-    return fetchData(typeF=request.args.get("type"),
-                     tableName=GLOBAL_VARS.gapTableName,
-                     columnNames=GLOBAL_VARS.gapdfColumnNames,
-                     singletonTableName=GLOBAL_VARS.latestNowcasterUpdateSingletonTableName,
-                     fileName="gap_data")
+def serve_gap_data():
+    return fetch_data(typeF=request.args.get("type"),
+                      tableName=GLOBAL_VARS.gap_table_name,
+                      columnNames=GLOBAL_VARS.gap_df_column_names,
+                      singletonTableName=GLOBAL_VARS.latest_nowcast_update_singleton_table_name,
+                      fileName="gap_data")
 
 
 @app.route('/time-series-data/monthly-indicators-last-4-months/', methods=['GET'])
 @cross_origin()
-def serveMontlyDataLast4Months():
-    isInNowcastUpdateState = nowcastBase.isInNowcastUpdateState
-    return fetchData(typeF=request.args.get("type"),
-                     tableName=GLOBAL_VARS.last4MonthsDispResultsTableName
-                     if not isInNowcastUpdateState
-                     else GLOBAL_VARS.TEMPORARYlast4MonthsDispResultsTableName,
-                     columnNames=GLOBAL_VARS.last4MonthsDispResultsColumnNames,
-                     singletonTableName=GLOBAL_VARS.latestNowcasterUpdateSingletonTableName
-                     if not isInNowcastUpdateState
-                     else GLOBAL_VARS.TEMPORARYlatestNowcasterUpdateSingletonTableName,
-                     fileName="monthly_indicators_last_4_months")
+def serve_monthly_data_last4_months():
+    is_in_nowcast_update_state = nowcast_base.is_in_nowcast_update_state
+    return fetch_data(typeF=request.args.get("type"),
+                      tableName=GLOBAL_VARS.last_4_months_disp_results_table_name
+                      if not is_in_nowcast_update_state
+                      else GLOBAL_VARS.temporary_last_4_months_disp_results_table_name,
+                      columnNames=GLOBAL_VARS.last_4_months_disp_results_column_names,
+                      singletonTableName=GLOBAL_VARS.latest_nowcast_update_singleton_table_name
+                      if not is_in_nowcast_update_state
+                      else GLOBAL_VARS.temporary_latest_nowcast_update_singleton_table_name,
+                      fileName="monthly_indicators_last_4_months")
 
 
 @app.route('/historical-data/gap/', methods=['GET'])
 @cross_origin()
-def serveHistoricalGapData():
-    return fetchData(typeF=request.args.get("type"),
-                     tableName=GLOBAL_VARS.gapHistoricalDataTableName,
-                     columnNames=GLOBAL_VARS.gapHistoricaldfColumnNames,
-                     singletonTableName=GLOBAL_VARS.latestHistoricalNowcastsSingletonTableName,
-                     fileName="current_quarter_historical_nowcasts")
+def serve_historical_gap_data():
+    return fetch_data(typeF=request.args.get("type"),
+                      tableName=GLOBAL_VARS.gap_historical_table_name,
+                      columnNames=GLOBAL_VARS.gap_historical_df_column_names,
+                      singletonTableName=GLOBAL_VARS.latest_historical_nowcast_singleton_table_name,
+                      fileName="current_quarter_historical_nowcasts")
 
 
 @app.route('/historical-data/available-quarters/', methods=['GET'])
 @cross_origin()
-def serveHistoricalQuartersData():
-    return fetchData(typeF=request.args.get("type"),
-                     tableName=GLOBAL_VARS.oldHistoricalQuartersDataTableName,
-                     columnNames=["index"] + GLOBAL_VARS.oldHistoricalQuartersDataColumnNames,
-                     singletonTableName=GLOBAL_VARS.latestHistoricalNowcastsSingletonTableName,
-                     fileName="historical_nowcasts_quarters")
+def serve_historical_quarters_data():
+    return fetch_data(typeF=request.args.get("type"),
+                      tableName=GLOBAL_VARS.old_historical_quarters_table_name,
+                      columnNames=["index"] + GLOBAL_VARS.old_historical_quarters_column_names,
+                      singletonTableName=GLOBAL_VARS.latest_historical_nowcast_singleton_table_name,
+                      fileName="historical_nowcasts_quarters")
 
 
 @app.route('/historical-data/previous-quarters/', methods=['GET'])
 @cross_origin()
-def servePreviousQuarterHistoricalData():
-    return fetchData(typeF=request.args.get("type"),
-                     tableName=GLOBAL_VARS.gapHistoricalDataTableName + str(request.args.get("yearquarter")),
-                     columnNames=GLOBAL_VARS.gapHistoricaldfColumnNames,
-                     singletonTableName=GLOBAL_VARS.latestHistoricalNowcastsSingletonTableName,
-                     fileName="historical_nowcasts_" + getYearAndQuarter(float(request.args.get("yearquarter"))))
+def serve_previous_quarter_historical_data():
+    return fetch_data(typeF=request.args.get("type"),
+                      tableName=GLOBAL_VARS.gap_historical_table_name + str(request.args.get("yearquarter")),
+                      columnNames=GLOBAL_VARS.gap_historical_df_column_names,
+                      singletonTableName=GLOBAL_VARS.latest_historical_nowcast_singleton_table_name,
+                      fileName="historical_nowcasts_" + get_year_and_quarter(float(request.args.get("yearquarter"))))
 
 
 @app.route('/gap-all-data/', methods=['GET'])
 @cross_origin()
-def serveGapAll():
-    isInNowcastUpdateState = nowcastBase.isInNowcastUpdateState
-    obsDict = fetchData(False, GLOBAL_VARS.gapTableName
-    if not isInNowcastUpdateState
-    else GLOBAL_VARS.TEMPORARYgapTableName,
-                        GLOBAL_VARS.gapdfColumnNames, None,
-                        GLOBAL_VARS.latestNowcasterUpdateSingletonTableName
-                        if not isInNowcastUpdateState
-                        else GLOBAL_VARS.TEMPORARYlatestNowcasterUpdateSingletonTableName)
+def serve_gap_all():
+    is_in_nowcast_update_state = nowcast_base.is_in_nowcast_update_state
+    obsDict = fetch_data(False, GLOBAL_VARS.gap_table_name
+    if not is_in_nowcast_update_state
+    else GLOBAL_VARS.temporary_gap_table_name,
+                         GLOBAL_VARS.gap_df_column_names, None,
+                         GLOBAL_VARS.latest_nowcast_update_singleton_table_name
+                         if not is_in_nowcast_update_state
+                         else GLOBAL_VARS.temporary_latest_nowcast_update_singleton_table_name)
 
-    return jsonify({'recessions': fetchRecessionData(
-        GLOBAL_VARS.recessionsDataTableName
-        if not isInNowcastUpdateState
-        else GLOBAL_VARS.TEMPORARYrecessionsDataTableName), **obsDict})
+    return jsonify({'recessions': fetch_recession_data(
+        GLOBAL_VARS.recessions_table_name
+        if not is_in_nowcast_update_state
+        else GLOBAL_VARS.temporary_recessions_table_name), **obsDict})
