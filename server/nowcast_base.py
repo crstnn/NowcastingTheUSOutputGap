@@ -10,9 +10,7 @@ is_in_data_update_state = False
 
 def update_singleton_update_time(engine, curr_utc_time_str,
                                  table_name=GLOBAL_VARS.latest_nowcast_update_singleton_table_name):
-    last_updated_df = pd.DataFrame(columns=GLOBAL_VARS.latest_update_df_column_names)
-    last_updated_df = last_updated_df.append(pd.Series([curr_utc_time_str], index=last_updated_df.columns),
-                                             ignore_index=True)
+    last_updated_df = pd.DataFrame([curr_utc_time_str], columns=GLOBAL_VARS.latest_update_df_column_names)
     last_updated_df.to_sql(table_name, con=engine, if_exists='replace', index_label='index')
 
 

@@ -107,16 +107,15 @@ def perform_nowcast():
     nowcast_alg(*inputArgs, output_gap_result)
     print("nowcast model finished")
 
-    gap_df = pd.DataFrame(columns=GLOBAL_VARS.gap_df_column_names)
-
+    gap = []
     year_quarter = GLOBAL_VARS.ESTIMATION_ANCHOR_YEAR
     for obs_idx in range(getattr(output_gap_result.contents, "size")[0]):
         print(getattr(output_gap_result.contents, "data")[obs_idx])
-        row_entry = pd.Series([year_quarter, getattr(output_gap_result.contents, "data")[obs_idx],
-                               obs_idx < len(quarterly_column) - 1],
-                              index=GLOBAL_VARS.gap_df_column_names)
-        gap_df = gap_df.append(row_entry, ignore_index=True)
+        row_entry = [year_quarter, getattr(output_gap_result.contents, "data")[obs_idx],
+                               obs_idx < len(quarterly_column) - 1]
+        gap.append(row_entry)
         year_quarter += 0.25
+    gap_df = pd.DataFrame(gap, columns=GLOBAL_VARS.gap_df_column_names)
 
     engine = create_engine(
         GLOBAL_VARS.URI,
@@ -133,8 +132,7 @@ def perform_nowcast():
 
     nowcast_base.update_historical_nowcast_results(engine, curr_utc_time_str, gap_df)
 
-    populate_database.write_recession_to_database(GLOBAL_VARS.recessions_table_name,
-                                                  pd.DataFrame(columns=GLOBAL_VARS.recs_df_column_names), engine)
+    populate_database.write_recession_to_database(GLOBAL_VARS.recessions_table_name, engine)
 
     nowcast_base.is_in_nowcast_update_state = False
 
@@ -152,8 +150,7 @@ def perform_nowcast():
                                                              GLOBAL_VARS.temporary_gap_historical_data_table_name,
                                                              GLOBAL_VARS.temporary_latest_historic_nowcast_singleton_table_name)
 
-    populate_database.write_recession_to_database(GLOBAL_VARS.temporary_recessions_table_name,
-                                                  pd.DataFrame(columns=GLOBAL_VARS.recs_df_column_names), engine)
+    populate_database.write_recession_to_database(GLOBAL_VARS.temporary_recessions_table_name, engine)
 
     engine.dispose()
 
