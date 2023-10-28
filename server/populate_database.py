@@ -196,6 +196,7 @@ def write_recession_to_database(tableName, engine):
     recessions_df = pd.DataFrame(recessions, columns=GLOBAL_VARS.recs_df_column_names)
 
     recessions_df.to_sql(tableName, con=engine, if_exists='replace', index_label='index')
+    print("populated recessions DB table successfully")
 
     return recessions_df
 
@@ -279,26 +280,17 @@ def scrape_data():
     quarterly_df = pd.DataFrame(quarterly_spread_data, columns=GLOBAL_VARS.q_df_column_names)
 
     monthly_df.set_index('date').to_sql(GLOBAL_VARS.monthly_table_name, con=engine, if_exists='replace')
-    print("populated monthly DB table")
+    print("populated monthly DB table successfully")
     monthly_spread_df.set_index('date').to_sql(GLOBAL_VARS.monthly_spread_table_name, con=engine, if_exists='replace')
-    print("populated monthly spread DB table")
+    print("populated monthly spread DB table successfully")
     quarterly_df.set_index('date').to_sql(GLOBAL_VARS.quarterly_table_name, con=engine, if_exists='replace')
-    print("populated quarterly DB table")
-
-    write_recession_to_database(GLOBAL_VARS.temporary_recessions_table_name, engine)
+    print("populated quarterly DB table successfully")
 
     nowcast_base.update_singleton_update_time(engine, DATE_TODAY, GLOBAL_VARS.latest_data_update_singleton_table_name)
 
     engine.dispose()
 
     nowcast_base.is_in_data_update_state = False
-
-    # Temporary tables
-
-    quarterly_df.set_index('date').to_sql(GLOBAL_VARS.temporary_quarterly_table_name, con=engine, if_exists='replace')
-
-    nowcast_base.update_singleton_update_time(engine, DATE_TODAY,
-                                              GLOBAL_VARS.temporary_latest_data_update_singleton_table_name)
 
     print("population of database successful")
 
