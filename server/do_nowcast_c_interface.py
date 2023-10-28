@@ -88,11 +88,11 @@ def perform_nowcast():
 
     if os.name == "nt":
         print("gap_calc.dll about to load")
-        nowcast_alg = ctypes.cdll.LoadLibrary('./codegen/dll/gap_calc/gap_calc.dll').gap_calc
+        nowcast_alg = ctypes.cdll.LoadLibrary('./c_code/dll/gap_calc/gap_calc.dll').gap_calc
         print("gap_calc.dll loaded")
     elif os.name == "posix":
         print("gap_calc.so about to load")
-        nowcast_alg = ctypes.cdll.LoadLibrary('./codegen/dll/gap_calc/gap_calc.so').gap_calc
+        nowcast_alg = ctypes.cdll.LoadLibrary('./c_code/dll/gap_calc/gap_calc.so').gap_calc
         print("gap_calc.so loaded")
     else:
         raise OSError('Code invoked on the wrong operating system')

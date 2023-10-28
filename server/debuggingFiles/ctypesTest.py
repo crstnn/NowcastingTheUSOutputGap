@@ -41,11 +41,11 @@ def create_Empty_EMX_array():
 
 if os.name == "nt":
     print("test_func.dll about to load")
-    nowcastAlg = ctypes.cdll.LoadLibrary('./codegen/dll/test_func/test_func.dll').test_func
+    nowcastAlg = ctypes.cdll.LoadLibrary('./c_code/dll/test_func/test_func.dll').test_func
     print("test_func.dll loaded")
 elif os.name == "posix":
     print("test_func.so about to load")
-    nowcastAlg = ctypes.cdll.LoadLibrary('./codegen/dll/test_func/test_func.so').test_func
+    nowcastAlg = ctypes.cdll.LoadLibrary('./c_code/dll/test_func/test_func.so').test_func
     print("test_func.so loaded")
 
 nowcastAlg.argtypes = [ctypes.POINTER(DataStruct), ctypes.c_double, ctypes.POINTER(DataStruct)]
