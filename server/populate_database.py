@@ -292,7 +292,7 @@ def scrape_data():
 
     nowcast_base.is_in_data_update_state = False
 
-    print("population of database successful")
+    print("population of input data to database was successful")
 
 
 if __name__ == "__main__":
