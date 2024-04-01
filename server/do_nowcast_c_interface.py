@@ -1,5 +1,5 @@
 import ctypes
-import datetime
+from datetime import datetime, timezone
 import os
 
 import pandas as pd
@@ -53,7 +53,7 @@ def perform_nowcast():
 
     nowcast_base.is_in_nowcast_update_state = True
 
-    curr_utc_time_str = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d %H:%M:%S")
+    curr_utc_time_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 
     engine = create_engine(
         GLOBAL_VARS.URI,
