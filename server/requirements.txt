@@ -4,10 +4,9 @@ gunicorn==21.2.*
 sqlalchemy==1.4.*
 psycopg2==2.9.*
 requests==2.31.*
-datetime==4.7.*
-bs4==0.0.*
-lxml==4.9.*
-yfinance==0.1.*
-pandas==1.4.*
+beautifulsoup4==4.12.*
+lxml==5.2.*
+yfinance==0.2.*
+pandas==2.1.*
 numpy==1.26.*
 dicttoxml==1.7.*
