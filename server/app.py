@@ -12,7 +12,7 @@ from sqlalchemy.pool import QueuePool
 import GLOBAL_VARS
 import nowcast_base
 
-curr_utc_time_str = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
+curr_utc_time_str = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d %H:%M:%S")
 
 app = flask.Flask(__name__)
 cors = CORS(app)
