@@ -1,13 +1,7 @@
-from sqlalchemy import create_engine
-import requests
 import datetime
+
+import requests
 from bs4 import BeautifulSoup
-import lxml
-import yfinance as yf
-import pandas as pd
-import numpy as np
-import calendar
-import GLOBAL_VARS
 
 
 class Y_CHARTS_URL:

@@ -37,16 +37,16 @@ class QuarterlySeries:
 
 
 @dataclass
-class Y_CHARTS_URL:
-    UMCSENT = "https://ycharts.com/indicators/us_consumer_sentiment_index"
-
-
-@dataclass
 class MonthlySpreadSeries:
     BAA_CORP_BOND = 'BAA'  # FRED
     AAA_CORP_BOND = 'AAA'  # FRED
     TEN_YEAR_CONST_MATURITY_RATE = 'DGS10'  # FRED
     ONE_YEAR_CONST_MATURITY_RATE = 'DGS1'  # FRED
+
+
+@dataclass
+class YCharts:
+    UMCSENT = "https://ycharts.com/indicators/us_consumer_sentiment_index"
 
 
 FRED_req_to_obs_dict = lambda o: o.json()['observations']
@@ -146,7 +146,7 @@ def get_latest_consumer_sentiment_values():
         second_latest_consumer_sentiment_date = \
         second_latest_consumer_sentiment_value = None
     try:
-        consumer_sentiment_req = requests.get(Y_CHARTS_URL.UMCSENT, headers=header).text
+        consumer_sentiment_req = requests.get(YCharts.UMCSENT, headers=header).text
         soup = BeautifulSoup(consumer_sentiment_req, 'lxml')
         data_panel = soup.findAll('div', class_='panel panel-data')
         for d in data_panel:
@@ -247,12 +247,11 @@ def scrape_data():
     for obs_idx in range(
             ((int(str(DATE_TODAY)[:4]) - int(str(GLOBAL_VARS.OBSERVATION_START)[:4])) * 12 + int(
                 str(DATE_TODAY)[5:7]))):
-
         data_row = ([year_month_t] + list(
             map(get_curr_fred_observation_list(obs_idx), FRED_monthly_data_observations[:1])) +
-                   [get_consumer_sentiment_by_year_month[0](year_month_t)] + list(
+                    [get_consumer_sentiment_by_year_month[0](year_month_t)] + list(
                     map(get_curr_fred_observation_list(obs_idx), FRED_monthly_data_observations[1:])) +
-                   [get_s_and_p_500_by_str_date(year_month_t)])
+                    [get_s_and_p_500_by_str_date(year_month_t)])
         monthly_data.append(data_row)
         year_month_t = increment_month_date(year_month_t)
 

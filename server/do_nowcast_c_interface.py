@@ -112,7 +112,7 @@ def perform_nowcast():
     for obs_idx in range(getattr(output_gap_result.contents, "size")[0]):
         print(getattr(output_gap_result.contents, "data")[obs_idx])
         row_entry = [year_quarter, getattr(output_gap_result.contents, "data")[obs_idx],
-                               obs_idx < len(quarterly_column) - 1]
+                     obs_idx < len(quarterly_column) - 1]
         gap.append(row_entry)
         year_quarter += 0.25
     gap_df = pd.DataFrame(gap, columns=GLOBAL_VARS.gap_df_column_names)

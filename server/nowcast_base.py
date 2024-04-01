@@ -39,7 +39,8 @@ def update_last_4_months_results(engine, Mdf, MSdf, table_name=GLOBAL_VARS.last_
     last_4_months_disp_results_df.to_sql(table_name, con=engine, if_exists='replace')
 
 
-def update_historical_nowcast_results(engine, curr_utc_time_str, gap_df, table_name=GLOBAL_VARS.gap_historical_table_name,
+def update_historical_nowcast_results(engine, curr_utc_time_str, gap_df,
+                                      table_name=GLOBAL_VARS.gap_historical_table_name,
                                       singleton_table_name=GLOBAL_VARS.latest_historical_nowcast_singleton_table_name):
     date_utc = curr_utc_time_str[:10]
     current_nowcast_period = gap_df.index[-GLOBAL_VARS.number_of_nowcast_and_forecast_values]
