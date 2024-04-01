@@ -24,7 +24,6 @@ def merge_dfs(preexisting_df, new_df):
     merged_df[index_name] = new_df_index if len(new_df_index) >= len(preexisting_df_index) else preexisting_df_index
     merged_df = merged_df.set_index(index_name)
 
-
     for col in columns:
         preexisting_df_row_count = preexisting_df[col].shape[0]
         new_df_row_count = new_df[col].shape[0]
