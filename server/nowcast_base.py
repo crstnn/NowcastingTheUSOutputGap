@@ -3,6 +3,7 @@ import pandas as pd
 
 import GLOBAL_VARS
 
+# @TODO: not used - need to combine schedule in boot of API endpoints
 # bit flipped when nowcast is run and serves data from temporary table.
 is_in_nowcast_update_state = False
 is_in_data_update_state = False
