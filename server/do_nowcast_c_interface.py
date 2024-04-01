@@ -8,6 +8,7 @@ from sqlalchemy import create_engine
 import GLOBAL_VARS
 import nowcast_base
 import populate_database
+from df_utils import handle_df_nils
 
 
 class DataStruct(ctypes.Structure):
@@ -58,15 +59,16 @@ def perform_nowcast():
         GLOBAL_VARS.URI,
         echo=False)
 
-    monthly_df = pd.read_sql(GLOBAL_VARS.monthly_table_name, con=engine, index_col='date',
-                             coerce_float=True).replace('', float('nan')).replace('.', float('nan')) \
-        .replace('#NA', float('nan')).dropna(how='all').astype(float)
-    monthly_spread_df = pd.read_sql(GLOBAL_VARS.monthly_spread_table_name, con=engine, index_col='date',
-                                    coerce_float=True).replace('', float('nan')).replace('.', float('nan')) \
-        .replace('#NA', float('nan')).dropna(how='all').astype(float)
-    quarterly_df = pd.read_sql(GLOBAL_VARS.quarterly_table_name, con=engine, index_col='date',
-                               coerce_float=True).replace('', float('nan')).replace('.', float('nan')) \
-        .replace('#NA', float('nan')).dropna(how='all').astype(float)
+    monthly_df = handle_df_nils(
+        pd.read_sql(GLOBAL_VARS.monthly_table_name, con=engine, index_col=GLOBAL_VARS.DATE_INDEX, coerce_float=True)
+    )
+    monthly_spread_df = handle_df_nils(
+        pd.read_sql(GLOBAL_VARS.monthly_spread_table_name, con=engine, index_col=GLOBAL_VARS.DATE_INDEX,
+                    coerce_float=True)
+    )
+    quarterly_df = handle_df_nils(
+        pd.read_sql(GLOBAL_VARS.quarterly_table_name, con=engine, index_col=GLOBAL_VARS.DATE_INDEX, coerce_float=True)
+    )
 
     engine.dispose()
 
@@ -110,6 +112,7 @@ def perform_nowcast():
     gap = []
     year_quarter = GLOBAL_VARS.ESTIMATION_ANCHOR_YEAR
     for obs_idx in range(getattr(output_gap_result.contents, "size")[0]):
+        print('output gap:')
         print(getattr(output_gap_result.contents, "data")[obs_idx])
         row_entry = [year_quarter, getattr(output_gap_result.contents, "data")[obs_idx],
                      obs_idx < len(quarterly_column) - 1]
@@ -121,7 +124,7 @@ def perform_nowcast():
         GLOBAL_VARS.URI,
         echo=False)
 
-    gap_df = gap_df.set_index('date')
+    gap_df = gap_df.set_index(GLOBAL_VARS.DATE_INDEX)
 
     gap_df.to_sql(GLOBAL_VARS.gap_table_name, con=engine, if_exists='replace')
 

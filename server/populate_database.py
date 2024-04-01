@@ -10,6 +10,8 @@ from sqlalchemy import create_engine
 
 import GLOBAL_VARS
 import nowcast_base
+from df_utils import handle_df_nils, merge_dfs
+from utils import pack_month, increment_month_date
 
 DATE_TODAY = datetime.datetime.utcnow()
 
@@ -76,29 +78,6 @@ def NBERAPIGET():
     return req
 
 
-def pack_month_string(m):
-    m_int = int(m)
-    if m_int <= 9:
-        return '0' + str(m_int)
-    else:
-        return str(m_int)
-
-
-def increment_month_string(m):
-    m_int = int(m)
-    if m_int <= 8:
-        return '0' + str(m_int + 1)
-    else:
-        return str(m_int + 1)
-
-
-def increment_month_date(year_month):
-    month_string = year_month[5:7]
-    if year_month[5:7] == '12':
-        return str(int(year_month[:4]) + 1) + '-01'
-    return year_month[:4] + '-' + increment_month_string(month_string)
-
-
 def process_consumer_sentiment(historical_values_req, latest_scraped_values_dict):
     consumer_sentiment_data = FRED_req_to_obs_dict(historical_values_req)
     d = {cs['date'][:7]: cs['value'] for idx, cs in enumerate(consumer_sentiment_data)}
@@ -108,7 +87,7 @@ def process_consumer_sentiment(historical_values_req, latest_scraped_values_dict
 
     def get_consumer_sentiment(year_month):
         """Expecting in the form of yyyy-mm """
-        if year_month == (str(DATE_TODAY.year) + '-' + pack_month_string(DATE_TODAY.month)) and year_month not in d:
+        if year_month == (str(DATE_TODAY.year) + '-' + pack_month(DATE_TODAY.month)) and year_month not in d:
             return ''
         elif year_month not in d:
             return '#NA'
@@ -255,7 +234,8 @@ def scrape_data():
         monthly_data.append(data_row)
         year_month_t = increment_month_date(year_month_t)
 
-    monthly_df = pd.DataFrame(monthly_data, columns=GLOBAL_VARS.m_df_column_names)
+    latest_monthly_df = handle_df_nils(
+        pd.DataFrame(monthly_data, columns=GLOBAL_VARS.m_df_column_names).set_index(GLOBAL_VARS.DATE_INDEX))
 
     monthly_spread_data = []
     year_month_t = GLOBAL_VARS.OBSERVATION_START[:7]
@@ -266,7 +246,9 @@ def scrape_data():
         monthly_spread_data.append(data_row)
         year_month_t = increment_month_date(year_month_t)
 
-    monthly_spread_df = pd.DataFrame(monthly_spread_data, columns=GLOBAL_VARS.m_s_df_column_names)
+    latest_monthly_spread_df = handle_df_nils(
+        pd.DataFrame(monthly_spread_data, columns=GLOBAL_VARS.m_s_df_column_names).set_index(
+            GLOBAL_VARS.DATE_INDEX))
 
     quarterly_spread_data = []
     year_quarter = int(GLOBAL_VARS.OBSERVATION_START[:4])
@@ -276,13 +258,26 @@ def scrape_data():
         quarterly_spread_data.append(data_row)
         year_quarter += 0.25
 
-    quarterly_df = pd.DataFrame(quarterly_spread_data, columns=GLOBAL_VARS.q_df_column_names)
+    latest_quarterly_df = handle_df_nils(
+        pd.DataFrame(quarterly_spread_data, columns=GLOBAL_VARS.q_df_column_names).set_index(GLOBAL_VARS.DATE_INDEX))
 
-    monthly_df.set_index('date').to_sql(GLOBAL_VARS.monthly_table_name, con=engine, if_exists='replace')
+    db_monthly_df = handle_df_nils(
+        pd.read_sql(GLOBAL_VARS.monthly_table_name, con=engine, index_col=GLOBAL_VARS.DATE_INDEX, coerce_float=True))
+    db_monthly_spread_df = handle_df_nils(
+        pd.read_sql(GLOBAL_VARS.monthly_spread_table_name, con=engine, index_col=GLOBAL_VARS.DATE_INDEX,
+                    coerce_float=True))
+    db_quarterly_df = handle_df_nils(
+        pd.read_sql(GLOBAL_VARS.quarterly_table_name, con=engine, index_col=GLOBAL_VARS.DATE_INDEX, coerce_float=True))
+
+    monthly_df = merge_dfs(db_monthly_df, latest_monthly_df)
+    monthly_spread_df = merge_dfs(db_monthly_spread_df, latest_monthly_spread_df)
+    quarterly_df = merge_dfs(db_quarterly_df, latest_quarterly_df)
+
+    monthly_df.to_sql(GLOBAL_VARS.monthly_table_name, con=engine, if_exists='replace')
     print("populated monthly DB table successfully")
-    monthly_spread_df.set_index('date').to_sql(GLOBAL_VARS.monthly_spread_table_name, con=engine, if_exists='replace')
+    monthly_spread_df.to_sql(GLOBAL_VARS.monthly_spread_table_name, con=engine, if_exists='replace')
     print("populated monthly spread DB table successfully")
-    quarterly_df.set_index('date').to_sql(GLOBAL_VARS.quarterly_table_name, con=engine, if_exists='replace')
+    quarterly_df.to_sql(GLOBAL_VARS.quarterly_table_name, con=engine, if_exists='replace')
     print("populated quarterly DB table successfully")
 
     nowcast_base.update_singleton_update_time(engine, DATE_TODAY, GLOBAL_VARS.latest_data_update_singleton_table_name)

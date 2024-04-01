@@ -32,14 +32,6 @@ def heath_check():
     return 'alive'
 
 
-def pack_month_string(m):
-    m_int = int(m)
-    if m_int <= 9:
-        return '0' + str(m_int)
-    else:
-        return str(m_int)
-
-
 def get_quarter(val):
     QUARTER = {
         0: "Q1",

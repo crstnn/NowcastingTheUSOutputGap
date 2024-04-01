@@ -17,7 +17,7 @@ def update_singleton_update_time(engine, curr_utc_time_str,
 
 def update_last_4_months_results(engine, Mdf, MSdf, table_name=GLOBAL_VARS.last_4_months_disp_results_table_name):
     last_4_months_disp_results_df = pd.DataFrame(columns=GLOBAL_VARS.last_4_months_disp_results_column_names).set_index(
-        'date')
+        GLOBAL_VARS.DATE_INDEX)
 
     last_4_months_disp_results_df["FEDFUNDS"] = Mdf["FEDFUNDS"].iloc[-4:]
     last_4_months_disp_results_df["TERMSPREAD"] = pd.to_numeric(MSdf["DGS10"].iloc[-4:]) - pd.to_numeric(
@@ -59,13 +59,13 @@ def update_historical_nowcast_results(engine, curr_utc_time_str, gap_df,
                     if_exists='replace')
 
     if not engine.has_table(table_name):  # only on initial setup
-        pd.DataFrame(columns=GLOBAL_VARS.gap_historical_df_column_names).set_index('date') \
+        pd.DataFrame(columns=GLOBAL_VARS.gap_historical_df_column_names).set_index(GLOBAL_VARS.DATE_INDEX) \
             .to_sql(con=engine, name=table_name, if_exists='replace', index_label='index')
 
     if current_nowcast_period > year_and_quarter_of_last_update_utc:  # isNewQuarter
 
         # create new table in the database for the previous quarter's historical nowcasts
-        historical_nowcasts_df = pd.read_sql(table_name, con=engine, index_col='date',
+        historical_nowcasts_df = pd.read_sql(table_name, con=engine, index_col=GLOBAL_VARS.DATE_INDEX,
                                              coerce_float=True)
 
         old_historic_nowcast_table_name = table_name + str(year_and_quarter_of_last_update_utc)
@@ -85,10 +85,10 @@ def update_historical_nowcast_results(engine, curr_utc_time_str, gap_df,
                                           if_exists='replace')
 
         # empty latest historical nowcasts table
-        pd.DataFrame(columns=GLOBAL_VARS.gap_historical_df_column_names).set_index('date') \
+        pd.DataFrame(columns=GLOBAL_VARS.gap_historical_df_column_names).set_index(GLOBAL_VARS.DATE_INDEX) \
             .to_sql(con=engine, name=table_name, if_exists='replace')
 
-    historical_nowcasts_df = pd.read_sql(table_name, con=engine, index_col='date',
+    historical_nowcasts_df = pd.read_sql(table_name, con=engine, index_col=GLOBAL_VARS.DATE_INDEX,
                                          coerce_float=True)
 
     historical_nowcasts_df.loc[date_utc] = \
@@ -115,10 +115,10 @@ def update_temporary_historical_nowcast_results(engine, curr_utc_time_str, gap_d
     if current_nowcast_period > year_and_quarter_of_last_update_utc or not engine.has_table(table_name):  # isNewQuarter
 
         # empty latest historical nowcast table
-        pd.DataFrame(columns=GLOBAL_VARS.gap_historical_df_column_names).set_index('date') \
+        pd.DataFrame(columns=GLOBAL_VARS.gap_historical_df_column_names).set_index(GLOBAL_VARS.DATE_INDEX) \
             .to_sql(con=engine, name=table_name, if_exists='replace')
 
-    historical_nowcast_df = pd.read_sql(table_name, con=engine, index_col='date',
+    historical_nowcast_df = pd.read_sql(table_name, con=engine, index_col=GLOBAL_VARS.DATE_INDEX,
                                         coerce_float=True)
 
     historical_nowcast_df.loc[date_utc] = \

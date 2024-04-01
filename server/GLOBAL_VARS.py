@@ -28,6 +28,7 @@ recs_df_column_names = ["peakDate", "troughDate"]
 last_4_months_disp_results_column_names = ["date", "FEDFUNDS", "TERMSPREAD", "RISKSPREAD", "SP500PERC", "UMCSENT",
                                            "U2RATE", "CPIAUCSLPERC", "INDPROPERC", "HOUSTPERC"]
 gap_historical_df_column_names = ["date", "gapPercentage"]
+DATE_INDEX = 'date'
 
 OBSERVATION_START = "1967-01-01"
 
