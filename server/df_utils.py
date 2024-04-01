@@ -15,12 +15,16 @@ def merge_dfs(preexisting_df, new_df):
 
     columns = preexisting_df.columns
     index_name = preexisting_df.index.name
-    merged_df = pd.DataFrame(columns=columns)
-
     preexisting_df_index = preexisting_df.index.tolist()
     new_df_index = new_df.index.tolist()
 
-    # set longer index
+    if not all(a == b for a, b in zip(preexisting_df_index, new_df_index)):
+        raise ValueError("Dataframes must start at the same index "
+                         "and one DataFrame index must be a subset of the other.")
+
+    merged_df = pd.DataFrame(columns=columns)
+
+    # set index on the merged df to the input df with the longest index
     merged_df[index_name] = new_df_index if len(new_df_index) >= len(preexisting_df_index) else preexisting_df_index
     merged_df = merged_df.set_index(index_name)
 
