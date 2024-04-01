@@ -1,4 +1,3 @@
-import datetime
 import math
 
 import dicttoxml
@@ -11,8 +10,6 @@ from sqlalchemy.pool import QueuePool
 
 import GLOBAL_VARS
 import nowcast_base
-
-curr_utc_time_str = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d %H:%M:%S")
 
 app = flask.Flask(__name__)
 cors = CORS(app)
@@ -48,10 +45,8 @@ def get_year_and_quarter(val):
 
 def fetch_data_frame_from_database(tableName, isGenericIndex=False):
     if isGenericIndex:
-        df = pd.read_sql_table(table_name=tableName, con=engine, index_col='index')
-    else:
-        df = pd.read_sql_table(table_name=tableName, con=engine)
-    return df
+        return pd.read_sql_table(table_name=tableName, con=engine, index_col='index')
+    return pd.read_sql_table(table_name=tableName, con=engine)
 
 
 def fetch_processing_date_time(columnNames, tableName):
