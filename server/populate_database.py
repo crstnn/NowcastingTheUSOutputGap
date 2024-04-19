@@ -181,7 +181,6 @@ def write_recession_to_database(tableName, engine):
 
 
 def scrape_data():
-
     # Monthly Data
     FEDFUNDS_req = FREDAPIGET(MonthlySeries.EFFECTIVE_FED_FUND_RATE, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
     U2RATE_req = FREDAPIGET(MonthlySeries.UNEMPLOYMENT_RATE, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)

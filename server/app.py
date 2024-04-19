@@ -1,5 +1,3 @@
-from math import floor
-
 import dicttoxml
 import flask
 import pandas as pd
@@ -27,6 +25,7 @@ engine = create_engine(GLOBAL_VARS.URI,
 @app.route('/health-check', methods=['GET'])
 def heath_check():
     return 'alive'
+
 
 def fetch_data_frame_from_database(tableName, isGenericIndex=False):
     if isGenericIndex:
@@ -179,7 +178,8 @@ def serve_previous_quarter_historical_data():
                       table_name=GLOBAL_VARS.gap_historical_table_name + str(request.args.get("yearquarter")),
                       column_names=GLOBAL_VARS.gap_historical_df_column_names,
                       singleton_table_name=GLOBAL_VARS.latest_historical_nowcast_singleton_table_name,
-                      file_name="historical_nowcasts_" + convert_to_year_quarter(float(request.args.get("yearquarter"))))
+                      file_name="historical_nowcasts_" + convert_to_year_quarter(
+                          float(request.args.get("yearquarter"))))
 
 
 @app.route('/gap-all-data/', methods=['GET'])
