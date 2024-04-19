@@ -51,8 +51,6 @@ def create_Empty_EMX_array():
 def perform_nowcast():
     populate_database.scrape_data()
 
-    nowcast_base.is_in_nowcast_update_state = True
-
     curr_utc_time_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 
     engine = create_engine(
@@ -137,24 +135,6 @@ def perform_nowcast():
     nowcast_base.update_historical_nowcast_results(engine, curr_utc_time_str, gap_df)
 
     populate_database.write_recession_to_database(GLOBAL_VARS.recessions_table_name, engine)
-
-    nowcast_base.is_in_nowcast_update_state = False
-
-    ########################### write to temporary table ###############################
-
-    gap_df.to_sql(GLOBAL_VARS.temporary_gap_table_name, con=engine, if_exists='replace', index_label='obsIndex')
-
-    nowcast_base.update_last_4_months_results(engine, monthly_df, monthly_spread_df,
-                                              GLOBAL_VARS.temporary_last_4_months_disp_results_table_name)
-
-    nowcast_base.update_singleton_update_time(engine, curr_utc_time_str,
-                                              GLOBAL_VARS.temporary_latest_nowcast_update_singleton_table_name)
-
-    nowcast_base.update_temporary_historical_nowcast_results(engine, curr_utc_time_str, gap_df,
-                                                             GLOBAL_VARS.temporary_gap_historical_data_table_name,
-                                                             GLOBAL_VARS.temporary_latest_historic_nowcast_singleton_table_name)
-
-    populate_database.write_recession_to_database(GLOBAL_VARS.temporary_recessions_table_name, engine)
 
     engine.dispose()
 

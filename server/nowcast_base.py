@@ -3,11 +3,6 @@ import pandas as pd
 
 import GLOBAL_VARS
 
-# @TODO: not used - need to combine schedule in boot of API endpoints
-# bit flipped when nowcast is run and serves data from temporary table.
-is_in_nowcast_update_state = False
-is_in_data_update_state = False
-
 
 def update_singleton_update_time(engine, curr_utc_time_str,
                                  table_name=GLOBAL_VARS.latest_nowcast_update_singleton_table_name):
@@ -101,34 +96,3 @@ def update_historical_nowcast_results(engine, curr_utc_time_str, gap_df,
     historical_nowcasts_df.to_sql(table_name, con=engine, if_exists='replace')
 
     update_singleton_update_time(engine, current_nowcast_period_str, singleton_table_name)
-
-
-def update_temporary_historical_nowcast_results(engine, curr_utc_time_str, gap_df,
-                                                table_name=GLOBAL_VARS.temporary_gap_historical_data_table_name,
-                                                singleton_table_name=GLOBAL_VARS.temporary_latest_historic_nowcast_singleton_table_name):
-    date_utc = curr_utc_time_str[:10]
-    current_nowcast_period = gap_df.index[-GLOBAL_VARS.number_of_nowcast_and_forecast_values]
-
-    if engine.has_table(singleton_table_name):
-        year_and_quarter_of_last_update_utc = float(pd.read_sql(singleton_table_name, con=engine,
-                                                                index_col='index')[
-                                                        GLOBAL_VARS.latest_update_df_column_names[0]].iloc[0])
-    else:  # only necessary on setup
-        year_and_quarter_of_last_update_utc = -1
-
-    if current_nowcast_period > year_and_quarter_of_last_update_utc or not engine.has_table(table_name):  # isNewQuarter
-
-        # empty latest historical nowcast table
-        pd.DataFrame(columns=GLOBAL_VARS.gap_historical_df_column_names).set_index(GLOBAL_VARS.DATE_INDEX) \
-            .to_sql(con=engine, name=table_name, if_exists='replace')
-
-    historical_nowcast_df = pd.read_sql(table_name, con=engine, index_col=GLOBAL_VARS.DATE_INDEX,
-                                        coerce_float=True)
-
-    current_nowcast_period_str = str(current_nowcast_period)
-
-    historical_nowcast_df.loc[date_utc] = \
-        [gap_df[GLOBAL_VARS.gap_df_column_names[1]][gap_df.index[-GLOBAL_VARS.number_of_nowcast_and_forecast_values]],
-         current_nowcast_period_str]
-
-    historical_nowcast_df.to_sql(table_name, con=engine, if_exists='replace')

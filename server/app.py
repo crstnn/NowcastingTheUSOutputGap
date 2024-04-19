@@ -140,7 +140,6 @@ def serve_monthly_spread_data():
 @app.route('/time-series-data/quarterly/', methods=['GET'])
 @cross_origin()
 def serve_quarterly_data():
-    is_in_data_update_state = nowcast_base.is_in_data_update_state
     return fetch_data(result_type=request.args.get("type"),
                       table_name=GLOBAL_VARS.quarterly_table_name,
                       column_names=GLOBAL_VARS.q_df_column_names,
@@ -161,15 +160,10 @@ def serve_gap_data():
 @app.route('/time-series-data/monthly-indicators-last-4-months/', methods=['GET'])
 @cross_origin()
 def serve_monthly_data_last4_months():
-    is_in_nowcast_update_state = nowcast_base.is_in_nowcast_update_state
     return fetch_data(result_type=request.args.get("type"),
-                      table_name=GLOBAL_VARS.last_4_months_disp_results_table_name
-                      if not is_in_nowcast_update_state
-                      else GLOBAL_VARS.temporary_last_4_months_disp_results_table_name,
+                      table_name=GLOBAL_VARS.last_4_months_disp_results_table_name,
                       column_names=GLOBAL_VARS.last_4_months_disp_results_column_names,
-                      singleton_table_name=GLOBAL_VARS.latest_nowcast_update_singleton_table_name
-                      if not is_in_nowcast_update_state
-                      else GLOBAL_VARS.temporary_latest_nowcast_update_singleton_table_name,
+                      singleton_table_name=GLOBAL_VARS.latest_nowcast_update_singleton_table_name,
                       file_name="monthly_indicators_last_4_months")
 
 
@@ -206,16 +200,9 @@ def serve_previous_quarter_historical_data():
 @app.route('/gap-all-data/', methods=['GET'])
 @cross_origin()
 def serve_gap_all():
-    is_in_nowcast_update_state = nowcast_base.is_in_nowcast_update_state
-    obsDict = fetch_data(False, GLOBAL_VARS.gap_table_name
-    if not is_in_nowcast_update_state
-    else GLOBAL_VARS.temporary_gap_table_name,
+    obsDict = fetch_data(False, GLOBAL_VARS.gap_table_name,
                          GLOBAL_VARS.gap_df_column_names, None,
-                         GLOBAL_VARS.latest_nowcast_update_singleton_table_name
-                         if not is_in_nowcast_update_state
-                         else GLOBAL_VARS.temporary_latest_nowcast_update_singleton_table_name)
+                         GLOBAL_VARS.latest_nowcast_update_singleton_table_name)
 
     return jsonify({'recessions': fetch_recession_data(
-        GLOBAL_VARS.recessions_table_name
-        if not is_in_nowcast_update_state
-        else GLOBAL_VARS.temporary_recessions_table_name), **obsDict})
+        GLOBAL_VARS.recessions_table_name), **obsDict})

@@ -181,7 +181,6 @@ def write_recession_to_database(tableName, engine):
 
 
 def scrape_data():
-    nowcast_base.is_in_data_update_state = True
 
     # Monthly Data
     FEDFUNDS_req = FREDAPIGET(MonthlySeries.EFFECTIVE_FED_FUND_RATE, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
@@ -283,8 +282,6 @@ def scrape_data():
     nowcast_base.update_singleton_update_time(engine, DATE_TODAY, GLOBAL_VARS.latest_data_update_singleton_table_name)
 
     engine.dispose()
-
-    nowcast_base.is_in_data_update_state = False
 
     print("population of input data to database was successful")
 
