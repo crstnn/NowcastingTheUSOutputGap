@@ -13,8 +13,8 @@ def increment_month_date(date_string: str) -> str:
     return f'{year if month != "12" else int(year) + 1}-{incremented_month}'
 
 
-def convert_to_year_quarter(year_quarter: float | str) -> str:
-    year_quarter_float = float(year_quarter)
+def convert_to_year_quarter(year_quarter_dec: float | str) -> str:
+    year_quarter_float = float(year_quarter_dec)
     year = int(year_quarter_float)
     decimal_part = year_quarter_float - year
 

@@ -1,4 +1,4 @@
-import math
+from math import floor
 
 import dicttoxml
 import flask
@@ -9,7 +9,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.pool import QueuePool
 
 import GLOBAL_VARS
-import nowcast_base
+from utils import convert_to_year_quarter
 
 app = flask.Flask(__name__)
 cors = CORS(app)
@@ -27,21 +27,6 @@ engine = create_engine(GLOBAL_VARS.URI,
 @app.route('/health-check', methods=['GET'])
 def heath_check():
     return 'alive'
-
-
-def get_quarter(val):
-    QUARTER = {
-        0: "Q1",
-        0.25: "Q2",
-        0.5: "Q3",
-        0.75: "Q4"
-    }
-    return QUARTER[val % 1]
-
-
-def get_year_and_quarter(val):
-    return str(math.floor(val)) + get_quarter(val)
-
 
 def fetch_data_frame_from_database(tableName, isGenericIndex=False):
     if isGenericIndex:
@@ -194,7 +179,7 @@ def serve_previous_quarter_historical_data():
                       table_name=GLOBAL_VARS.gap_historical_table_name + str(request.args.get("yearquarter")),
                       column_names=GLOBAL_VARS.gap_historical_df_column_names,
                       singleton_table_name=GLOBAL_VARS.latest_historical_nowcast_singleton_table_name,
-                      file_name="historical_nowcasts_" + get_year_and_quarter(float(request.args.get("yearquarter"))))
+                      file_name="historical_nowcasts_" + convert_to_year_quarter(float(request.args.get("yearquarter"))))
 
 
 @app.route('/gap-all-data/', methods=['GET'])
