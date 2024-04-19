@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 
 import GLOBAL_VARS
+from utils import convert_to_year_quarter
 
 
 def update_singleton_update_time(engine, curr_utc_time_str,
@@ -91,7 +92,7 @@ def update_historical_nowcast_results(engine, curr_utc_time_str, gap_df,
 
     historical_nowcasts_df.loc[date_utc] = \
         [gap_df[GLOBAL_VARS.gap_df_column_names[1]][gap_df.index[-GLOBAL_VARS.number_of_nowcast_and_forecast_values]],
-         current_nowcast_period_str]
+         convert_to_year_quarter(current_nowcast_period)]
 
     historical_nowcasts_df.to_sql(table_name, con=engine, if_exists='replace')
 
