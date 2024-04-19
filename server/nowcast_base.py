@@ -59,6 +59,7 @@ def update_historical_nowcast_results(engine, curr_utc_time_str, gap_df,
                     if_exists='replace')
 
     if not engine.has_table(table_name):  # only on initial setup
+        # create empty table in DB
         pd.DataFrame(columns=GLOBAL_VARS.gap_historical_df_column_names).set_index(GLOBAL_VARS.DATE_INDEX) \
             .to_sql(con=engine, name=table_name, if_exists='replace', index_label='index')
 
@@ -91,12 +92,15 @@ def update_historical_nowcast_results(engine, curr_utc_time_str, gap_df,
     historical_nowcasts_df = pd.read_sql(table_name, con=engine, index_col=GLOBAL_VARS.DATE_INDEX,
                                          coerce_float=True)
 
+    current_nowcast_period_str = str(current_nowcast_period)
+
     historical_nowcasts_df.loc[date_utc] = \
-        [gap_df[GLOBAL_VARS.gap_df_column_names[1]][gap_df.index[-GLOBAL_VARS.number_of_nowcast_and_forecast_values]]]
+        [gap_df[GLOBAL_VARS.gap_df_column_names[1]][gap_df.index[-GLOBAL_VARS.number_of_nowcast_and_forecast_values]],
+         current_nowcast_period_str]
 
     historical_nowcasts_df.to_sql(table_name, con=engine, if_exists='replace')
 
-    update_singleton_update_time(engine, str(current_nowcast_period), singleton_table_name)
+    update_singleton_update_time(engine, current_nowcast_period_str, singleton_table_name)
 
 
 def update_temporary_historical_nowcast_results(engine, curr_utc_time_str, gap_df,
@@ -121,7 +125,10 @@ def update_temporary_historical_nowcast_results(engine, curr_utc_time_str, gap_d
     historical_nowcast_df = pd.read_sql(table_name, con=engine, index_col=GLOBAL_VARS.DATE_INDEX,
                                         coerce_float=True)
 
+    current_nowcast_period_str = str(current_nowcast_period)
+
     historical_nowcast_df.loc[date_utc] = \
-        [gap_df[GLOBAL_VARS.gap_df_column_names[1]][gap_df.index[-GLOBAL_VARS.number_of_nowcast_and_forecast_values]]]
+        [gap_df[GLOBAL_VARS.gap_df_column_names[1]][gap_df.index[-GLOBAL_VARS.number_of_nowcast_and_forecast_values]],
+         current_nowcast_period_str]
 
     historical_nowcast_df.to_sql(table_name, con=engine, if_exists='replace')
