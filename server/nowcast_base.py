@@ -73,10 +73,10 @@ def update_historical_nowcast_results(engine, curr_utc_time_str, gap_df,
         old_historical_quarters_df = pd.read_sql(GLOBAL_VARS.old_historical_quarters_table_name, index_col='index',
                                                  con=engine)
 
-        old_historical_quarters_df = \
-            old_historical_quarters_df.append(pd.Series([old_historic_nowcast_table_name],
-                                                        index=GLOBAL_VARS.old_historical_quarters_column_names),
-                                              ignore_index=True)
+        old_historical_quarters_df.loc[old_historical_quarters_df.index.max() + 1] = (
+            # add row by column key
+            dict(zip(GLOBAL_VARS.old_historical_quarters_column_names, [old_historic_nowcast_table_name]))
+        )
 
         old_historical_quarters_df.to_sql(GLOBAL_VARS.old_historical_quarters_table_name, con=engine,
                                           if_exists='replace')
