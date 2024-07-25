@@ -48,14 +48,10 @@ def create_Empty_EMX_array():
     return ctypes.pointer(DataStruct(array, size, allocatedSize, numDimensions, canFreeData))
 
 
-def perform_nowcast():
-    populate_database.scrape_data()
+def perform_nowcast(engine):
+    populate_database.scrape_data(engine)
 
     curr_utc_time_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
-
-    engine = create_engine(
-        GLOBAL_VARS.URI,
-        echo=False)
 
     monthly_df = handle_df_nils(
         pd.read_sql(GLOBAL_VARS.monthly_table_name, con=engine, index_col=GLOBAL_VARS.DATE_INDEX, coerce_float=True)
@@ -67,8 +63,6 @@ def perform_nowcast():
     quarterly_df = handle_df_nils(
         pd.read_sql(GLOBAL_VARS.quarterly_table_name, con=engine, index_col=GLOBAL_VARS.DATE_INDEX, coerce_float=True)
     )
-
-    engine.dispose()
 
     monthly_args = []
     monthly_spread_args = []
@@ -119,10 +113,6 @@ def perform_nowcast():
 
     gap_df = pd.DataFrame(gap, columns=GLOBAL_VARS.gap_df_column_names)
 
-    engine = create_engine(
-        GLOBAL_VARS.URI,
-        echo=False)
-
     gap_df = gap_df.set_index(GLOBAL_VARS.DATE_INDEX)
 
     gap_df.to_sql(GLOBAL_VARS.gap_table_name, con=engine, if_exists='replace')
@@ -136,12 +126,14 @@ def perform_nowcast():
 
     populate_database.write_recession_to_database(GLOBAL_VARS.recessions_table_name, engine)
 
-    engine.dispose()
-
     ######################################################################################
 
     print("nowcast update successful")
 
 
 if __name__ == "__main__":
-    perform_nowcast()
+    engine = create_engine(
+        GLOBAL_VARS.URI,
+        echo=False)
+    perform_nowcast(engine)
+    engine.dispose()

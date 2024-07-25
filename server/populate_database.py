@@ -180,7 +180,7 @@ def write_recession_to_database(tableName, engine):
     return recessions_df
 
 
-def scrape_data():
+def scrape_data(engine):
     # Monthly Data
     FEDFUNDS_req = FREDAPIGET(MonthlySeries.EFFECTIVE_FED_FUND_RATE, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
     U2RATE_req = FREDAPIGET(MonthlySeries.UNEMPLOYMENT_RATE, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
@@ -210,10 +210,6 @@ def scrape_data():
     FRED_monthly_data_observations = list(map(FRED_req_to_obs_dict, FRED_monthly_data))
     FRED_monthly_spread_observations = list(map(FRED_req_to_obs_dict, FRED_monthly_spread_data))
     FRED_quarterly_data_observations = list(map(FRED_req_to_obs_dict, FRED_quarterly_data))
-
-    engine = create_engine(
-        GLOBAL_VARS.URI,
-        echo=False)
 
     get_consumer_sentiment_by_year_month = process_consumer_sentiment(UMCSENT_req,
                                                                       get_latest_consumer_sentiment_values())
@@ -280,10 +276,12 @@ def scrape_data():
 
     nowcast_base.update_singleton_update_time(engine, DATE_TODAY, GLOBAL_VARS.latest_data_update_singleton_table_name)
 
-    engine.dispose()
-
     print("population of input data to database was successful")
 
 
 if __name__ == "__main__":
-    scrape_data()
+    engine = create_engine(
+        GLOBAL_VARS.URI,
+        echo=False)
+    scrape_data(engine)
+    engine.dispose()
