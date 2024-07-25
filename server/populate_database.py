@@ -282,6 +282,6 @@ def scrape_data(engine):
 if __name__ == "__main__":
     engine = create_engine(
         GLOBAL_VARS.URI,
-        echo=False)
+        echo=False).execution_options(autocommit=True)
     scrape_data(engine)
     engine.dispose()
