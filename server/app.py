@@ -13,8 +13,7 @@ app = flask.Flask(__name__)
 cors = CORS(app)
 app.config['CORS_HEADERS'] = 'Content-Type'
 
-engine = create_db_engine(echo=False,
-                          pool_size=2,
+engine = create_db_engine(pool_size=2,
                           max_overflow=1,
                           pool_use_lifo=False,
                           pool_pre_ping=True,
