@@ -10,6 +10,7 @@ from sqlalchemy import create_engine
 
 import GLOBAL_VARS
 import nowcast_base
+from db_utils import create_db_engine
 from df_utils import handle_df_nils, merge_dfs
 from utils import pack_month, increment_month_date
 
@@ -280,8 +281,6 @@ def scrape_data(engine):
 
 
 if __name__ == "__main__":
-    engine = create_engine(
-        GLOBAL_VARS.URI,
-        echo=False).execution_options(autocommit=True)
+    engine = create_db_engine()
     scrape_data(engine)
     engine.dispose()

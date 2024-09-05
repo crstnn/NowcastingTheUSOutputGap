@@ -2,9 +2,9 @@ import ctypes
 import os
 
 import pandas as pd
-from sqlalchemy import create_engine
 
 import GLOBAL_VARS
+from db_utils import create_db_engine
 
 
 class DataStruct(ctypes.Structure):
@@ -69,9 +69,7 @@ elif os.name == "posix":
     nowcastAlg = ctypes.cdll.LoadLibrary('./c_code/dll/test_func_two/test_func_two.so').test_func_two
     print("test_func.so loaded")
 
-engine = create_engine(
-    GLOBAL_VARS.URI,
-    echo=False)
+engine = create_db_engine()
 
 Mdf = pd.read_sql(GLOBAL_VARS.monthly_table_name, con=engine, index_col='obsIndex',
                   coerce_float=True).sort_values('obsIndex').replace('', float('nan')). \

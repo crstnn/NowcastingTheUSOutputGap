@@ -3,23 +3,22 @@ import flask
 import pandas as pd
 from flask import Response, jsonify, request
 from flask_cors import CORS, cross_origin
-from sqlalchemy import create_engine
 from sqlalchemy.pool import QueuePool
 
 import GLOBAL_VARS
+from db_utils import create_db_engine
 from utils import convert_to_year_quarter
 
 app = flask.Flask(__name__)
 cors = CORS(app)
 app.config['CORS_HEADERS'] = 'Content-Type'
 
-engine = create_engine(GLOBAL_VARS.URI,
-                       echo=False,
-                       pool_size=2,
-                       max_overflow=1,
-                       pool_use_lifo=False,
-                       pool_pre_ping=True,
-                       poolclass=QueuePool)
+engine = create_db_engine(echo=False,
+                          pool_size=2,
+                          max_overflow=1,
+                          pool_use_lifo=False,
+                          pool_pre_ping=True,
+                          poolclass=QueuePool)
 
 
 @app.route('/health-check', methods=['GET'])

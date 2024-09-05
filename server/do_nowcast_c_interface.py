@@ -8,6 +8,7 @@ from sqlalchemy import create_engine
 import GLOBAL_VARS
 import nowcast_base
 import populate_database
+from db_utils import create_db_engine
 from df_utils import handle_df_nils
 
 
@@ -132,8 +133,6 @@ def perform_nowcast(engine):
 
 
 if __name__ == "__main__":
-    engine = create_engine(
-        GLOBAL_VARS.URI,
-        echo=False).execution_options(autocommit=True)
+    engine = create_db_engine()
     perform_nowcast(engine)
     engine.dispose()

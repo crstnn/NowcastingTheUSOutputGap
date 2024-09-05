@@ -10,3 +10,4 @@ yfinance==0.2.*
 pandas==2.1.*
 numpy==1.26.*
 dicttoxml==1.7.*
+python-dotenv==1.0.*
