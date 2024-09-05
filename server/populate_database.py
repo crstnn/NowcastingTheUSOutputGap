@@ -6,7 +6,6 @@ import pandas as pd
 import requests
 import yfinance as yf
 from bs4 import BeautifulSoup
-from sqlalchemy import create_engine
 
 import GLOBAL_VARS
 import nowcast_base

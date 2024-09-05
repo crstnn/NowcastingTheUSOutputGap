@@ -3,7 +3,6 @@ import os
 from datetime import datetime, timezone
 
 import pandas as pd
-from sqlalchemy import create_engine
 
 import GLOBAL_VARS
 import nowcast_base
