@@ -19,9 +19,9 @@ def DATABASE_URI():
     return db_uri
 
 
-def create_db_engine(**db_params):
+def create_db_engine(echo=False, **db_params):
     return create_engine(
         DATABASE_URI(),
-        echo=False,
+        echo=echo,
         **db_params
     ).execution_options(autocommit=True)
