@@ -29,7 +29,9 @@ function ret_val = gap_calc(GDPC1,FEDFUNDS,UMCSENT,U2RATE,CPIAUCSL,INDPRO,HOUST,
 
 
     lambda0 = 1;
-    lambda_MF = fminsearch(@(lambda0) Bayes_MF_BN_oos_RMSE(y_mf(1:ind_end_estimation,:),p,lambda0,nHF,nLF,size(y_mf,2)),0,options.optimisation);  
+    % lambda_MF = fminsearch(@(lambda0) Bayes_MF_BN_oos_RMSE(y_mf(1:ind_end_estimation,:),p,lambda0,nHF,nLF,size(y_mf,2)),0,options.optimisation);
+    % temporary: set fixed lambda due to incorrect model results
+    lambda_MF = 0.06;  
     % We are just using this for the BVAR estimates
     [~,BVAR_obj] = Bayes_MF_BN(y_mf(1:ind_end_estimation,:),p,lambda_MF,nHF,nLF,size(y_mf,2));
     
