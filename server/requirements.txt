@@ -3,7 +3,7 @@ flask-cors==3.0.*
 gunicorn==21.2.*
 sqlalchemy==1.4.*
 psycopg2==2.9.*
-requests==2.31.*
+requests==2.32.*
 beautifulsoup4==4.12.*
 lxml==5.2.*
 yfinance==0.2.*
