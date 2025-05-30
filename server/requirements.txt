@@ -1,6 +1,6 @@
-flask==3.0.*
-flask-cors==3.0.*
-gunicorn==21.2.*
+flask==3.1.*
+flask-cors==6.0.*
+gunicorn==23.0.*
 sqlalchemy==1.4.*
 psycopg2==2.9.*
 requests==2.32.*
