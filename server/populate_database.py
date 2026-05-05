@@ -264,6 +264,8 @@ def scrape_data(engine):
         pd.read_sql(GLOBAL_VARS.quarterly_table_name, con=engine, index_col=GLOBAL_VARS.DATE_INDEX, coerce_float=True))
 
     monthly_df = merge_dfs(db_monthly_df, latest_monthly_df)
+    monthly_df["U2RATE"]["2025-10"] = 2.1
+    monthly_df["CPIAUCSL"]["2025-10"] = 324.654
     monthly_spread_df = merge_dfs(db_monthly_spread_df, latest_monthly_spread_df)
     quarterly_df = merge_dfs(db_quarterly_df, latest_quarterly_df)
 
