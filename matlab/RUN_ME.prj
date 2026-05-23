@@ -1,7 +1,7 @@
 <deployment-project plugin="plugin.coder" plugin-version="R2021a">
-  <configuration build-checksum="2166593798" file="C:\Users\crstn\Desktop\outputGapProject\MATLAB_code_v2\RUN_ME.prj" location="C:\Users\crstn\Desktop\outputGapProject\MATLAB_code_v2" name="RUN_ME" target="target.unifiedcoder" target-name="MATLAB Coder">
+  <configuration build-checksum="1659074753" file="C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\RUN_ME.prj" location="C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2" name="RUN_ME" target="target.unifiedcoder" target-name="MATLAB Coder">
     <profile key="profile.mex">
-      <param.BuiltInstrumentedMex />
+      <param.BuiltInstrumentedMex>false</param.BuiltInstrumentedMex>
       <param.RanInstrumentedMex>false</param.RanInstrumentedMex>
       <param.WorkingFolder>option.WorkingFolder.Project</param.WorkingFolder>
       <param.SpecifiedWorkingFolder />
@@ -21,14 +21,14 @@
       <param.RowMajor>option.RowMajor.ColumnMajor</param.RowMajor>
       <param.HighlightPotentialRowMajorIssues>true</param.HighlightPotentialRowMajorIssues>
       <param.PreserveArrayDimensions>false</param.PreserveArrayDimensions>
-      <param.EliminateSingleDimensions />
+      <param.EliminateSingleDimensions>false</param.EliminateSingleDimensions>
       <param.StackUsageMax>200000</param.StackUsageMax>
       <param.FilePartitionMethod>option.FilePartitionMethod.MapMFileToCFile</param.FilePartitionMethod>
       <param.GenerateComments>true</param.GenerateComments>
       <param.MATLABSourceComments>false</param.MATLABSourceComments>
       <param.CodeFormattingTool>option.CodeFormattingTool.Auto</param.CodeFormattingTool>
       <param.ReservedNameArray />
-      <param.CppStyleConst />
+      <param.CppStyleConst>true</param.CppStyleConst>
       <param.EnableDebugging>false</param.EnableDebugging>
       <param.Verbosity>option.Verbosity.Info</param.Verbosity>
       <param.ReportPotentialDifferences>false</param.ReportPotentialDifferences>
@@ -40,7 +40,7 @@
       <param.VerificationMode>option.VerificationMode.None</param.VerificationMode>
       <param.VerificationStatus>option.VerificationStatus.Passed</param.VerificationStatus>
       <param.EnableMexProfiling>false</param.EnableMexProfiling>
-      <var.BuiltWithMexProfiling />
+      <var.BuiltWithMexProfiling>false</var.BuiltWithMexProfiling>
       <param.CustomSourceCode />
       <param.CustomHeaderCode />
       <param.CustomInitializer />
@@ -69,11 +69,11 @@
       <param.EnableCRICodeCoverage>true</param.EnableCRICodeCoverage>
       <param.EnableAutoParallelizationReporting>true</param.EnableAutoParallelizationReporting>
       <param.EnableJIT>false</param.EnableJIT>
-      <param.EnableJITSilentBailOut />
+      <param.EnableJITSilentBailOut>false</param.EnableJITSilentBailOut>
       <param.CheckForIssuesJIT>true</param.CheckForIssuesJIT>
-      <param.EnableGitSupport />
-      <param.EnableAutoCommit />
-      <param.RepositoryStyle />
+      <param.EnableGitSupport>false</param.EnableGitSupport>
+      <param.EnableAutoCommit>false</param.EnableAutoCommit>
+      <param.RepositoryStyle>option.RepositoryStyle.Auto</param.RepositoryStyle>
       <unset>
         <param.BuiltInstrumentedMex />
         <param.RanInstrumentedMex />
@@ -167,7 +167,7 @@
       <param.RowMajor>option.RowMajor.ColumnMajor</param.RowMajor>
       <param.HighlightPotentialRowMajorIssues>true</param.HighlightPotentialRowMajorIssues>
       <param.PreserveArrayDimensions>false</param.PreserveArrayDimensions>
-      <param.EliminateSingleDimensions />
+      <param.EliminateSingleDimensions>false</param.EliminateSingleDimensions>
       <param.StackUsageMax>200000</param.StackUsageMax>
       <param.MultiInstanceCode>false</param.MultiInstanceCode>
       <param.FilePartitionMethod>option.FilePartitionMethod.MapMFileToCFile</param.FilePartitionMethod>
@@ -212,9 +212,9 @@
       <param.CustomSymbolStrEMXArray>emxArray_$M$N</param.CustomSymbolStrEMXArray>
       <param.CustomSymbolStrEMXArrayFcn>emx$M$N</param.CustomSymbolStrEMXArrayFcn>
       <param.ReservedNameArray />
-      <param.CppStyleConst />
+      <param.CppStyleConst>true</param.CppStyleConst>
       <param.RuntimeChecks>false</param.RuntimeChecks>
-      <param.Verbose />
+      <param.Verbose>false</param.Verbose>
       <param.Verbosity>option.Verbosity.Info</param.Verbosity>
       <param.ReportPotentialDifferences>false</param.ReportPotentialDifferences>
       <param.GenerateReport>true</param.GenerateReport>
@@ -243,7 +243,7 @@
       <param.PostCodeGenCommand />
       <param.TargetLangStandard>Auto</param.TargetLangStandard>
       <param.CodeReplacementLibrary>None</param.CodeReplacementLibrary>
-      <param.DeprecatedCRLFlag />
+      <param.DeprecatedCRLFlag>false</param.DeprecatedCRLFlag>
       <param.SameHardware>true</param.SameHardware>
       <param.Toolchain>Automatically locate an installed toolchain</param.Toolchain>
       <param.BuildConfiguration>Faster Runs</param.BuildConfiguration>
@@ -267,7 +267,7 @@
       <param.target.ActiveTarget />
       <param.HardwareVendor.Production>Generic</param.HardwareVendor.Production>
       <param.HardwareType.Production>MATLAB Host Computer</param.HardwareType.Production>
-      <param.HWDeviceType.Production />
+      <param.HWDeviceType.Production>Generic-&gt;MATLAB Host Computer</param.HWDeviceType.Production>
       <var.instance.enabled.Production>true</var.instance.enabled.Production>
       <param.HardwareSizeChar.Production>8</param.HardwareSizeChar.Production>
       <param.HardwareSizeShort.Production>16</param.HardwareSizeShort.Production>
@@ -288,7 +288,7 @@
       <param.HardwareDivisionRounding.Production>option.HardwareDivisionRounding.Zero</param.HardwareDivisionRounding.Production>
       <param.HardwareVendor.Target>Generic</param.HardwareVendor.Target>
       <param.HardwareType.Target>MATLAB Host Computer</param.HardwareType.Target>
-      <param.HWDeviceType.Target />
+      <param.HWDeviceType.Target>Generic-&gt;MATLAB Host Computer</param.HWDeviceType.Target>
       <var.instance.enabled.Target>false</var.instance.enabled.Target>
       <param.HardwareSizeChar.Target>8</param.HardwareSizeChar.Target>
       <param.HardwareSizeShort.Target>16</param.HardwareSizeShort.Target>
@@ -344,17 +344,17 @@
       <param.GenerateDefaultInSwitch>false</param.GenerateDefaultInSwitch>
       <param.EnableTraceability>true</param.EnableTraceability>
       <param.UseECoderFeatures>true</param.UseECoderFeatures>
-      <param.EnableGitSupport />
-      <param.EnableAutoCommit />
-      <param.RepositoryStyle />
-      <param.psCustomPrjState />
+      <param.EnableGitSupport>false</param.EnableGitSupport>
+      <param.EnableAutoCommit>false</param.EnableAutoCommit>
+      <param.RepositoryStyle>option.RepositoryStyle.Auto</param.RepositoryStyle>
+      <param.psCustomPrjState>false</param.psCustomPrjState>
       <param.psCustomProjectFile />
-      <param.psCheckConfValue />
-      <param.psUniqueOutPutState />
-      <param.psOpenResultsState />
-      <param.psProductModeValue />
-      <param.psQuickConfValue />
-      <param.psOutputFolder />
+      <param.psCheckConfValue>option.psCheckConfValue.onWarnCheckConfDlg</param.psCheckConfValue>
+      <param.psUniqueOutPutState>true</param.psUniqueOutPutState>
+      <param.psOpenResultsState>true</param.psOpenResultsState>
+      <param.psProductModeValue>option.psProductModeValue.codeProver</param.psProductModeValue>
+      <param.psQuickConfValue>option.psQuickConfValue.proj</param.psQuickConfValue>
+      <param.psOutputFolder>results_$codegenName$</param.psOutputFolder>
       <unset>
         <param.WorkingFolder />
         <param.SpecifiedWorkingFolder />
@@ -880,15 +880,15 @@
       </unset>
     </profile>
     <param.objective>option.objective.c</param.objective>
-    <param.WorkflowStep>inputTypes</param.WorkflowStep>
+    <param.WorkflowStep>workflowSummary</param.WorkflowStep>
     <param.TestSnippets>
       <item>RUN_ME</item>
       <item>RUN_ME_aux</item>
     </param.TestSnippets>
-    <param.ExternalFcnMajority />
+    <param.ExternalFcnMajority>column</param.ExternalFcnMajority>
     <param.UseGlobals>option.UseGlobals.No</param.UseGlobals>
     <param.outputfile>${PROJECT_ROOT}\codegen\dll\gap_calc\gap_calc.dll</param.outputfile>
-    <param.version />
+    <param.version>R2012a</param.version>
     <param.HasECoderFeatures>true</param.HasECoderFeatures>
     <param.HasGpuCoder>false</param.HasGpuCoder>
     <var.HasNeuralNetworkToolbox>false</var.HasNeuralNetworkToolbox>
@@ -901,13 +901,13 @@
     <param.grt.mainhtml />
     <param.CallGeneratedCodeFromTest>true</param.CallGeneratedCodeFromTest>
     <param.AutoInferDefaultFile />
-    <param.AutoInferUseVariableSize />
-    <param.AutoInferUseUnboundedSize />
-    <param.AutoInferVariableSizeThreshold />
-    <param.AutoInferUnboundedSizeThreshold />
-    <param.EnableFixedPointStep />
+    <param.AutoInferUseVariableSize>false</param.AutoInferUseVariableSize>
+    <param.AutoInferUseUnboundedSize>false</param.AutoInferUseUnboundedSize>
+    <param.AutoInferVariableSizeThreshold>1024</param.AutoInferVariableSizeThreshold>
+    <param.AutoInferUnboundedSizeThreshold>2048</param.AutoInferUnboundedSizeThreshold>
+    <param.EnableFixedPointStep>false</param.EnableFixedPointStep>
     <param.EnableScreener>true</param.EnableScreener>
-    <param.AnnotationChecksum>1913709183</param.AnnotationChecksum>
+    <param.AnnotationChecksum>2010645057</param.AnnotationChecksum>
     <var.LegacyTarget />
     <var.MirrorOnOpen>false</var.MirrorOnOpen>
     <param.FixedPointEnabled>false</param.FixedPointEnabled>
@@ -916,20 +916,20 @@
     <param.unifiedParamStorage />
     <var.gc.lastOutputRoot>codegen\dll\gap_calc</var.gc.lastOutputRoot>
     <var.gc.lastOutputType>SHARED_LIBRARY</var.gc.lastOutputType>
-    <var.gc.preBuildChecksum>2410993609</var.gc.preBuildChecksum>
+    <var.gc.preBuildChecksum>2328029205</var.gc.preBuildChecksum>
     <var.cfi.lastOutputRoot>codegen\mex\gap_calc</var.cfi.lastOutputRoot>
-    <var.cfi.preBuildChecksum>3347837485</var.cfi.preBuildChecksum>
+    <var.cfi.preBuildChecksum>3803394149</var.cfi.preBuildChecksum>
     <var.lastCfiTestSnippet>RUN_ME</var.lastCfiTestSnippet>
-    <var.outdatedOnRestore />
-    <var.lastUserSourceChecksum>&lt;?xml version="1.0" encoding="UTF-8" standalone="yes"?&gt;&lt;checksum&gt;&lt;includedFiles&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\MATLAB_code_v2\Bayes_MF_BN.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\MATLAB_code_v2\Bayes_MF_BN_oos_RMSE.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\MATLAB_code_v2\BN_state_space.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\MATLAB_code_v2\calculate_IRF_FEVD.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\MATLAB_code_v2\conditional_forecast.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\MATLAB_code_v2\gap_calc.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\MATLAB_code_v2\getdata2.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\MATLAB_code_v2\olsvar.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\MATLAB_code_v2\percdev.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\MATLAB_code_v2\scenario_nowcast.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\MATLAB_code_v2\unconditional_forecast.m&lt;/file&gt;&lt;/includedFiles&gt;&lt;value&gt;2995233096&lt;/value&gt;&lt;/checksum&gt;</var.lastUserSourceChecksum>
-    <var.sourceSetState>&lt;?xml version="1.0" encoding="UTF-8" standalone="yes"?&gt;&lt;sourceModel&gt;&lt;primarySourceFiles&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\MATLAB_code_v2\Bayes_MF_BN.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\MATLAB_code_v2\Bayes_MF_BN_oos_RMSE.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\MATLAB_code_v2\BN_state_space.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\MATLAB_code_v2\calculate_IRF_FEVD.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\MATLAB_code_v2\conditional_forecast.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\MATLAB_code_v2\gap_calc.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\MATLAB_code_v2\getdata2.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\MATLAB_code_v2\olsvar.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\MATLAB_code_v2\percdev.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\MATLAB_code_v2\scenario_nowcast.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\MATLAB_code_v2\unconditional_forecast.m&lt;/file&gt;&lt;/primarySourceFiles&gt;&lt;fixedPointSourceFiles/&gt;&lt;fixedPointSourceRegistered&gt;false&lt;/fixedPointSourceRegistered&gt;&lt;fixedPointSourceSelected&gt;false&lt;/fixedPointSourceSelected&gt;&lt;/sourceModel&gt;</var.sourceSetState>
+    <var.outdatedOnRestore>false</var.outdatedOnRestore>
+    <var.lastUserSourceChecksum>&lt;?xml version="1.0" encoding="UTF-8" standalone="yes"?&gt;&lt;checksum&gt;&lt;includedFiles&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\Bayes_MF_BN.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\BN_state_space.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\calculate_IRF_FEVD.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\conditional_forecast.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\gap_calc.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\getdata2.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\olsvar.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\percdev.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\scenario_nowcast.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\unconditional_forecast.m&lt;/file&gt;&lt;/includedFiles&gt;&lt;value&gt;1724252301&lt;/value&gt;&lt;/checksum&gt;</var.lastUserSourceChecksum>
+    <var.sourceSetState>&lt;?xml version="1.0" encoding="UTF-8" standalone="yes"?&gt;&lt;sourceModel&gt;&lt;primarySourceFiles&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\Bayes_MF_BN.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\BN_state_space.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\calculate_IRF_FEVD.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\conditional_forecast.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\gap_calc.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\getdata2.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\olsvar.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\percdev.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\scenario_nowcast.m&lt;/file&gt;&lt;file&gt;C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\unconditional_forecast.m&lt;/file&gt;&lt;/primarySourceFiles&gt;&lt;fixedPointSourceFiles/&gt;&lt;fixedPointSourceRegistered&gt;false&lt;/fixedPointSourceRegistered&gt;&lt;fixedPointSourceSelected&gt;false&lt;/fixedPointSourceSelected&gt;&lt;/sourceModel&gt;</var.sourceSetState>
     <param.forceMexBuild>false</param.forceMexBuild>
-    <param.NoDefaultJIT />
+    <param.NoDefaultJIT>false</param.NoDefaultJIT>
     <param.configImportActive>false</param.configImportActive>
     <var.isGpuCoder>false</var.isGpuCoder>
     <var.notGpuCoder>true</var.notGpuCoder>
     <var.boundToGui>true</var.boundToGui>
-    <var.isConfigDialog />
+    <var.isConfigDialog>false</var.isConfigDialog>
     <var.ecoderEnabled>true</var.ecoderEnabled>
     <param.mex.outputfile>gap_calc_mex</param.mex.outputfile>
     <param.grt.outputfile>gap_calc</param.grt.outputfile>
@@ -940,15 +940,15 @@
     <param.CppNamespaceForMathworksCode>coder</param.CppNamespaceForMathworksCode>
     <param.CppPreserveClasses>true</param.CppPreserveClasses>
     <param.gpu.Enabled>false</param.gpu.Enabled>
-    <param.gpu.SelectCudaDevice />
+    <param.gpu.SelectCudaDevice>-1</param.gpu.SelectCudaDevice>
     <param.gpu.ComputeCapability />
     <param.gpu.CustomComputeCapability />
     <param.gpu.MallocMode />
-    <param.gpu.MallocThreshold />
-    <param.gpu.StackLimitPerThread />
-    <param.gpu.MaximumBlocksPerKernel />
+    <param.gpu.MallocThreshold>200</param.gpu.MallocThreshold>
+    <param.gpu.StackLimitPerThread>1024</param.gpu.StackLimitPerThread>
+    <param.gpu.MaximumBlocksPerKernel>0</param.gpu.MaximumBlocksPerKernel>
     <param.gpu.Benchmarking>false</param.gpu.Benchmarking>
-    <param.gpu.SafeBuild />
+    <param.gpu.SafeBuild>false</param.gpu.SafeBuild>
     <param.gpu.KernelNamePrefix />
     <param.gpu.CompilerFlags />
     <param.gpu.EnableCUBLAS>false</param.gpu.EnableCUBLAS>
@@ -962,15 +962,15 @@
     <var.cfiTargetLibSuppression>false</var.cfiTargetLibSuppression>
     <var.hasMatlabDeepLearningSupportPackage>true</var.hasMatlabDeepLearningSupportPackage>
     <var.hasGpuDeepLearningSupportPackage>true</var.hasGpuDeepLearningSupportPackage>
-    <param.tensorrt.DataType />
+    <param.tensorrt.DataType>option.tensorrt.datatype.fp32</param.tensorrt.DataType>
     <param.tensorrt.DataPath />
-    <param.tensorrt.NumCalibrationBatches />
-    <param.cudnn.AutoTuning />
-    <param.cudnn.DataType />
+    <param.tensorrt.NumCalibrationBatches>0</param.tensorrt.NumCalibrationBatches>
+    <param.cudnn.AutoTuning>true</param.cudnn.AutoTuning>
+    <param.cudnn.DataType>option.cudnn.datatype.fp32</param.cudnn.DataType>
     <param.cudnn.CalibrationResultFile />
-    <param.arm-compute.ArmComputeVersion />
-    <param.arm-compute.ArmArchitecture />
-    <param.arm-compute.DataType />
+    <param.arm-compute.ArmComputeVersion>option.arm-compute.version.20_02_1</param.arm-compute.ArmComputeVersion>
+    <param.arm-compute.ArmArchitecture>option.arm-compute.architecture.unspecified</param.arm-compute.ArmArchitecture>
+    <param.arm-compute.DataType>option.arm-compute.datatype.fp32</param.arm-compute.DataType>
     <param.arm-compute.CalibrationResultFile />
     <param.TargetLang>option.TargetLang.C</param.TargetLang>
     <param.EnableAutoExtrinsicCalls>true</param.EnableAutoExtrinsicCalls>
@@ -978,20 +978,20 @@
     <param.UsePreconditions>false</param.UsePreconditions>
     <param.FeatureFlags />
     <param.FixedPointMode>option.FixedPointMode.None</param.FixedPointMode>
-    <param.AutoScaleLoopIndexVariables />
+    <param.AutoScaleLoopIndexVariables>false</param.AutoScaleLoopIndexVariables>
     <param.ComputedFixedPointData />
     <param.UserFixedPointData />
-    <param.DefaultWordLength />
-    <param.DefaultFractionLength />
-    <param.FixedPointSafetyMargin />
-    <param.FixedPointFimath />
-    <param.FixedPointTypeSource />
+    <param.DefaultWordLength>16</param.DefaultWordLength>
+    <param.DefaultFractionLength>4</param.DefaultFractionLength>
+    <param.FixedPointSafetyMargin>0</param.FixedPointSafetyMargin>
+    <param.FixedPointFimath>fimath('RoundingMethod', 'Floor', 'OverflowAction', 'Wrap', 'ProductMode', 'FullPrecision', 'MaxProductWordLength', 128, 'SumMode', 'FullPrecision', 'MaxSumWordLength', 128)</param.FixedPointFimath>
+    <param.FixedPointTypeSource>option.FixedPointTypeSource.SimAndDerived</param.FixedPointTypeSource>
     <param.StaticAnalysisTimeout />
-    <param.StaticAnalysisGlobalRangesOnly />
-    <param.LogAllIOValues />
-    <param.DetectOverflows />
-    <param.LogHistogram />
-    <param.ShowCoverage />
+    <param.StaticAnalysisGlobalRangesOnly>false</param.StaticAnalysisGlobalRangesOnly>
+    <param.LogAllIOValues>false</param.LogAllIOValues>
+    <param.DetectOverflows>false</param.DetectOverflows>
+    <param.LogHistogram>false</param.LogHistogram>
+    <param.ShowCoverage>true</param.ShowCoverage>
     <param.ExcludedFixedPointVerificationFiles />
     <param.ExcludedFixedPointSimulationFiles />
     <param.InstrumentedBuildChecksum />
@@ -1000,16 +1000,16 @@
     <param.FixedPointValidationChecksum />
     <param.FixedPointSourceCodeChecksum />
     <param.FixedPointFunctionReplacements />
-    <param.OptimizeWholeNumbers />
-    <param.ContainerTypes />
+    <param.OptimizeWholeNumbers>true</param.OptimizeWholeNumbers>
+    <param.ContainerTypes>false</param.ContainerTypes>
     <param.GeneratedFixedPointFileSuffix>_fixpt</param.GeneratedFixedPointFileSuffix>
     <param.PlotFunction />
-    <param.SDIPlot />
-    <param.EnableCodeEfficiencyChecks />
-    <param.DefaultFixedPointSignedness />
-    <param.FixedPointTypeProposalMode />
-    <param.EnableFixedPointStep />
-    <var.lastFixedPointAction />
+    <param.SDIPlot>false</param.SDIPlot>
+    <param.EnableCodeEfficiencyChecks>false</param.EnableCodeEfficiencyChecks>
+    <param.DefaultFixedPointSignedness>option.DefaultFixedPointSignedness.Automatic</param.DefaultFixedPointSignedness>
+    <param.FixedPointTypeProposalMode>option.FixedPointTypeProposalMode.ProposeFractionLengths</param.FixedPointTypeProposalMode>
+    <param.EnableFixedPointStep>false</param.EnableFixedPointStep>
+    <var.lastFixedPointAction>option.fixedPointAction.none</var.lastFixedPointAction>
     <var.lastSimContext />
     <var.lastVerifyContext />
     <param.fpDataRoot />
@@ -1017,9 +1017,9 @@
     <var.snapshotChecksum />
     <param.fpLastConvertChecksum />
     <var.functionBlockSid />
-    <param.fptSignedness />
-    <var.FixedPointAnalysisMode />
-    <param.FixedPointUseDesignRanges />
+    <param.fptSignedness>false</param.fptSignedness>
+    <var.FixedPointAnalysisMode>option.FixedPointAnalysisMode.Sim</var.FixedPointAnalysisMode>
+    <param.FixedPointUseDesignRanges>false</param.FixedPointUseDesignRanges>
     <unset>
       <param.objective />
       <param.ExternalFcnMajority />
@@ -1141,7 +1141,7 @@
     </unset>
     <fileset.entrypoints>
       <file custom-data-expanded="false" value="${PROJECT_ROOT}\gap_calc.m">
-        <Marker>1625913656527</Marker>
+        <Marker>1779507618664</Marker>
       </file>
     </fileset.entrypoints>
     <fileset.testbench>
@@ -1151,18 +1151,18 @@
     <fileset.inputtypes>
       <file custom-data-expanded="false" value="${PROJECT_ROOT}\gap_calc.m">
         <Inputs fileName="gap_calc.m" functionName="gap_calc">
-          <Input Name="q" typeId="0" />
-          <Input Name="m1Var1" typeId="0" />
-          <Input Name="m1Var2" typeId="0" />
-          <Input Name="m1Var3" typeId="0" />
-          <Input Name="m1Var4" typeId="0" />
-          <Input Name="m1Var5" typeId="0" />
-          <Input Name="m1Var6" typeId="0" />
-          <Input Name="m1Var7" typeId="0" />
-          <Input Name="m2Var1" typeId="0" />
-          <Input Name="m2Var2" typeId="0" />
-          <Input Name="m2Var3" typeId="0" />
-          <Input Name="m2Var4" typeId="0" />
+          <Input Name="GDPC1" typeId="0" />
+          <Input Name="FEDFUNDS" typeId="0" />
+          <Input Name="UMCSENT" typeId="0" />
+          <Input Name="U2RATE" typeId="0" />
+          <Input Name="CPIAUCSL" typeId="0" />
+          <Input Name="INDPRO" typeId="0" />
+          <Input Name="HOUST" typeId="0" />
+          <Input Name="SP500" typeId="0" />
+          <Input Name="BAA" typeId="0" />
+          <Input Name="AAA" typeId="0" />
+          <Input Name="DGS10" typeId="0" />
+          <Input Name="DGS1" typeId="0" />
           <idpTable>
             <type typeId="0">
               <Class>double</Class>
@@ -1178,7 +1178,7 @@
       </file>
     </fileset.inputtypes>
     <build-deliverables>
-      <file location="${PROJECT_ROOT}\codegen\dll\gap_calc" name="gap_calc.dll" optional="false">C:\Users\crstn\Desktop\outputGapProject\MATLAB_code_v2\codegen\dll\gap_calc\gap_calc.dll</file>
+      <file location="${PROJECT_ROOT}\codegen\dll\gap_calc" name="gap_calc.dll" optional="false">C:\Users\crstn\Desktop\outputGapProject\NowcastingTheUSOutputGapBE\MATLAB_code_v2\codegen\dll\gap_calc\gap_calc.dll</file>
     </build-deliverables>
     <workflow />
     <matlab>
