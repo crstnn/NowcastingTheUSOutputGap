@@ -79,6 +79,24 @@ function [y_mf, nHF, nLF, rawdata] = getdata2(GDPC1,FEDFUNDS,UMCSENT,U2RATE,CPIA
             rawdata(i,5) = rawdata(i-1,5);
          end
      end
+     
+    %% Dynamic demeaning for consumer sentiment
+    % The Michigan consumer sentiment index appears to have experienced a
+    % persistent post-Covid level shift. To avoid treating this lower level
+    % as a directly comparable cyclical signal, demean sentiment using a
+    % 40-month rolling mean.
+    y = rawdata(:,5);
+    [T,N] = size(y);
+    y_adjust = NaN(T,N);
+
+    for ii= 1:N
+        y_adjust(1:40,ii) = y(1:40,ii) - mean(y(1:40,ii));
+        for jj = 41:T
+            y_adjust(jj,ii) = y(jj,ii) - mean(y(jj-39:jj,ii));
+        end
+    end
+
+    rawdata(:,5) = y_adjust;
 
     %rawdata.m     = rawdata.m(:,m_indi);
     %trans_code.m  = trans_code.m(m_indi',1);
