@@ -111,9 +111,7 @@ def perform_nowcast(engine):
 
     print(f'output gap: {gap}')
 
-    gap_df = pd.DataFrame(gap, columns=GLOBAL_VARS.gap_df_column_names)
-
-    gap_df = gap_df.set_index(GLOBAL_VARS.DATE_INDEX)
+    gap_df = pd.DataFrame(gap, columns=GLOBAL_VARS.gap_df_column_names).set_index(GLOBAL_VARS.DATE_INDEX)
 
     gap_df.to_sql(GLOBAL_VARS.gap_table_name, con=engine, if_exists='replace')
 
@@ -123,8 +121,6 @@ def perform_nowcast(engine):
                                               GLOBAL_VARS.latest_nowcast_update_singleton_table_name)
 
     nowcast_base.update_historical_nowcast_results(engine, curr_utc_time_str, gap_df)
-
-    populate_database.write_recession_to_database(GLOBAL_VARS.recessions_table_name, engine)
 
     ######################################################################################
 

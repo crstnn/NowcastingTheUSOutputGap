@@ -37,63 +37,53 @@ def update_last_4_months_results(engine, Mdf, MSdf, table_name=GLOBAL_VARS.last_
 
 
 def update_historical_nowcast_results(engine, curr_utc_time_str, gap_df,
-                                      table_name=GLOBAL_VARS.gap_historical_table_name,
+                                      table_name_prefix=GLOBAL_VARS.gap_historical_table_name_prefix,
                                       singleton_table_name=GLOBAL_VARS.latest_historical_nowcast_singleton_table_name):
     date_utc = curr_utc_time_str[:10]
     current_nowcast_period = gap_df.index[-GLOBAL_VARS.number_of_nowcast_and_forecast_values]
-
-    if engine.has_table(singleton_table_name):
-        year_and_quarter_of_last_update_utc = float(pd.read_sql(singleton_table_name, con=engine,
-                                                                index_col='index')[
-                                                        GLOBAL_VARS.latest_update_df_column_names[0]].iloc[0])
-    else:  # only necessary on setup
-        year_and_quarter_of_last_update_utc = -1
-
-    if not engine.has_table(GLOBAL_VARS.old_historical_quarters_table_name):  # only on initial setup
-        pd.DataFrame(columns=GLOBAL_VARS.old_historical_quarters_column_names) \
-            .to_sql(con=engine, name=GLOBAL_VARS.old_historical_quarters_table_name,
-                    if_exists='replace')
-
-    if not engine.has_table(table_name):  # only on initial setup
-        # create empty table in DB
-        pd.DataFrame(columns=GLOBAL_VARS.gap_historical_df_column_names).set_index(GLOBAL_VARS.DATE_INDEX) \
-            .to_sql(con=engine, name=table_name, if_exists='replace', index_label='index')
-
-    if current_nowcast_period > year_and_quarter_of_last_update_utc:  # isNewQuarter
-
-        # create new table in the database for the previous quarter's historical nowcasts
-        historical_nowcasts_df = pd.read_sql(table_name, con=engine, index_col=GLOBAL_VARS.DATE_INDEX,
-                                             coerce_float=True)
-
-        old_historic_nowcast_table_name = table_name + str(year_and_quarter_of_last_update_utc)
-
-        historical_nowcasts_df.to_sql(old_historic_nowcast_table_name, con=engine, if_exists='replace')
-
-        # create new historical nowcast date in list of old dates
-        old_historical_quarters_df = pd.read_sql(GLOBAL_VARS.old_historical_quarters_table_name, index_col='index',
-                                                 con=engine)
-
-        old_historical_quarters_df.loc[old_historical_quarters_df.index.max() + 1] = (
-            # add row by column key
-            dict(zip(GLOBAL_VARS.old_historical_quarters_column_names, [old_historic_nowcast_table_name]))
-        )
-
-        old_historical_quarters_df.to_sql(GLOBAL_VARS.old_historical_quarters_table_name, con=engine,
-                                          if_exists='replace')
-
-        # empty latest historical nowcasts table
-        pd.DataFrame(columns=GLOBAL_VARS.gap_historical_df_column_names).set_index(GLOBAL_VARS.DATE_INDEX) \
-            .to_sql(con=engine, name=table_name, if_exists='replace')
-
-    historical_nowcasts_df = pd.read_sql(table_name, con=engine, index_col=GLOBAL_VARS.DATE_INDEX,
-                                         coerce_float=True)
-
     current_nowcast_period_str = str(current_nowcast_period)
 
-    historical_nowcasts_df.loc[date_utc] = \
-        [gap_df[GLOBAL_VARS.gap_df_column_names[1]][gap_df.index[-GLOBAL_VARS.number_of_nowcast_and_forecast_values]],
-         convert_to_year_quarter(current_nowcast_period)]
+    # ensure the old historical quarters list table exists (only on initial setup)
+    if not engine.has_table(GLOBAL_VARS.old_historical_quarters_table_name):
+        pd.DataFrame(columns=GLOBAL_VARS.old_historical_quarters_column_names) \
+            .to_sql(con=engine, name=GLOBAL_VARS.old_historical_quarters_table_name,
+                    if_exists='fail')
 
-    historical_nowcasts_df.to_sql(table_name, con=engine, if_exists='replace')
+    # Always ensure the current quarter-specific table name is recorded in the historical quarters list.
+    # Each quarter gets its own table named <table_name_prefix><quarter>.
+    new_table_name = table_name_prefix + str(current_nowcast_period)
 
+    # Ensure the new quarter table name is listed in the old_historical_quarters table
+    historical_quarters_df = pd.read_sql(GLOBAL_VARS.old_historical_quarters_table_name, index_col='index',
+                                         con=engine)
+    # add the new table name if not already present
+    if new_table_name and new_table_name not in historical_quarters_df.values:
+        next_index = (historical_quarters_df.index.max() + 1) if not historical_quarters_df.empty else 0
+        historical_quarters_df.loc[next_index] = (
+            dict(zip(GLOBAL_VARS.old_historical_quarters_column_names, [new_table_name]))
+        )
+        historical_quarters_df.to_sql(GLOBAL_VARS.old_historical_quarters_table_name, con=engine,
+                                      if_exists='replace')
+
+    # Target table for the current quarter (each quarter has its own table)
+    target_table_name = table_name_prefix + current_nowcast_period_str
+
+    # Read existing quarter table if present, otherwise create an empty one
+    if engine.has_table(target_table_name):
+        historical_nowcasts_df = pd.read_sql(target_table_name, con=engine, index_col=GLOBAL_VARS.DATE_INDEX,
+                                             coerce_float=True)
+    else:
+        historical_nowcasts_df = pd.DataFrame(columns=GLOBAL_VARS.gap_historical_df_column_names).set_index(
+            GLOBAL_VARS.DATE_INDEX)
+
+    # append/update today's row
+    historical_nowcasts_df.loc[date_utc] = [
+        gap_df[GLOBAL_VARS.gap_df_column_names[1]][gap_df.index[-GLOBAL_VARS.number_of_nowcast_and_forecast_values]],
+        convert_to_year_quarter(current_nowcast_period)
+    ]
+
+    # write back the quarter-specific table
+    historical_nowcasts_df.to_sql(target_table_name, con=engine, if_exists='replace')
+
+    # update singleton to the current period
     update_singleton_update_time(engine, current_nowcast_period_str, singleton_table_name)

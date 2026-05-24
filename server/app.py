@@ -149,16 +149,6 @@ def serve_monthly_data_last4_months():
                       file_name="monthly_indicators_last_4_months")
 
 
-@app.route('/historical-data/gap/', methods=['GET'])
-@cross_origin()
-def serve_historical_gap_data():
-    return fetch_data(result_type=request.args.get("type"),
-                      table_name=GLOBAL_VARS.gap_historical_table_name,
-                      column_names=GLOBAL_VARS.gap_historical_df_column_names,
-                      singleton_table_name=GLOBAL_VARS.latest_historical_nowcast_singleton_table_name,
-                      file_name="current_quarter_historical_nowcasts")
-
-
 @app.route('/historical-data/available-quarters/', methods=['GET'])
 @cross_origin()
 def serve_historical_quarters_data():
@@ -169,15 +159,16 @@ def serve_historical_quarters_data():
                       file_name="historical_nowcasts_quarters")
 
 
-@app.route('/historical-data/previous-quarters/', methods=['GET'])
+@app.route('/historical-data/data-series/', methods=['GET'])
 @cross_origin()
 def serve_previous_quarter_historical_data():
+    year_quarter = request.args.get("yearquarter")
     return fetch_data(result_type=request.args.get("type"),
-                      table_name=GLOBAL_VARS.gap_historical_table_name + str(request.args.get("yearquarter")),
+                      table_name=GLOBAL_VARS.gap_historical_table_name_prefix + str(year_quarter),
                       column_names=GLOBAL_VARS.gap_historical_df_column_names,
                       singleton_table_name=GLOBAL_VARS.latest_historical_nowcast_singleton_table_name,
                       file_name="historical_nowcasts_" + convert_to_year_quarter(
-                          float(request.args.get("yearquarter"))))
+                          float(year_quarter)))
 
 
 @app.route('/gap-all-data/', methods=['GET'])

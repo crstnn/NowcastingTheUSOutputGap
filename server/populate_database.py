@@ -277,6 +277,7 @@ def scrape_data(engine):
     print("populated monthly spread DB table successfully")
     quarterly_df.to_sql(GLOBAL_VARS.quarterly_table_name, con=engine, if_exists='replace')
     print("populated quarterly DB table successfully")
+    write_recession_to_database(GLOBAL_VARS.recessions_table_name, engine)
 
     nowcast_base.update_singleton_update_time(engine, DATE_TODAY, GLOBAL_VARS.latest_data_update_singleton_table_name)
 
