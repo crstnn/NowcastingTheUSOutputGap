@@ -1,4 +1,3 @@
-URI = 'REMOVED'
 FRED_API_KEY = 'REMOVED'
 QUANDL_API_KEY = 'REMOVED'
 monthly_table_name = 'monthlyData'
