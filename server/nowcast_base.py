@@ -49,24 +49,20 @@ def update_historical_nowcast_results(engine, curr_utc_time_str, gap_df,
             .to_sql(con=engine, name=GLOBAL_VARS.old_historical_quarters_table_name,
                     if_exists='fail')
 
-    # Always ensure the current quarter-specific table name is recorded in the historical quarters list.
     # Each quarter gets its own table named <table_name_prefix><quarter>.
-    new_table_name = table_name_prefix + str(current_nowcast_period)
+    target_table_name = table_name_prefix + current_nowcast_period_str
 
     # Ensure the new quarter table name is listed in the old_historical_quarters table
     historical_quarters_df = pd.read_sql(GLOBAL_VARS.old_historical_quarters_table_name, index_col='index',
                                          con=engine)
     # add the new table name if not already present
-    if new_table_name and new_table_name not in historical_quarters_df.values:
+    if target_table_name and target_table_name not in historical_quarters_df.values:
         next_index = (historical_quarters_df.index.max() + 1) if not historical_quarters_df.empty else 0
         historical_quarters_df.loc[next_index] = (
-            dict(zip(GLOBAL_VARS.old_historical_quarters_column_names, [new_table_name]))
+            dict(zip(GLOBAL_VARS.old_historical_quarters_column_names, [target_table_name]))
         )
         historical_quarters_df.to_sql(GLOBAL_VARS.old_historical_quarters_table_name, con=engine,
                                       if_exists='replace')
-
-    # Target table for the current quarter (each quarter has its own table)
-    target_table_name = table_name_prefix + current_nowcast_period_str
 
     # Read existing quarter table if present, otherwise create an empty one
     if engine.has_table(target_table_name):
