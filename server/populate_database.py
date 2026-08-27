@@ -1,5 +1,6 @@
 import calendar
 import datetime
+import re
 from dataclasses import dataclass
 
 import pandas as pd
@@ -13,7 +14,7 @@ from db_utils import create_db_engine
 from df_utils import handle_df_nils, merge_dfs
 from utils import pack_month, increment_month_date
 
-DATE_TODAY = datetime.datetime.utcnow()
+DATE_TODAY = datetime.datetime.now(datetime.timezone.utc)
 
 FREQUENCY_M = 'm'
 FREQUENCY_Q = 'q'
@@ -47,8 +48,8 @@ class MonthlySpreadSeries:
 
 
 @dataclass
-class YCharts:
-    UMCSENT = "https://ycharts.com/indicators/us_consumer_sentiment_index"
+class TradingEconomics:
+    UMCSENT = "https://tradingeconomics.com/united-states/consumer-confidence"
 
 
 FRED_req_to_obs_dict = lambda o: o.json()['observations']
@@ -114,38 +115,93 @@ def process_S_AND_P_500():
     return get_sandp_by_year_month
 
 
+TRADING_ECONOMICS_HEADER_SETS = [
+    {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+        "Cache-Control": "no-cache",
+        "Pragma": "no-cache",
+        "Upgrade-Insecure-Requests": "1",
+    },
+    {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+        "Referer": "https://www.google.com/",
+        "Cache-Control": "no-cache",
+        "Pragma": "no-cache",
+        "Upgrade-Insecure-Requests": "1",
+    },
+]
+
+
+def _fetch_trading_economics_consumer_sentiment_html():
+    last_html = ''
+    for headers in TRADING_ECONOMICS_HEADER_SETS:
+        try:
+            response = requests.get(TradingEconomics.UMCSENT, headers=headers, timeout=30)
+            last_html = response.text
+            if 'data-id=' in last_html and 'id="actual"' in last_html:
+                return last_html
+        except:
+            pass
+    return last_html
+
+
+def _parse_trading_economics_consumer_sentiment_rows(html):
+    soup = BeautifulSoup(html, 'lxml')
+    data_table = soup.find('table', class_='table')
+    row_fragments = []
+
+    if data_table is not None:
+        row_fragments = [str(row) for row in data_table.find_all('tr') if row.get('data-id')]
+
+    if len(row_fragments) < 2:
+        row_fragments = re.findall(r'<tr[^>]*data-id="[^"]+"[^>]*>.*?</tr>', html, flags=re.S | re.I)
+
+    def _parse_row(row_html):
+        try:
+            row = BeautifulSoup(row_html, 'lxml').find('tr')
+            if row is None:
+                return None, None
+
+            cells = row.find_all('td')
+            if len(cells) < 5:
+                return None, None
+
+            date_text = cells[0].get_text(strip=True)
+            actual_cell = row.find('td', id='actual') or cells[4]
+            actual_text = actual_cell.get_text(strip=True).replace(',', '')
+            if not date_text or not actual_text:
+                return None, None
+
+            return datetime.datetime.strptime(date_text, '%Y-%m-%d').strftime('%Y-%m'), str(float(actual_text))
+        except:
+            return None, None
+
+    parsed_rows = []
+    for row_html in row_fragments[:2]:
+        parsed = _parse_row(row_html)
+        if parsed[0] is not None and parsed[1] is not None:
+            parsed_rows.append(parsed)
+
+    return parsed_rows
+
+
 def get_latest_consumer_sentiment_values():
-    # Web scraping the latest value of consumer sentiment
-    header = {
-        "User-Agent":  # to appear as normal user
-            "Monzilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/50.0.2661.75 Safari/537.36"
-    }
+    # Web scraping the latest value of consumer sentiment from TradingEconomics
     latest_consumer_sentiment_date = \
         latest_consumer_sentiment_value = \
         second_latest_consumer_sentiment_date = \
         second_latest_consumer_sentiment_value = None
     try:
-        consumer_sentiment_req = requests.get(YCharts.UMCSENT, headers=header).text
-        soup = BeautifulSoup(consumer_sentiment_req, 'lxml')
-        data_panel = soup.findAll('div', class_='panel panel-data')
-        for d in data_panel:
-            if 'Historical Data' in d.text:
-                data_table = d.find('table', class_='table').find_all('tr')
-                try:
-                    latest_consumer_sentiment_date = str(
-                        datetime.datetime.strptime(data_table[1].find('td').text, '%B %d, %Y'))[:7]
-                    latest_consumer_sentiment_value = str(float(data_table[1].find('td', class_='text-right').text))
-                except:
-                    latest_consumer_sentiment_date = latest_consumer_sentiment_value = None
-
-                try:
-                    second_latest_consumer_sentiment_date = str(
-                        datetime.datetime.strptime(data_table[2].find('td').text, '%B %d, %Y'))[:7]
-                    second_latest_consumer_sentiment_value = str(
-                        float(data_table[2].find('td', class_='text-right').text))
-                except:
-                    second_latest_consumer_sentiment_date = second_latest_consumer_sentiment_value = None
-                break
+        consumer_sentiment_html = _fetch_trading_economics_consumer_sentiment_html()
+        parsed_rows = _parse_trading_economics_consumer_sentiment_rows(consumer_sentiment_html)
+        if len(parsed_rows) > 0:
+            latest_consumer_sentiment_date, latest_consumer_sentiment_value = parsed_rows[0]
+        if len(parsed_rows) > 1:
+            second_latest_consumer_sentiment_date, second_latest_consumer_sentiment_value = parsed_rows[1]
     except:
         pass
     return {
