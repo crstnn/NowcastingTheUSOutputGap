@@ -168,8 +168,8 @@ async function graph(reqJSON) {
         line: {color: forecastColour}
     };
 
-    // drag-to-zoom (double-click to reset) on mouse devices; off on touch so swipes scroll the page
-    const canZoom = window.matchMedia('(pointer: fine)').matches;
+    // drag-to-zoom (double-click to reset) on wider screens; off on phones so swipes scroll the page
+    const canZoom = window.matchMedia('(pointer: fine), (min-width: 768px)').matches;
 
     const layout = {
         // small stylistic adjustments for mobile and desktop view
