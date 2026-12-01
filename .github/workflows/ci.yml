@@ -1,0 +1,48 @@
+name: CI
+
+# On pull requests, and on each release commit before it is deployed (release.yml).
+on:
+  pull_request:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: true
+
+concurrency:
+  group: ci-${{ inputs.ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python compiles
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - run: python -m py_compile *.py
+
+  model:
+    name: Model library loads on Heroku-24
+    runs-on: ubuntu-24.04
+    container:
+      image: heroku/heroku:24-build
+      options: --user root
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - name: Load the committed gap_calc.so as the app does
+        run: |
+          python3 -c "
+          import ctypes
+          lib = ctypes.CDLL('./c_code/dll/gap_calc/gap_calc.so')
+          lib.gap_calc
+          print('gap_calc.so loads and exports gap_calc')"

@@ -1,0 +1,2 @@
+# Run on Linux (GitHub Actions); must keep LF line endings even when edited on Windows
+scripts/release.sh text eol=lf
