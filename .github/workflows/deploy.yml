@@ -44,6 +44,15 @@ jobs:
         with:
           ref: v${{ inputs.version }}
           fetch-depth: 0  # Heroku refuses pushes from a shallow clone
+      - name: Stamp the version into the app
+        # A commit on this runner only, never pushed to GitHub: /version reads VERSION.
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          printf '%s\n' "$VERSION" > VERSION
+          git add -f VERSION
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com \
+            commit -q -m "chore(release): $VERSION"
       - name: Push to Heroku
         env:
           HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}

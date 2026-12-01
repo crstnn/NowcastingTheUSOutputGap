@@ -2,13 +2,11 @@ name: Release
 
 # Every push to main (a merged pull request):
 # 1. release: scripts/release.sh works out the next version from the conventional
-#    commits since the last tag and, if anything is releasable, pushes ONE
-#    "chore(release): <version>" commit to main plus the tag v<version>.
+#    commits since the last tag and, if anything is releasable, tags the merged
+#    commit v<version> and publishes a GitHub release. Nothing is pushed to main.
 # 2. check: runs CI (ci.yml) on that tag.
 # 3. deploy: pushes that tag to Heroku, then checks /version answers <version>.
-# So what reaches Heroku is always the release commit, checked as it is.
-# The release commit is pushed with the workflow token, which never starts
-# another workflow run, so this cannot loop.
+# So what reaches Heroku is always the tagged commit, checked as it is.
 on:
   push:
     branches: [main]
@@ -22,10 +20,9 @@ permissions:
 
 jobs:
   release:
-    if: ${{ !startsWith(github.event.head_commit.message, 'chore(release):') }}
     runs-on: ubuntu-24.04
     permissions:
-      contents: write  # the release commit, tag and GitHub release
+      contents: write  # the tag and GitHub release
     outputs:
       version: ${{ steps.release.outputs.version }}
     steps:

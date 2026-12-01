@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Release main if anything releasable was merged since the last tag: bump
-# VERSION in ONE "chore(release): <version>" commit, tag it v<version>, push
-# both, and publish a GitHub release with the notes (no changelog file). Run by
+# Release main if anything releasable was merged since the last tag: tag the
+# merged commit v<version>, push the tag, and publish a GitHub release with the
+# notes. Tag only: no release commit, no changelog file; the deploy writes the
+# version into the app (deploy.yml). Run by
 # .github/workflows/release.yml on every push to main; that workflow then checks
 # and deploys the tagged commit to Heroku.
 #
@@ -66,9 +67,8 @@ if ! $DRY_RUN; then
 fi
 
 last_tag="$(git tag --list 'v[0-9]*' --sort=-v:refname --merged HEAD | head -n1)"
-current="$(tr -d '[:space:]' < VERSION)"
 if [[ -z "$last_tag" ]]; then
-  version="$current"  # first release: ship the version already in the file
+  version="1.0.0"  # first release
   echo "First release: $version"
 else
   level="$(git log --format='%B%x00' "$last_tag..HEAD" | bump_level)"
@@ -87,12 +87,8 @@ if $DRY_RUN; then
   exit 0
 fi
 
-printf '%s\n' "$version" > VERSION
-git add VERSION
-git commit --quiet --allow-empty -m "chore(release): $version"  # first release: VERSION may not change
 git tag "$tag"
-# Atomic: the commit and the tag land together, or neither does.
-git push --atomic origin HEAD:main "$tag"
+git push origin "$tag"
 
 notes_file="$(mktemp)"
 printf '%s\n' "$notes" > "$notes_file"

@@ -17,13 +17,14 @@ Merging a pull request into `main` releases and deploys it. Nobody runs
    | any `fix:`, `perf:`, `refactor:`, `build:` | patch | 1.4.2 → 1.4.3 |
    | only `docs:`, `test:`, `ci:`, `chore:`, `style:` | none: nothing is released or deployed | |
 
-   If something is releasable, it pushes one commit `chore(release): <version>`
-   (updating `VERSION`), the tag `v<version>`, and a GitHub release whose
-   notes list the changes.
+   If something is releasable, it tags the merged commit `v<version>` and
+   publishes a GitHub release whose notes list the changes. Nothing is
+   committed to `main`: the version lives only in the tag.
 2. **Check.** CI (`ci.yml`) runs on that tag: the Python compiles and the model
    library `gap_calc.so` loads in Heroku's own build image.
-3. **Deploy** (`deploy.yml`). The tag is pushed to Heroku, which builds it as
-   usual. The workflow then waits for `/version` to report the new version.
+3. **Deploy** (`deploy.yml`). The tag is pushed to Heroku, with the version
+   written into a `VERSION` file (on the runner only), which `/version`
+   reports. The workflow then waits for `/version` to show the new version.
 
 If any step fails, nothing further happens and Heroku keeps the running version.
 The fix is a new pull request, which makes the next version.
@@ -47,5 +48,8 @@ is the commit message, so it decides the bump.
 - Repository secret `HEROKU_API_KEY`: a long-lived Heroku token, from
   `heroku authorizations:create -d "GitHub Actions deploy"`. Add it under
   Settings > Secrets and variables > Actions.
+- Ruleset "main: pull requests only" on `main`: changes need a pull request
+  with CI and commitlint passing; force pushes and deletion are blocked. Releases
+  only push tags, so nothing needs to bypass it.
 - Turn off Heroku's own "Automatic deploys" from GitHub, if it is on, so that
   only release commits are deployed.

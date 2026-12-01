@@ -2,3 +2,5 @@
 venv/
 __pycache__/
 .env
+# Written by the deploy only (deploy.yml)
+VERSION

@@ -11,7 +11,9 @@ import GLOBAL_VARS
 from db_utils import create_db_engine
 from utils import convert_to_year_quarter
 
-APP_VERSION = (Path(__file__).parent / 'VERSION').read_text().strip()
+# Written by the deploy (deploy.yml); absent when running locally
+_version_file = Path(__file__).parent / 'VERSION'
+APP_VERSION = _version_file.read_text().strip() if _version_file.exists() else 'dev'
 
 app = flask.Flask(__name__)
 cors = CORS(app)
