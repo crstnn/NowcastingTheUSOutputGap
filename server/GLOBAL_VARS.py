@@ -1,5 +1,4 @@
 FRED_API_KEY = 'REMOVED'
-QUANDL_API_KEY = 'REMOVED'
 monthly_table_name = 'monthlyData'
 monthly_spread_table_name = 'monthlySpreadData'
 quarterly_table_name = 'quarterlyData'
