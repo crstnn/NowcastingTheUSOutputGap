@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import dicttoxml
 import flask
 import pandas as pd
@@ -8,6 +10,8 @@ from sqlalchemy.pool import QueuePool
 import GLOBAL_VARS
 from db_utils import create_db_engine
 from utils import convert_to_year_quarter
+
+APP_VERSION = (Path(__file__).parent / 'VERSION').read_text().strip()
 
 app = flask.Flask(__name__)
 cors = CORS(app)
@@ -23,6 +27,11 @@ engine = create_db_engine(pool_size=2,
 @app.route('/health-check', methods=['GET'])
 def heath_check():
     return 'alive'
+
+
+@app.route('/version', methods=['GET'])
+def version():
+    return jsonify({'version': APP_VERSION})
 
 
 def fetch_data_frame_from_database(tableName, isGenericIndex=False):
