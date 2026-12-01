@@ -18,8 +18,8 @@ Merging a pull request into `main` releases and deploys it. Nobody runs
    | only `docs:`, `test:`, `ci:`, `chore:`, `style:` | none: nothing is released or deployed | |
 
    If something is releasable, it pushes one commit `chore(release): <version>`
-   (updating `VERSION` and `CHANGELOG.md`), the tag `v<version>`, and a GitHub
-   release with the notes.
+   (updating `VERSION`), the tag `v<version>`, and a GitHub release whose
+   notes list the changes.
 2. **Check.** CI (`ci.yml`) runs on that tag: the Python compiles and the model
    library `gap_calc.so` loads in Heroku's own build image.
 3. **Deploy** (`deploy.yml`). The tag is pushed to Heroku, which builds it as

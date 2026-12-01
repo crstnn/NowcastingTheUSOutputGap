@@ -1,4 +1,4 @@
-# git-cliff config for CHANGELOG.md and GitHub release notes (see scripts/release.sh).
+# git-cliff config for the GitHub release notes (see scripts/release.sh).
 
 [changelog]
 header = "# Changelog\n"

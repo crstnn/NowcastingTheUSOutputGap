@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Release main if anything releasable was merged since the last tag: bump
-# VERSION, prepend CHANGELOG.md, make ONE "chore(release): <version>" commit,
-# tag it v<version>, push both, and publish a GitHub release. Run by
+# VERSION in ONE "chore(release): <version>" commit, tag it v<version>, push
+# both, and publish a GitHub release with the notes (no changelog file). Run by
 # .github/workflows/release.yml on every push to main; that workflow then checks
 # and deploys the tagged commit to Heroku.
 #
@@ -88,11 +88,8 @@ if $DRY_RUN; then
 fi
 
 printf '%s\n' "$version" > VERSION
-{ echo "# Changelog"; echo; echo "$notes"
-  [[ -f CHANGELOG.md ]] && tail -n +2 CHANGELOG.md; } > CHANGELOG.md.new
-mv CHANGELOG.md.new CHANGELOG.md
-git add VERSION CHANGELOG.md
-git commit --quiet -m "chore(release): $version"
+git add VERSION
+git commit --quiet --allow-empty -m "chore(release): $version"  # first release: VERSION may not change
 git tag "$tag"
 # Atomic: the commit and the tag land together, or neither does.
 git push --atomic origin HEAD:main "$tag"
