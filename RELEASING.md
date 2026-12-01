@@ -20,11 +20,10 @@ Merging a pull request into `main` releases and deploys it. Nobody runs
    If something is releasable, it pushes one commit `chore(release): <version>`
    (updating `VERSION` and `CHANGELOG.md`), the tag `v<version>`, and a GitHub
    release with the notes.
-2. **Check.** The model C at that tag is built and compared with MATLAB
-   (`model-check.yml`).
-3. **Deploy** (`deploy.yml`). The tag is pushed to Heroku. Heroku builds it,
-   compiling and checking the model again in `bin/post_compile`. The workflow
-   then waits for `/version` to report the new version.
+2. **Check.** CI (`ci.yml`) runs on that tag: the Python compiles and the model
+   library `gap_calc.so` loads in Heroku's own build image.
+3. **Deploy** (`deploy.yml`). The tag is pushed to Heroku, which builds it as
+   usual. The workflow then waits for `/version` to report the new version.
 
 If any step fails, nothing further happens and Heroku keeps the running version.
 The fix is a new pull request, which makes the next version.
