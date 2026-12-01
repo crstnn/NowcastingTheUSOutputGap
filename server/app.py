@@ -27,7 +27,7 @@ engine = create_db_engine(pool_size=2,
 
 
 @app.route('/health-check', methods=['GET'])
-def heath_check():
+def health_check():
     return 'alive'
 
 
