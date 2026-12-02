@@ -412,6 +412,21 @@ for (let idx = 0; idx < dataCollapsible.length; idx++) {
     })(idx);
 }
 
+// Keep open sections sized to their content as tables load or the window is resized.
+if ("ResizeObserver" in window) {
+    const sectionResizeObserver = new ResizeObserver(function (entries) {
+        const sections = new Set(entries.map(function (entry) { return entry.target.parentElement; }));
+        sections.forEach(function (content) {
+            if (content.style.maxHeight) content.style.maxHeight = content.scrollHeight + "px";
+        });
+    });
+    Array.prototype.forEach.call(document.getElementsByClassName("content"), function (content) {
+        Array.prototype.forEach.call(content.children, function (child) {
+            sectionResizeObserver.observe(child);
+        });
+    });
+}
+
 
 function round(value) {
     function countDecimals(val) {
