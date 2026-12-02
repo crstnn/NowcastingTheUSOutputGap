@@ -15,7 +15,7 @@ The website itself is in [crstnn/NowcastingTheUSOutputGap](https://github.com/cr
 | `matlab-codegen/` | Turns the model into C with MATLAB Coder (`update_model`) |
 | `c_code/` | The generated C, its Makefile and the test that compares it with MATLAB |
 | `bin/post_compile` | Run by Heroku on each deploy: compiles and checks the model |
-| `scripts/` | Command-line helpers (code generation, release, source hash check) |
+| `scripts/` | Command-line helpers: code generation, deploying by hand, release, source hash check |
 | `docs/` | How-to guides |
 | `.github/workflows/` | CI, releases and deploys |
 

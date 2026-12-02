@@ -41,7 +41,12 @@ This happens by itself after the merge:
 4. The version that's live is at https://nowcasting-the-us-output-gap.herokuapp.com/version
 5. The nowcast keeps running at its usual scheduled times.
 
-To redeploy or roll back: on GitHub go to Actions, then "Deploy (Heroku)", then "Run workflow", and enter a released version such as `1.0.1`.
+To redeploy or roll back to a released version such as `1.0.1`:
+
+- from your computer: `python scripts/deploy.py 1.0.1` (needs `heroku login`), or add `--github` to run it through GitHub instead
+- or on GitHub: Actions, then "Deploy (Heroku)", then "Run workflow"
+
+Heroku compiles and checks the model whichever way you deploy, so you don't need MATLAB or a compiler for this.
 
 ## Other commands
 

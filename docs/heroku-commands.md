@@ -23,4 +23,7 @@ heroku pg:backups:capture
 heroku pg:backups
 ```
 
-Deploys are no longer done with `git push heroku main`. Merging a pull request releases and deploys automatically, see [RELEASING.md](../RELEASING.md).
+Merging a pull request releases and deploys automatically, see [RELEASING.md](../RELEASING.md).
+To deploy or roll back by hand, use `python scripts/deploy.py <version>` rather than
+`git push heroku main`: it deploys a released version with its version number, so
+`/version` stays correct.
