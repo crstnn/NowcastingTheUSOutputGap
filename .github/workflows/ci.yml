@@ -30,19 +30,21 @@ jobs:
       - run: python -m py_compile *.py
 
   model:
-    name: Model library loads on Heroku-24
+    name: Model C matches MATLAB on Heroku-24
+    # Builds the generated C in Heroku's own build image, as bin/post_compile
+    # does, and compares it with MATLAB's saved answers.
     runs-on: ubuntu-24.04
     container:
       image: heroku/heroku:24-build
       options: --user root
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref || github.ref }}
-      - name: Load the committed gap_calc.so as the app does
-        run: |
-          python3 -c "
-          import ctypes
-          lib = ctypes.CDLL('./c_code/dll/gap_calc/gap_calc.so')
-          lib.gap_calc
-          print('gap_calc.so loads and exports gap_calc')"
+      - name: Generated C is up to date with the MATLAB code
+        run: python3 scripts/source_hash.py
+      - name: Build gap_calc.so
+        run: make -C c_code
+      - name: Compare with MATLAB
+        run: python3 c_code/test/check_gap_calc.py c_code/gap_calc.so

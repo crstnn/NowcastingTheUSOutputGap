@@ -2,5 +2,11 @@
 venv/
 __pycache__/
 .env
+
 # Written by the deploy only (deploy.yml)
 VERSION
+
+# MATLAB Coder build output (only c_code/generated is committed)
+build/
+c_code/gap_calc.so
+c_code/gap_calc.dll
