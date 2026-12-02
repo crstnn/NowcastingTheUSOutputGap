@@ -1,6 +1,6 @@
 # How to run the MATLAB code to update the database/website via a homemade Python package
 
-> Deprecated: the site no longer uses the MATLAB Python package. For the current process see [StepsForUpdatingBackendCode.md](StepsForUpdatingBackendCode.md). Kept for reference only.
+> Deprecated: the site no longer uses the MATLAB Python package. For the current process see [updating-backend-code.md](updating-backend-code.md). Kept for reference only.
 
 ### Skip to step 7 if steps 1-6 have already been done
 

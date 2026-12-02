@@ -1,8 +1,0 @@
-heroku pg:psql
-\d
-SELECT * FROM "TABLENAME";
-
-
-git push heroku main
-
-heroku run python doNowcast_Cinterface_.py

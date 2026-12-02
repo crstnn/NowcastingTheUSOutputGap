@@ -1,7 +1,0 @@
-The C build no longer uses the Linux VM. See matlab-codegen/README.md.
-
-In short:
-  MATLAB (any OS):  cd matlab-codegen; update_model
-  Deploy:           merge to main (see RELEASING.md); Heroku's build runs
-                    bin/post_compile: `make -C c_code`, then checks the result
-  Local Windows:    make -C c_code dll   (MinGW gcc)

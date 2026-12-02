@@ -2,7 +2,7 @@
 
 The site runs the MATLAB model as C code. You generate the C in MATLAB and commit it. Heroku compiles it when the site deploys, so you don't need a virtual machine and you don't push to Heroku yourself.
 
-There's more detail in `matlab-codegen/README.md` and `RELEASING.md`.
+There's more detail in [matlab-codegen/README.md](../matlab-codegen/README.md) and [RELEASING.md](../RELEASING.md).
 
 ## What you need
 
