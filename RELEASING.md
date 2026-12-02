@@ -41,12 +41,11 @@ is the commit message, so it decides the bump.
 
 - Preview the next release locally (needs `git-cliff`, e.g. `pip install git-cliff`):
   `bash scripts/release.sh --dry-run`
-- Redeploy or roll back to a released version, e.g. `1.0.1`, any of these ways:
+- Redeploy or roll back to a released version, e.g. `1.0.1`, either way:
   - from your computer, straight to Heroku (needs `heroku login`): `python scripts/deploy.py 1.0.1`
-  - from your computer, through GitHub (needs `gh`): `python scripts/deploy.py 1.0.1 --github`
   - on GitHub: **Actions > Deploy (Heroku) > Run workflow**
 
-  All three push the same tagged code with the version written in, and Heroku compiles and checks
+  Both run the same script (`scripts/deploy.py`) on the same tagged code with the version written in, and Heroku compiles and checks
   the model either way. Only released versions can be deployed; `--dry-run` shows what would happen.
 - Which version is live: `https://nowcasting-the-us-output-gap.herokuapp.com/version`
 

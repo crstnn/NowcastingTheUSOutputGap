@@ -44,7 +44,6 @@ from the repository folder and start MATLAB for you.
 | `update_model` | `python scripts/codegen.py` | Everything after editing the model (see below) |
 | `build_codegen` | `python scripts/codegen.py --only-c` | Only regenerates `c_code/generated`, showing Coder's full output |
 | `build_codegen('mex')` | | Only builds the MEX in `build/`, to try the compiled model in MATLAB |
-| `make_test_fixture` | | Reruns the model and always saves its answers to `c_code/test` |
 | | `python scripts/codegen.py --test` | Checks `c_code/generated` is up to date, compiles it with gcc and compares it with the saved answers, as CI does. No MATLAB needed, but needs gcc and make |
 
 `update_model` includes `build_codegen`. It runs:
@@ -77,7 +76,7 @@ another.
 |---|---|
 | `matlab-codegen/build_codegen.m` | The MATLAB Coder settings (replaces `gap_calc.prj`). |
 | `matlab-codegen/update_model.m` | The one command above. |
-| `matlab-codegen/load_test_inputs.m`, `make_test_fixture.m` | Read the test data; save MATLAB's answers. |
+| `matlab-codegen/load_test_inputs.m` | Reads the test data. |
 | `c_code/generated/` | Generated C. Same `.m` files always give the same bytes. |
 | `c_code/generated/SOURCE_HASH` | The `.m` files the C was made from, and their hash. CI (`scripts/source_hash.py`) fails if they change without `update_model` being run. Editing a file the model doesn't use, like `RUN_ME.m`, doesn't count. |
 | `c_code/Makefile` | `make` builds `gap_calc.so` (Linux), `make dll` builds `gap_calc.dll` (Windows). |

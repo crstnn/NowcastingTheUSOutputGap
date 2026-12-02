@@ -1,14 +1,16 @@
-"""Deploy a released version to Heroku from your own computer.
+"""Deploy a released version to Heroku. The one deploy script: run by hand, and by
+.github/workflows/deploy.yml after each release.
 
-    python scripts/deploy.py 1.0.3            push tag v1.0.3 to Heroku with git (needs `heroku login`)
-    python scripts/deploy.py 1.0.3 --github   start the "Deploy (Heroku)" workflow on GitHub instead (needs `gh`)
+    python scripts/deploy.py 1.0.3            deploy (or roll back to) v1.0.3
     python scripts/deploy.py 1.0.3 --dry-run  prepare everything but don't push
 
-Does what .github/workflows/deploy.yml does: checks out the tag, writes VERSION, and
-pushes it to Heroku, which compiles and checks the model (bin/post_compile). Then it
-waits for /version to report the version. Use it to roll back too. Only released
-versions (tags v<version>) can be deployed, so /version always names a real release.
-Your working folder is not touched. Only the standard library is used.
+Checks out the tag in a temporary folder (your working folder is not touched), writes
+VERSION and pushes it to Heroku, which compiles and checks the model (bin/post_compile).
+Then waits for /version to report the version. Only released versions (tags v<version>)
+can be deployed, so /version always names a real release.
+
+Heroku login: your own `heroku login` when run by hand; in GitHub Actions the
+HEROKU_API_KEY secret. Only the standard library is used.
 """
 import argparse
 import os
@@ -22,7 +24,6 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.environ.get('HEROKU_APP', 'nowcasting-the-us-output-gap')
-REPO = 'crstnn/NowcastingTheUSOutputGapBE'
 
 
 def git(*args, cwd=ROOT, capture=False):
@@ -57,34 +58,21 @@ def wait_for(version):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('version', help='released version, e.g. 1.0.3')
-    mode = ap.add_mutually_exclusive_group()
-    mode.add_argument('--github', action='store_true', help='run the Deploy workflow on GitHub instead')
-    mode.add_argument('--dry-run', action='store_true', help="prepare but don't push")
+    ap.add_argument('--dry-run', action='store_true', help="prepare but don't push")
     args = ap.parse_args()
     version = args.version.lstrip('v')
     if not re.fullmatch(r'\d+\.\d+\.\d+', version):
         sys.exit('Version must look like 1.2.3')
     tag = f'v{version}'
 
-    if args.github:
-        if not shutil.which('gh'):
-            sys.exit('Needs the GitHub CLI (gh), logged in with `gh auth login`.')
-        subprocess.run(['gh', 'workflow', 'run', 'deploy.yml', '--repo', REPO, '-f', f'version={version}'], check=True)
-        time.sleep(5)  # let GitHub register the run
-        run_id = subprocess.run(['gh', 'run', 'list', '--repo', REPO, '--workflow', 'deploy.yml', '--event',
-                                 'workflow_dispatch', '--limit', '1', '--json', 'databaseId', '-q', '.[0].databaseId'],
-                                capture_output=True, text=True, check=True).stdout.strip()
-        print(f'Started on GitHub: https://github.com/{REPO}/actions/runs/{run_id}')
-        # Wait for the run itself: /version alone can't tell a redeploy of the live version apart
-        if subprocess.run(['gh', 'run', 'watch', run_id, '--repo', REPO, '--exit-status']).returncode != 0:
-            print('The deploy workflow failed; the site is still on the previous version.', file=sys.stderr)
-            return 1
-        return wait_for(version)
-
     git('fetch', '--quiet', '--tags', 'origin')
     if not git('tag', '--list', tag, capture=True):
         sys.exit(f'No release {tag}. Released versions: '
                  + ' '.join(git('tag', '--list', 'v*', '--sort=-v:refname', capture=True).split()[:5]))
+
+    url = f'https://git.heroku.com/{APP}.git'
+    key = os.environ.get('HEROKU_API_KEY')
+    target = url.replace('https://', f'https://heroku:{key}@') if key else url  # never printed
 
     work = tempfile.mkdtemp(prefix='deploy-')
     try:
@@ -94,11 +82,11 @@ def main():
         git('add', '-f', 'VERSION', cwd=work)
         git('-c', 'user.name=deploy', '-c', 'user.email=deploy@localhost',
             'commit', '--quiet', '-m', f'chore(release): {version}', cwd=work)
-        target = f'https://git.heroku.com/{APP}.git'
         if args.dry_run:
-            print(f'Dry run: would push {tag} (+ VERSION {version}) to {target}')
+            print(f'Dry run: would push {tag} (+ VERSION {version}) to {url}')
             return 0
-        print(f'Pushing {tag} to Heroku; the build log follows (compiling and checking the model)...')
+        print(f'Pushing {tag} to {url}; the Heroku build log follows (compiling and checking the model)...',
+              flush=True)
         # --force so that rolling back to an older version is accepted too
         if subprocess.run(['git', 'push', '--force', target, 'HEAD:refs/heads/main'], cwd=work).returncode != 0:
             sys.exit('Push to Heroku failed. Are you logged in (`heroku login`)? '

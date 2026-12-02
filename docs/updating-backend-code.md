@@ -43,7 +43,7 @@ This happens by itself after the merge:
 
 To redeploy or roll back to a released version such as `1.0.1`:
 
-- from your computer: `python scripts/deploy.py 1.0.1` (needs `heroku login`), or add `--github` to run it through GitHub instead
+- from your computer: `python scripts/deploy.py 1.0.1` (needs `heroku login`)
 - or on GitHub: Actions, then "Deploy (Heroku)", then "Run workflow"
 
 Heroku compiles and checks the model whichever way you deploy, so you don't need MATLAB or a compiler for this.
@@ -51,7 +51,6 @@ Heroku compiles and checks the model whichever way you deploy, so you don't need
 ## Other commands
 
 - `build_codegen` in MATLAB (from `matlab-codegen`), or `python scripts/codegen.py --only-c`: regenerate just the C, with Coder's full output. Useful when `update_model` says generation failed.
-- `make_test_fixture` in MATLAB: rerun the model and save its answers as the new reference.
 - `python scripts/codegen.py --test`: compile the C with gcc and compare it with the saved MATLAB answers. Doesn't need MATLAB, but needs gcc and make.
 
 ## bnfiltering

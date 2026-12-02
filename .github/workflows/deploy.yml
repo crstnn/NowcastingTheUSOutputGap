@@ -2,6 +2,7 @@ name: Deploy (Heroku)
 
 # Called by release.yml after CI passes on the release commit.
 # Run by hand to redeploy or roll back: Actions > Deploy (Heroku) > Run workflow.
+# The work is done by scripts/deploy.py, the same script you can run on your own computer.
 # Needs the repository secret HEROKU_API_KEY (see RELEASING.md).
 on:
   workflow_call:
@@ -24,52 +25,20 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  HEROKU_APP: nowcasting-the-us-output-gap
-
 jobs:
   deploy:
     runs-on: ubuntu-24.04
     environment: production
     timeout-minutes: 30
     steps:
-      - name: Check the version and secret
-        env:
-          VERSION: ${{ inputs.version }}
-          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
-        run: |
-          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Version must look like 1.2.3"; exit 1; }
-          [[ -n "$HEROKU_API_KEY" ]] || { echo "::error::Repository secret HEROKU_API_KEY is not set (see RELEASING.md)."; exit 1; }
       - uses: actions/checkout@v4
         with:
-          ref: v${{ inputs.version }}
-          fetch-depth: 0  # Heroku refuses pushes from a shallow clone
-      - name: Stamp the version into the app
-        # A commit on this runner only, never pushed to GitHub: /version reads VERSION.
+          fetch-depth: 0  # all tags, and Heroku refuses pushes from a shallow clone
+      - name: Deploy with scripts/deploy.py
         env:
           VERSION: ${{ inputs.version }}
-        run: |
-          printf '%s\n' "$VERSION" > VERSION
-          git add -f VERSION
-          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com \
-            commit -q -m "chore(release): $VERSION"
-      - name: Push to Heroku
-        env:
           HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
-        # --force so that a rollback to an older version is accepted too
-        run: git push --force "https://heroku:${HEROKU_API_KEY}@git.heroku.com/${HEROKU_APP}.git" HEAD:refs/heads/main
-      - name: Smoke test
-        env:
-          VERSION: ${{ inputs.version }}
         run: |
-          url="https://${HEROKU_APP}.herokuapp.com"
-          for i in $(seq 30); do
-            got="$(curl -fsS "$url/version" || true)"
-            if grep -qF "\"version\":\"$VERSION\"" <<< "${got// /}"; then
-              echo "Deployed $VERSION to $url" >> "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
-            sleep 10
-          done
-          echo "::error::$url/version did not report $VERSION (last answer: ${got:-none})"
-          exit 1
+          [[ -n "$HEROKU_API_KEY" ]] || { echo "::error::Repository secret HEROKU_API_KEY is not set (see RELEASING.md)."; exit 1; }
+          python3 scripts/deploy.py "$VERSION"
+          echo "Deployed $VERSION" >> "$GITHUB_STEP_SUMMARY"
