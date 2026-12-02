@@ -7,7 +7,7 @@ function make_test_fixture()
     here = fileparts(mfilename('fullpath'));
     root = fileparts(here);
     addpath(fullfile(root, 'MATLAB_code_v2'));
-    addpath(fullfile(root, 'build'));
+    if isfolder(fullfile(root, 'build')), addpath(fullfile(root, 'build')); end  % MEX, if built
 
     in = load_test_inputs();
     fprintf('Inputs: %d quarterly rows, %d monthly rows, %d spread rows\n', ...

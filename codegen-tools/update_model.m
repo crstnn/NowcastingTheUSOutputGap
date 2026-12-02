@@ -16,7 +16,9 @@ function update_model()
     root = fileparts(here);
     expectedFile = fullfile(root, 'c_code', 'test', 'expected_gap.csv');
     addpath(fullfile(root, 'MATLAB_code_v2'));
-    addpath(fullfile(root, 'build'));
+    buildDir = fullfile(root, 'build');
+    if ~isfolder(buildDir), mkdir(buildDir); end  % on a fresh clone; addpath skips missing folders
+    addpath(buildDir);
 
     if ~license('test', 'MATLAB_Coder') || exist('codegen', 'file') == 0
         error(['MATLAB Coder is not available. You can still run the model in MATLAB, ' ...
