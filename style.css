@@ -440,6 +440,10 @@ tr.rowBorder td {
         justify-self: center;
     }
 
+    .footerMeta .feature {
+        font-size: 0.75rem;
+    }
+
     main {
         padding: 16px 12px 0;
     }
