@@ -1,6 +1,7 @@
 import calendar
 import datetime
 import re
+import time
 from dataclasses import dataclass
 
 import pandas as pd
@@ -21,6 +22,8 @@ FREQUENCY_Q = 'q'
 OBSERVATION_START = "1967-01-01"
 FRED_OB_LIMIT = 100000
 FRED_OB_ORD = 'asc'
+REQUEST_TIMEOUT_S = 60
+REQUEST_RETRIES = 3
 
 
 @dataclass
@@ -70,13 +73,37 @@ def FREDAPIGET(series_id, api_key, frequency, limit=FRED_OB_LIMIT, sort_order=FR
     }
     fred_api_base_url = 'https://api.stlouisfed.org/fred/series/observations'
 
-    req = requests.get(fred_api_base_url, params=parameters)
-    return req
+    return get_json_with_retries(fred_api_base_url, 'FRED ' + series_id, params=parameters,
+                                 is_complete=lambda body: 'observations' in body)
 
 
 def NBERAPIGET():
-    req = requests.get("https://data.nber.org/data/cycles/business_cycle_dates.json")
-    return req
+    return get_json_with_retries("https://data.nber.org/data/cycles/business_cycle_dates.json", 'NBER')
+
+
+def get_json_with_retries(url, name, params=None, is_complete=lambda body: True):
+    """GET a JSON API, retrying with backoff when it times out, is rate limited, has a server
+    error or sends back something that isn't the expected JSON. Other client errors (e.g. a bad
+    API key) fail at once. Errors never include the URL, as it can hold an API key."""
+    problem = None
+    for attempt in range(1, REQUEST_RETRIES + 2):
+        if attempt > 1:
+            print(f"{name}: attempt {attempt - 1} failed ({problem}), retrying")
+            time.sleep(2 ** attempt)  # 4, 8, 16s
+        try:
+            req = requests.get(url, params=params, timeout=REQUEST_TIMEOUT_S)
+        except requests.RequestException as e:
+            problem = type(e).__name__
+            continue
+        if 400 <= req.status_code < 500 and req.status_code != 429:
+            raise RuntimeError(f"{name}: HTTP {req.status_code}: {req.text[:200]}")
+        try:
+            if req.ok and is_complete(req.json()):
+                return req
+        except ValueError:  # not JSON
+            pass
+        problem = f"HTTP {req.status_code}: {req.text[:200]!r}"
+    raise RuntimeError(f"{name}: no valid response after {REQUEST_RETRIES} retries, last was {problem}")
 
 
 def process_consumer_sentiment(historical_values_req, latest_scraped_values_dict):
