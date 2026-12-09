@@ -78,8 +78,15 @@ def FREDAPIGET(series_id, api_key, frequency, limit=FRED_OB_LIMIT, sort_order=FR
     }
     fred_api_base_url = 'https://api.stlouisfed.org/fred/series/observations'
 
-    return get_json_with_retries(fred_api_base_url, 'FRED ' + series_id, params=parameters,
-                                 is_complete=lambda body: 'observations' in body)
+    req = get_json_with_retries(fred_api_base_url, 'FRED ' + series_id, params=parameters,
+                                is_complete=lambda body: 'observations' in body)
+
+    # Every series is lined up month by month from obs_start, so one that starts later would shift
+    observations = req.json()['observations']
+    first_date = observations[0]['date'] if observations else None
+    if first_date != obs_start:
+        raise RuntimeError(f"FRED {series_id}: observations start at {first_date}, expected {obs_start}")
+    return req
 
 
 def get_json_with_retries(url, name, params=None, is_complete=lambda body: True):
@@ -125,10 +132,28 @@ def process_consumer_sentiment(historical_values_req, latest_scraped_values_dict
     return get_consumer_sentiment, len(d)
 
 
+def get_s_and_p_500_closes():
+    """Yahoo can rate limit or send back nothing, and an empty history would blank the stored
+    series, so retry with backoff and then fail rather than return partial data."""
+    problem = None
+    for attempt in range(1, REQUEST_RETRIES + 2):
+        if attempt > 1:
+            print(f"S&P 500: attempt {attempt - 1} failed ({problem}), retrying")
+            time.sleep(2 ** attempt)  # 4, 8, 16s
+        try:
+            history = yf.Ticker('^GSPC').history(period="max", timeout=REQUEST_TIMEOUT_S)
+            closes = history.get('Close', pd.Series(dtype=float)).dropna()
+        except Exception as e:  # yfinance raises its own errors as well as requests'
+            problem = type(e).__name__
+            continue
+        if not closes.empty and str(closes.index.min())[:10] <= GLOBAL_VARS.OBSERVATION_START:
+            return closes
+        problem = 'no data' if closes.empty else f'history only from {str(closes.index.min())[:10]}'
+    raise RuntimeError(f"S&P 500: no complete history from Yahoo after {REQUEST_RETRIES} retries, last was {problem}")
+
+
 def process_S_AND_P_500():
-    s_and_p = yf.Ticker('^GSPC')
-    s_data = s_and_p.history(period="max")
-    s_data = s_data.Close
+    s_data = get_s_and_p_500_closes()
 
     def get_sandp_by_year_month(obs_date):
         if (obs_date == str(DATE_TODAY)[:7] and str(DATE_TODAY)[8:] != str(
