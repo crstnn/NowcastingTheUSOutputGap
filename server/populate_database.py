@@ -51,6 +51,11 @@ class MonthlySpreadSeries:
 
 
 @dataclass
+class RecessionSeries:
+    NBER_RECESSION_INDICATOR = 'USREC'  # FRED, 1 in each month of an NBER-dated recession
+
+
+@dataclass
 class TradingEconomics:
     UMCSENT = "https://tradingeconomics.com/united-states/consumer-confidence"
 
@@ -75,10 +80,6 @@ def FREDAPIGET(series_id, api_key, frequency, limit=FRED_OB_LIMIT, sort_order=FR
 
     return get_json_with_retries(fred_api_base_url, 'FRED ' + series_id, params=parameters,
                                  is_complete=lambda body: 'observations' in body)
-
-
-def NBERAPIGET():
-    return get_json_with_retries("https://data.nber.org/data/cycles/business_cycle_dates.json", 'NBER')
 
 
 def get_json_with_retries(url, name, params=None, is_complete=lambda body: True):
@@ -237,21 +238,33 @@ def get_latest_consumer_sentiment_values():
     }
 
 
-def process_recession(req):
-    recs = req.json()
-    retList = []
+def previous_month(date):
+    year, month = int(date[:4]), int(date[5:7])
+    year, month = (year - 1, 12) if month == 1 else (year, month - 1)
+    return f'{year}-{pack_month(month)}-01'
 
-    for rec in recs:
-        if rec["peak"] != "" and int(rec["peak"][:4]) >= int(GLOBAL_VARS.OBSERVATION_START[:4]):
-            if rec["trough"] == "":
-                rec["trough"] = None
-            retList.append([rec["peak"], rec["trough"]])
 
-    return retList
+def process_recession(observations):
+    """Turns USREC's monthly flags into [peak, trough] dates. USREC is 1 from the month after
+    the NBER peak through the trough, so a run of 1s starting in month m peaked in month m-1.
+    The trough is None while a recession is still ongoing."""
+    recessions, start, prev_date = [], None, None
+    for ob in observations:
+        if ob['value'] == '1' and start is None:
+            start = ob['date']
+        elif ob['value'] == '0' and start is not None:
+            recessions.append([previous_month(start), prev_date])
+            start = None
+        prev_date = ob['date']
+    if start is not None:
+        recessions.append([previous_month(start), None])
+
+    return [r for r in recessions if int(r[0][:4]) >= int(GLOBAL_VARS.OBSERVATION_START[:4])]
 
 
 def write_recession_to_database(tableName, engine):
-    NBER_recessions_observations = process_recession(NBERAPIGET())
+    usrec_req = FREDAPIGET(RecessionSeries.NBER_RECESSION_INDICATOR, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
+    NBER_recessions_observations = process_recession(FRED_req_to_obs_dict(usrec_req))
     recessions = []
     for _, obs in enumerate(NBER_recessions_observations):
         recessions.append(obs)
