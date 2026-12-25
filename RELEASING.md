@@ -68,6 +68,8 @@ is the commit message, so it decides the bump.
   only push tags, so nothing needs to bypass it.
 - Turn off Heroku's own "Automatic deploys" from GitHub, if it is on, so that
   only release commits are deployed.
+- Secret scanning and push protection (Settings > Advanced Security) are on, since the
+  repository is public. Keys still belong in Heroku config vars or `server/.env`, never in code.
 - GitHub Pages: Settings > Pages > Source is "GitHub Actions", with the custom domain
   `outputgapnow.com`.
 - The backend's history before December 2026 came from a private repository. It was
