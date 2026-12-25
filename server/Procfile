@@ -1,0 +1,1 @@
+web: gunicorn --preload --workers=5 --threads=4 app:app

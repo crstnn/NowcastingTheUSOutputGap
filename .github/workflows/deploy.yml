@@ -1,0 +1,44 @@
+name: Deploy (Heroku)
+
+# Called by release.yml after CI passes on the release commit.
+# Run by hand to redeploy or roll back: Actions > Deploy (Heroku) > Run workflow.
+# The work is done by scripts/deploy.py, the same script you can run on your own computer.
+# Needs the repository secret HEROKU_API_KEY (see RELEASING.md).
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Version to deploy (tag v<version>)
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to deploy or roll back to (tag v<version>), e.g. 1.2.3
+        type: string
+        required: true
+
+concurrency:
+  group: deploy-heroku
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # all tags, and Heroku refuses pushes from a shallow clone
+      - name: Deploy with scripts/deploy.py
+        env:
+          VERSION: ${{ inputs.version }}
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+        run: |
+          [[ -n "$HEROKU_API_KEY" ]] || { echo "::error::Repository secret HEROKU_API_KEY is not set (see RELEASING.md)."; exit 1; }
+          python3 scripts/deploy.py "$VERSION"
+          echo "Deployed $VERSION" >> "$GITHUB_STEP_SUMMARY"

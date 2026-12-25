@@ -1,0 +1,50 @@
+name: CI
+
+# On pull requests, and on each release commit before it is deployed (release.yml).
+on:
+  pull_request:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: true
+
+concurrency:
+  group: ci-${{ inputs.ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python compiles
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - run: python -m py_compile *.py
+
+  model:
+    name: Model C matches MATLAB on Heroku-24
+    # Builds the generated C in Heroku's own build image, as bin/post_compile
+    # does, and compares it with MATLAB's saved answers.
+    runs-on: ubuntu-24.04
+    container:
+      image: heroku/heroku:24-build
+      options: --user root
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - name: Generated C is up to date with the MATLAB code
+        run: python3 scripts/source_hash.py
+      - name: Build gap_calc.so
+        run: make -C c
+      - name: Compare with MATLAB
+        run: python3 c/test/check_gap_calc.py c/gap_calc.so
