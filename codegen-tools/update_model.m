@@ -1,11 +1,11 @@
 function update_model()
-%UPDATE_MODEL Run after editing the model in MATLAB_code_v2. One command:
+%UPDATE_MODEL Run after editing the model in matlab. One command:
 %
-%   >> cd matlab-codegen
+%   >> cd codegen-tools
 %   >> update_model
 %
 %   1. runs the edited model in MATLAB on the saved test data
-%   2. regenerates the C code in c_code/generated (needs MATLAB Coder)
+%   2. regenerates the C code in c/generated (needs MATLAB Coder)
 %   3. checks the generated code gives MATLAB's answers (needs a C compiler
 %      set up with "mex -setup C"; skipped with a warning if there is none)
 %   4. says whether results are THE SAME or CHANGED and what to commit
@@ -14,8 +14,8 @@ function update_model()
 
     here = fileparts(mfilename('fullpath'));
     root = fileparts(here);
-    expectedFile = fullfile(root, 'c_code', 'test', 'expected_gap.csv');
-    addpath(fullfile(root, 'MATLAB_code_v2'));
+    expectedFile = fullfile(root, 'c', 'test', 'expected_gap.csv');
+    addpath(fullfile(root, 'matlab'));
     buildDir = fullfile(root, 'build');
     if ~isfolder(buildDir), mkdir(buildDir); end  % on a fresh clone; addpath skips missing folders
     addpath(buildDir);
@@ -59,11 +59,11 @@ function update_model()
         fid = fopen(expectedFile, 'w');
         fprintf(fid, '%.17g\n', gap);
         fclose(fid);
-        fprintf('\nResults CHANGED. Saved the new answers to c_code/test/expected_gap.csv.\n');
+        fprintf('\nResults CHANGED. Saved the new answers to c/test/expected_gap.csv.\n');
     else
         fprintf('\nResults are THE SAME as before.\n');
     end
-    fprintf(['Commit these folders: MATLAB_code_v2, c_code/generated, c_code/test\n' ...
+    fprintf(['Commit these folders: matlab, c/generated, c/test\n' ...
              '(git shows only the files that actually changed).\n']);
 end
 
@@ -73,7 +73,7 @@ function tf = resultsChanged(ref, x)
 %   Expect differences around 1e-13 from rounding alone (MATLAB's maths
 %   library vs Coder's C loops), even when nothing in the model changed.
 
-    tol = 1e-9;   % same relative tolerance as c_code/test/check_gap_calc.py
+    tol = 1e-9;   % same relative tolerance as c/test/check_gap_calc.py
     ref = ref(:); x = x(:);
     if numel(ref) ~= numel(x) || any(isnan(ref) ~= isnan(x))
         tf = true;

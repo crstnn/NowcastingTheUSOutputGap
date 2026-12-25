@@ -2,7 +2,7 @@
 
 The site runs the MATLAB model as C code. You generate the C in MATLAB and commit it. Heroku compiles it when the site deploys, so you don't need a virtual machine and you don't push to Heroku yourself.
 
-There's more detail in [matlab-codegen/README.md](../matlab-codegen/README.md) and [RELEASING.md](../RELEASING.md).
+There's more detail in [codegen-tools/README.md](../codegen-tools/README.md) and [RELEASING.md](../RELEASING.md).
 
 ## What you need
 
@@ -12,18 +12,18 @@ There's more detail in [matlab-codegen/README.md](../matlab-codegen/README.md) a
 
 ## Updating the model
 
-1. Make a branch and edit the `.m` files in `MATLAB_code_v2`. Check the model still runs in MATLAB (`RUN_ME.m`).
+1. Make a branch and edit the `.m` files in `matlab`. Check the model still runs in MATLAB (`RUN_ME.m`).
 2. Regenerate the C code. Either in MATLAB:
    ```matlab
-   cd matlab-codegen
+   cd codegen-tools
    update_model
    ```
    or in a terminal from the repository folder:
    ```
    python scripts/codegen.py
    ```
-   It runs the model, writes the C to `c_code/generated`, checks the C gives the same answers as MATLAB, and finishes with THE SAME or CHANGED.
-3. Commit `MATLAB_code_v2`, `c_code/generated` and `c_code/test`, push, and open a pull request.
+   It runs the model, writes the C to `c/generated`, checks the C gives the same answers as MATLAB, and finishes with THE SAME or CHANGED.
+3. Commit `matlab`, `c/generated` and `c/test`, push, and open a pull request.
 4. The PR title sets the next version:
    - `fix(matlab): ...` or `build: ...` is a patch (1.0.1 to 1.0.2)
    - `feat(matlab): ...` is a minor version (1.0.2 to 1.1.0)
@@ -50,7 +50,7 @@ Heroku compiles and checks the model whichever way you deploy, so you don't need
 
 ## Other commands
 
-- `build_codegen` in MATLAB (from `matlab-codegen`), or `python scripts/codegen.py --only-c`: regenerate just the C, with Coder's full output. Useful when `update_model` says generation failed.
+- `build_codegen` in MATLAB (from `codegen-tools`), or `python scripts/codegen.py --only-c`: regenerate just the C, with Coder's full output. Useful when `update_model` says generation failed.
 - `python scripts/codegen.py --test`: compile the C with gcc and compare it with the saved MATLAB answers. Doesn't need MATLAB, but needs gcc and make.
 
 ## bnfiltering

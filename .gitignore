@@ -6,7 +6,7 @@ __pycache__/
 # Written by the deploy only (deploy.yml)
 VERSION
 
-# MATLAB Coder build output (only c_code/generated is committed)
+# MATLAB Coder build output (only c/generated is committed)
 build/
-c_code/gap_calc.so
-c_code/gap_calc.dll
+c/gap_calc.so
+c/gap_calc.dll

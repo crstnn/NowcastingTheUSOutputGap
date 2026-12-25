@@ -5,8 +5,8 @@
 # keeps running.
 set -euo pipefail
 
-echo "-----> Building c_code/gap_calc.so"
-make -C c_code
+echo "-----> Building c/gap_calc.so"
+make -C c
 
 echo "-----> Checking gap_calc.so against MATLAB"
-python c_code/test/check_gap_calc.py c_code/gap_calc.so
+python c/test/check_gap_calc.py c/gap_calc.so

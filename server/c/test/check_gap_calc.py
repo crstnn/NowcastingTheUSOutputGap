@@ -1,10 +1,10 @@
 """Run a compiled gap_calc library on the fixture CSVs and compare with MATLAB.
 
-    python c_code/test/check_gap_calc.py c_code/gap_calc.so [--tol 1e-9] [--save out.csv]
+    python c/test/check_gap_calc.py c/gap_calc.so [--tol 1e-9] [--save out.csv]
 
 Calls the library the same way do_nowcast_c_interface.py does (ctypes,
 emxArray inputs), using only the standard library. Exits 1 if any value
-differs from c_code/test/expected_gap.csv by more than --tol (relative).
+differs from c/test/expected_gap.csv by more than --tol (relative).
 """
 import argparse
 import csv

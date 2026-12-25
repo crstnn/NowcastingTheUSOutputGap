@@ -1,4 +1,4 @@
 # Run on Linux (Heroku build, GitHub Actions); must keep LF line endings even when edited on Windows
 bin/post_compile text eol=lf
-c_code/Makefile text eol=lf
+c/Makefile text eol=lf
 scripts/release.sh text eol=lf

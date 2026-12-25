@@ -1,7 +1,7 @@
 function build_codegen(target)
-%BUILD_CODEGEN Convert the model in MATLAB_code_v2 to C with MATLAB Coder.
+%BUILD_CODEGEN Convert the model in matlab to C with MATLAB Coder.
 %
-%   build_codegen         generates the Linux C source into c_code/generated
+%   build_codegen         generates the Linux C source into c/generated
 %   build_codegen('mex')  builds a MEX file in build/ (for checking against MATLAB)
 %   build_codegen('all')  does both
 %
@@ -9,15 +9,15 @@ function build_codegen(target)
 %   target (Heroku), so it is the same whichever machine generates it. The
 %   authors' .m files are only read, never changed.
 %
-%   Settings mirror MATLAB_code_v2/gap_calc.prj, which this script replaces.
+%   Settings mirror matlab/gap_calc.prj, which this script replaces.
 
     if nargin < 1, target = 'lib'; end
 
     here     = fileparts(mfilename('fullpath'));
     root     = fileparts(here);
-    modelDir = fullfile(root, 'MATLAB_code_v2');
+    modelDir = fullfile(root, 'matlab');
     buildDir = fullfile(root, 'build');
-    outDir   = fullfile(root, 'c_code', 'generated');
+    outDir   = fullfile(root, 'c', 'generated');
 
     % 12 column vectors of any length, as passed in by do_nowcast_c_interface.py:
     % GDPC1, FEDFUNDS, UMCSENT, U2RATE, CPIAUCSL, INDPRO, HOUST, SP500, BAA, AAA, DGS10, DGS1
@@ -67,7 +67,7 @@ end
 
 function writeSourceHash(root, modelDir, outDir)
 % Record which .m files the C was generated from, and a hash of them, in
-% c_code/generated/SOURCE_HASH. CI recomputes it (scripts/source_hash.py) to
+% c/generated/SOURCE_HASH. CI recomputes it (scripts/source_hash.py) to
 % catch model edits committed without regenerating the C. Line endings are
 % normalised so Windows and Linux checkouts give the same hash.
     deps = matlab.codetools.requiredFilesAndProducts(fullfile(modelDir, 'gap_calc.m'));
@@ -90,7 +90,7 @@ function writeSourceHash(root, modelDir, outDir)
     fprintf(fid, 'sha256 %s\n', hex);
     fprintf(fid, '%s\n', rel{:});
     fclose(fid);
-    fprintf('Source hash of %d .m files written to c_code/generated/SOURCE_HASH\n', numel(rel));
+    fprintf('Source hash of %d .m files written to c/generated/SOURCE_HASH\n', numel(rel));
 end
 
 function applyCommon(cfg)

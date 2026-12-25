@@ -45,6 +45,6 @@ jobs:
       - name: Generated C is up to date with the MATLAB code
         run: python3 scripts/source_hash.py
       - name: Build gap_calc.so
-        run: make -C c_code
+        run: make -C c
       - name: Compare with MATLAB
-        run: python3 c_code/test/check_gap_calc.py c_code/gap_calc.so
+        run: python3 c/test/check_gap_calc.py c/gap_calc.so

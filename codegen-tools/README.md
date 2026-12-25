@@ -1,16 +1,16 @@
 # Updating the model
 
-The website runs the model in `MATLAB_code_v2` as C code, produced by MATLAB
+The website runs the model in `matlab` as C code, produced by MATLAB
 Coder. You never build that C code yourself: Heroku compiles it when the site is
 deployed. No Linux machine or virtual machine is needed.
 
 ## After editing the model
 
-1. Edit the `.m` files in `MATLAB_code_v2` as usual. Check the model still runs
+1. Edit the `.m` files in `matlab` as usual. Check the model still runs
    in MATLAB.
 2. Either in MATLAB:
    ```matlab
-   cd matlab-codegen
+   cd codegen-tools
    update_model
    ```
    or from a terminal in the repository folder (finds MATLAB for you):
@@ -19,7 +19,7 @@ deployed. No Linux machine or virtual machine is needed.
    ```
    It runs your model, regenerates the C code, checks the C gives the same
    answers as MATLAB, and ends with **THE SAME** or **CHANGED**.
-3. Commit `MATLAB_code_v2`, `c_code/generated` and `c_code/test`. Open a pull
+3. Commit `matlab`, `c/generated` and `c/test`. Open a pull
    request. GitHub rebuilds the C on Linux and checks it again (CI).
 4. Merge (squash). A pull request titled `feat:`, `fix:` or `build:` gets a new
    version and is deployed to Heroku automatically (see `RELEASING.md`). Heroku
@@ -36,23 +36,23 @@ deployed. No Linux machine or virtual machine is needed.
 
 ## Commands
 
-In MATLAB, run these from the `matlab-codegen` folder. The terminal commands run
+In MATLAB, run these from the `codegen-tools` folder. The terminal commands run
 from the repository folder and start MATLAB for you.
 
 | In MATLAB | In a terminal | Does |
 |---|---|---|
 | `update_model` | `python scripts/codegen.py` | Everything after editing the model (see below) |
-| `build_codegen` | `python scripts/codegen.py --only-c` | Only regenerates `c_code/generated`, showing Coder's full output |
+| `build_codegen` | `python scripts/codegen.py --only-c` | Only regenerates `c/generated`, showing Coder's full output |
 | `build_codegen('mex')` | | Only builds the MEX in `build/`, to try the compiled model in MATLAB |
-| | `python scripts/codegen.py --test` | Checks `c_code/generated` is up to date, compiles it with gcc and compares it with the saved answers, as CI does. No MATLAB needed, but needs gcc and make |
+| | `python scripts/codegen.py --test` | Checks `c/generated` is up to date, compiles it with gcc and compares it with the saved answers, as CI does. No MATLAB needed, but needs gcc and make |
 
 `update_model` includes `build_codegen`. It runs:
 
-1. the model in MATLAB, on the test data in `c_code/test/data`
+1. the model in MATLAB, on the test data in `c/test/data`
 2. `build_codegen('all')`: the C code, plus a MEX for the check. With no C
    compiler set up in MATLAB, `build_codegen('lib')` instead, skipping step 3
 3. the MEX, compared with step 1; it stops if they differ
-4. a comparison with `c_code/test/expected_gap.csv`: **THE SAME**, or **CHANGED**
+4. a comparison with `c/test/expected_gap.csv`: **THE SAME**, or **CHANGED**
    and the new answers are saved
 
 It hides Coder's own messages. If generation fails, run `build_codegen` on its
@@ -67,20 +67,20 @@ another.
 - `gap_calc.m` is the entry point: 12 data columns in, one column of output gap
   values out. If you change its inputs or outputs, `do_nowcast_c_interface.py`
   and `build_codegen.m` must change too.
-- Never hand-edit `c_code/generated`; regenerate it. The generated files carry
+- Never hand-edit `c/generated`; regenerate it. The generated files carry
   MathWorks' academic licence notice.
 
 ## Files
 
 | Path | What it is |
 |---|---|
-| `matlab-codegen/build_codegen.m` | The MATLAB Coder settings (replaces `gap_calc.prj`). |
-| `matlab-codegen/update_model.m` | The one command above. |
-| `matlab-codegen/load_test_inputs.m` | Reads the test data. |
-| `c_code/generated/` | Generated C. Same `.m` files always give the same bytes. |
-| `c_code/generated/SOURCE_HASH` | The `.m` files the C was made from, and their hash. CI (`scripts/source_hash.py`) fails if they change without `update_model` being run. Editing a file the model doesn't use, like `RUN_ME.m`, doesn't count. |
-| `c_code/Makefile` | `make` builds `gap_calc.so` (Linux), `make dll` builds `gap_calc.dll` (Windows). |
-| `c_code/test/` | Fixed test data, MATLAB's answers, and the checker. |
+| `codegen-tools/build_codegen.m` | The MATLAB Coder settings (replaces `gap_calc.prj`). |
+| `codegen-tools/update_model.m` | The one command above. |
+| `codegen-tools/load_test_inputs.m` | Reads the test data. |
+| `c/generated/` | Generated C. Same `.m` files always give the same bytes. |
+| `c/generated/SOURCE_HASH` | The `.m` files the C was made from, and their hash. CI (`scripts/source_hash.py`) fails if they change without `update_model` being run. Editing a file the model doesn't use, like `RUN_ME.m`, doesn't count. |
+| `c/Makefile` | `make` builds `gap_calc.so` (Linux), `make dll` builds `gap_calc.dll` (Windows). |
+| `c/test/` | Fixed test data, MATLAB's answers, and the checker. |
 | `bin/post_compile` | Run by Heroku during each build: compile, then check. |
 
 ## How closely the C matches MATLAB
