@@ -302,6 +302,10 @@ def write_recession_to_database(tableName, engine):
 
 
 def scrape_data(engine):
+    if not GLOBAL_VARS.FRED_API_KEY:
+        raise RuntimeError('FRED_API_KEY is not set: on Heroku run `heroku config:set FRED_API_KEY=...`, '
+                           'locally put it in a .env file')
+
     # Monthly Data
     FEDFUNDS_req = FREDAPIGET(MonthlySeries.EFFECTIVE_FED_FUND_RATE, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)
     U2RATE_req = FREDAPIGET(MonthlySeries.UNEMPLOYMENT_RATE, GLOBAL_VARS.FRED_API_KEY, FREQUENCY_M)

@@ -27,6 +27,16 @@ The website itself is in [crstnn/NowcastingTheUSOutputGap](https://github.com/cr
 - [Useful Heroku commands](docs/heroku-commands.md)
 - [Editing the website](docs/frontend-editing.md)
 
+## Running locally
+
+Settings come from environment variables: config vars on Heroku, a `.env` file on your computer.
+Copy `.env.example` to `.env` and fill it in. `.env` is git-ignored, so keys never reach the repo.
+To copy the FRED key from Heroku without pasting it anywhere:
+
+```powershell
+"FRED_API_KEY=$(heroku config:get FRED_API_KEY --app nowcasting-the-us-output-gap)" | Add-Content .env
+```
+
 ## Conventions
 
 - Python files: `snake_case.py`.

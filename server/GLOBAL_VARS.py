@@ -1,4 +1,11 @@
-FRED_API_KEY = 'REMOVED'
+import os
+
+from dotenv import load_dotenv
+
+load_dotenv()  # a local .env file, when there is one (not committed)
+# Set on Heroku as a config var; only the data scraper needs it
+FRED_API_KEY = os.environ.get('FRED_API_KEY')
+
 monthly_table_name = 'monthlyData'
 monthly_spread_table_name = 'monthlySpreadData'
 quarterly_table_name = 'quarterlyData'
