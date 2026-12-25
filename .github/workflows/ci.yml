@@ -26,12 +26,12 @@ jobs:
           ref: ${{ inputs.ref || github.ref }}
       - uses: actions/setup-python@v5
         with:
-          python-version-file: .python-version
-      - run: python -m py_compile *.py
+          python-version-file: server/.python-version
+      - run: python -m py_compile server/*.py scripts/*.py
 
   model:
     name: Model C matches MATLAB on Heroku-24
-    # Builds the generated C in Heroku's own build image, as bin/post_compile
+    # Builds the generated C in Heroku's own build image, as server/bin/post_compile
     # does, and compares it with MATLAB's saved answers.
     runs-on: ubuntu-24.04
     container:
@@ -45,6 +45,6 @@ jobs:
       - name: Generated C is up to date with the MATLAB code
         run: python3 scripts/source_hash.py
       - name: Build gap_calc.so
-        run: make -C c
+        run: make -C server/c
       - name: Compare with MATLAB
-        run: python3 c/test/check_gap_calc.py c/gap_calc.so
+        run: python3 server/c/test/check_gap_calc.py server/c/gap_calc.so

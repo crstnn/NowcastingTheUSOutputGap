@@ -1,12 +1,12 @@
-"""Deploy a released version to Heroku. The one deploy script: run by hand, and by
-.github/workflows/deploy.yml after each release.
+"""Deploy a released server version to Heroku. The one deploy script: run by hand, and by
+.github/workflows/deploy-server.yml after each release.
 
-    python scripts/deploy.py 1.0.3            deploy (or roll back to) v1.0.3
-    python scripts/deploy.py 1.0.3 --dry-run  prepare everything but don't push
+    python scripts/deploy.py 1.0.9            deploy (or roll back to) server-v1.0.9
+    python scripts/deploy.py 1.0.9 --dry-run  prepare everything but don't push
 
 Checks out the tag in a temporary folder (your working folder is not touched), writes
-VERSION and pushes it to Heroku, which compiles and checks the model (bin/post_compile).
-Then waits for /version to report the version. Only released versions (tags v<version>)
+VERSION and pushes the server/ folder to Heroku, which compiles and checks the model (bin/post_compile).
+Then waits for /version to report the version. Only released versions (tags server-v<version>)
 can be deployed, so /version always names a real release.
 
 Heroku login: your own `heroku login` when run by hand; in GitHub Actions the
@@ -57,18 +57,20 @@ def wait_for(version):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('version', help='released version, e.g. 1.0.3')
+    ap.add_argument('version', help='released version, e.g. 1.0.9')
     ap.add_argument('--dry-run', action='store_true', help="prepare but don't push")
     args = ap.parse_args()
     version = args.version.lstrip('v')
     if not re.fullmatch(r'\d+\.\d+\.\d+', version):
         sys.exit('Version must look like 1.2.3')
-    tag = f'v{version}'
+    if tuple(map(int, version.split('.'))) < (1, 0, 8):
+        sys.exit('Versions before 1.0.8 cannot be deployed: they had the FRED key in the code, which was removed.')
+    tag = f'server-v{version}'
 
     git('fetch', '--quiet', '--tags', 'origin')
     if not git('tag', '--list', tag, capture=True):
         sys.exit(f'No release {tag}. Released versions: '
-                 + ' '.join(git('tag', '--list', 'v*', '--sort=-v:refname', capture=True).split()[:5]))
+                 + ' '.join(git('tag', '--list', 'server-v*', '--sort=-v:refname', capture=True).split()[:5]))
 
     url = f'https://git.heroku.com/{APP}.git'
     key = os.environ.get('HEROKU_API_KEY')
@@ -77,18 +79,20 @@ def main():
     work = tempfile.mkdtemp(prefix='deploy-')
     try:
         git('worktree', 'add', '--quiet', '--detach', work, tag)
-        with open(os.path.join(work, 'VERSION'), 'w', newline='\n') as f:
+        with open(os.path.join(work, 'server', 'VERSION'), 'w', newline='\n') as f:
             f.write(version + '\n')
-        git('add', '-f', 'VERSION', cwd=work)
-        git('-c', 'user.name=deploy', '-c', 'user.email=deploy@localhost',
-            'commit', '--quiet', '-m', f'chore(release): {version}', cwd=work)
+        git('add', '-f', 'server/VERSION', cwd=work)
+        # A commit holding just the server/ folder, so Heroku finds the app at its root
+        tree = git('write-tree', '--prefix=server/', cwd=work, capture=True)
+        commit = git('-c', 'user.name=deploy', '-c', 'user.email=deploy@localhost',
+                     'commit-tree', tree, '-m', f'server {version}', cwd=work, capture=True)
         if args.dry_run:
-            print(f'Dry run: would push {tag} (+ VERSION {version}) to {url}')
+            print(f'Dry run: would push server/ of {tag} (+ VERSION {version}) as {commit[:7]} to {url}')
             return 0
         print(f'Pushing {tag} to {url}; the Heroku build log follows (compiling and checking the model)...',
               flush=True)
         # --force so that rolling back to an older version is accepted too
-        if subprocess.run(['git', 'push', '--force', target, 'HEAD:refs/heads/main'], cwd=work).returncode != 0:
+        if subprocess.run(['git', 'push', '--force', target, f'{commit}:refs/heads/main'], cwd=work).returncode != 0:
             sys.exit('Push to Heroku failed. Are you logged in (`heroku login`)? '
                      'If the build failed, the site is still on the previous version.')
     finally:

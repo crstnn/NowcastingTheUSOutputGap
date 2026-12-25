@@ -22,11 +22,11 @@ There's more detail in [codegen-tools/README.md](../codegen-tools/README.md) and
    ```
    python scripts/codegen.py
    ```
-   It runs the model, writes the C to `c/generated`, checks the C gives the same answers as MATLAB, and finishes with THE SAME or CHANGED.
-3. Commit `matlab`, `c/generated` and `c/test`, push, and open a pull request.
+   It runs the model, writes the C to `server/c/generated`, checks the C gives the same answers as MATLAB, and finishes with THE SAME or CHANGED.
+3. Commit `matlab`, `server/c/generated` and `server/c/test`, push, and open a pull request.
 4. The PR title sets the next version:
-   - `fix(matlab): ...` or `build: ...` is a patch (1.0.1 to 1.0.2)
-   - `feat(matlab): ...` is a minor version (1.0.2 to 1.1.0)
+   - `fix(matlab): ...` or `build: ...` is a patch (1.0.9 to 1.0.10)
+   - `feat(matlab): ...` is a minor version (1.0.9 to 1.1.0)
    - `docs: ...` or `chore: ...` doesn't release anything
 5. GitHub checks the PR: the C has been regenerated from the current `.m` files, it builds on Linux and matches MATLAB, and the title is in the right format. If it says the C is out of date, run `update_model` again and commit.
 6. Squash and merge.
@@ -35,16 +35,16 @@ There's more detail in [codegen-tools/README.md](../codegen-tools/README.md) and
 
 This happens by itself after the merge:
 
-1. A version tag (e.g. `v1.0.2`) and a GitHub release listing the changes are created.
+1. A version tag (e.g. `server-v1.0.10`) and a GitHub release listing the changes are created.
 2. The checks run again on the tagged code.
 3. The code goes to Heroku, which compiles the model and checks it once more. If anything fails, the site stays on the previous version.
 4. The version that's live is at https://nowcasting-the-us-output-gap.herokuapp.com/version
 5. The nowcast keeps running at its usual scheduled times.
 
-To redeploy or roll back to a released version such as `1.0.1`:
+To redeploy or roll back to a released version such as `1.0.9`:
 
-- from your computer: `python scripts/deploy.py 1.0.1` (needs `heroku login`)
-- or on GitHub: Actions, then "Deploy (Heroku)", then "Run workflow"
+- from your computer: `python scripts/deploy.py 1.0.9` (needs `heroku login`)
+- or on GitHub: Actions, then "Deploy server (Heroku)", then "Run workflow"
 
 Heroku compiles and checks the model whichever way you deploy, so you don't need MATLAB or a compiler for this.
 

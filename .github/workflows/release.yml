@@ -1,12 +1,11 @@
 name: Release
 
 # Every push to main (a merged pull request):
-# 1. release: scripts/release.sh works out the next version from the conventional
-#    commits since the last tag and, if anything is releasable, tags the merged
-#    commit v<version> and publishes a GitHub release. Nothing is pushed to main.
-# 2. check: runs CI (ci.yml) on that tag.
-# 3. deploy: pushes that tag to Heroku, then checks /version answers <version>.
-# So what reaches Heroku is always the tagged commit, checked as it is.
+# 1. release: scripts/release.sh gives server/ and web/ their next versions from the
+#    conventional commits that touched them, tags the merged commit (server-v<version>,
+#    web-v<version>) and publishes GitHub releases. Nothing is pushed to main.
+# 2. check: runs CI (ci.yml) on that commit.
+# 3. deploy: the server to Heroku, then the website to GitHub Pages; only what was released.
 on:
   push:
     branches: [main]
@@ -22,9 +21,10 @@ jobs:
   release:
     runs-on: ubuntu-24.04
     permissions:
-      contents: write  # the tag and GitHub release
+      contents: write  # the tags and GitHub releases
     outputs:
-      version: ${{ steps.release.outputs.version }}
+      server: ${{ steps.release.outputs.server }}
+      web: ${{ steps.release.outputs.web }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,14 +44,29 @@ jobs:
 
   check:
     needs: release
-    if: needs.release.outputs.version != ''
+    if: needs.release.outputs.server != '' || needs.release.outputs.web != ''
     uses: ./.github/workflows/ci.yml
     with:
-      ref: v${{ needs.release.outputs.version }}
+      ref: ${{ github.sha }}
 
-  deploy:
+  deploy-server:
     needs: [release, check]
-    uses: ./.github/workflows/deploy.yml
+    if: needs.release.outputs.server != ''
+    uses: ./.github/workflows/deploy-server.yml
     with:
-      version: ${{ needs.release.outputs.version }}
+      version: ${{ needs.release.outputs.server }}
     secrets: inherit
+
+  deploy-web:
+    # After the server, so a release of both never serves a new site against an old API
+    needs: [release, check, deploy-server]
+    if: >-
+      ${{ !cancelled() && needs.release.outputs.web != '' && needs.check.result == 'success'
+      && needs.deploy-server.result != 'failure' }}
+    uses: ./.github/workflows/deploy-web.yml
+    with:
+      version: ${{ needs.release.outputs.web }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

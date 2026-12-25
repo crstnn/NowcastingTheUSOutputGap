@@ -1,35 +1,43 @@
 # Releases and deploys
 
-Merging a pull request into `main` releases and deploys it. Nobody runs
-`git push heroku main` any more.
+Merging a pull request into `main` releases and deploys what it changed. The two
+halves of the repository have their own versions:
+
+| The pull request touches | Tag | Deployed to |
+|---|---|---|
+| `server/` | `server-v<version>` | Heroku |
+| `web/` | `web-v<version>` | GitHub Pages |
+| both | both, with the same kind of bump | both, server first |
+| only other folders | none | nothing |
+
+A model change counts as `server/`, because regenerating the C changes `server/c/`.
 
 ## What happens on each merge
 
 `.github/workflows/release.yml` runs on every push to `main`:
 
-1. **Release** (`scripts/release.sh`). From the commit messages since the last
-   tag it works out the next version (semver):
+1. **Release** (`scripts/release.sh`). For each half, from the commits that touched
+   its folder since its last tag, it works out the next version (semver):
 
    | Commits since the last release | Bump | Example |
    |---|---|---|
    | any `type!:` or a `BREAKING CHANGE:` footer | major | 1.4.2 → 2.0.0 |
    | any `feat:` | minor | 1.4.2 → 1.5.0 |
    | any `fix:`, `perf:`, `refactor:`, `build:` | patch | 1.4.2 → 1.4.3 |
-   | only `docs:`, `test:`, `ci:`, `chore:`, `style:` | none: nothing is released or deployed | |
+   | only `docs:`, `test:`, `ci:`, `chore:`, `style:` | none | |
 
-   If something is releasable, it tags the merged commit `v<version>` and
-   publishes a GitHub release whose notes list the changes. Nothing is
-   committed to `main`: the version lives only in the tag.
-2. **Check.** CI (`ci.yml`) runs on that tag: the Python compiles, and the model
-   C is built in Heroku's own build image and compared with MATLAB.
-3. **Deploy** (`deploy.yml`). The tag is pushed to Heroku, with the version
-   written into a `VERSION` file (on the runner only), which `/version`
-   reports. Heroku builds it, compiling and checking the model again in
-   `bin/post_compile`. The workflow then waits for `/version` to show the new
-   version.
+   It tags the merged commit and publishes a GitHub release with the notes. Nothing
+   is committed to `main`: versions live only in the tags.
+2. **Check.** CI (`ci.yml`) runs on that commit: the Python compiles, and the model C
+   is built in Heroku's own build image and compared with MATLAB.
+3. **Deploy**, only what was released:
+   - `deploy-server.yml` pushes the `server/` folder to Heroku, which compiles and
+     checks the model again in `bin/post_compile`, then waits for `/version` to show
+     the new version.
+   - `deploy-web.yml` publishes `web/` to GitHub Pages.
 
-If any step fails, nothing further happens and Heroku keeps the running version.
-The fix is a new pull request, which makes the next version.
+If a step fails, the later ones don't run and the running version stays up. The fix
+is a new pull request, which makes the next version.
 
 ## Commit messages
 
@@ -41,13 +49,14 @@ is the commit message, so it decides the bump.
 
 - Preview the next release locally (needs `git-cliff`, e.g. `pip install git-cliff`):
   `bash scripts/release.sh --dry-run`
-- Redeploy or roll back to a released version, e.g. `1.0.1`, either way:
-  - from your computer, straight to Heroku (needs `heroku login`): `python scripts/deploy.py 1.0.1`
-  - on GitHub: **Actions > Deploy (Heroku) > Run workflow**
+- Redeploy or roll back the server, e.g. to `1.0.9`, either way:
+  - from your computer (needs `heroku login`): `python scripts/deploy.py 1.0.9`
+  - on GitHub: **Actions > Deploy server (Heroku) > Run workflow**
 
-  Both run the same script (`scripts/deploy.py`) on the same tagged code with the version written in, and Heroku compiles and checks
-  the model either way. Only released versions can be deployed; `--dry-run` shows what would happen.
-- Which version is live: `https://nowcasting-the-us-output-gap.herokuapp.com/version`
+  Both run `scripts/deploy.py`; `--dry-run` shows what would happen. Versions before
+  1.0.8 can't be deployed, since they had the FRED key in the code.
+- Redeploy or roll back the website: **Actions > Deploy web (GitHub Pages) > Run workflow**
+- Which server version is live: `https://nowcasting-the-us-output-gap.herokuapp.com/version`
 
 ## One-time setup
 
@@ -59,3 +68,8 @@ is the commit message, so it decides the bump.
   only push tags, so nothing needs to bypass it.
 - Turn off Heroku's own "Automatic deploys" from GitHub, if it is on, so that
   only release commits are deployed.
+- GitHub Pages: Settings > Pages > Source is "GitHub Actions", with the custom domain
+  `outputgapnow.com`.
+- The backend's history before December 2026 came from a private repository. It was
+  rewritten to remove credentials, so "backend PR 9" in a commit message refers to a
+  pull request there.

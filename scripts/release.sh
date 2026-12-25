@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Release main if anything releasable was merged since the last tag: tag the
-# merged commit v<version>, push the tag, and publish a GitHub release with the
-# notes. Tag only: no release commit, no changelog file; the deploy writes the
-# version into the app (deploy.yml). Run by
-# .github/workflows/release.yml on every push to main; that workflow then checks
-# and deploys the tagged commit to Heroku.
+# Release each half of the repository that changed since its own last tag:
+#   server/ -> tag server-v<version>, deployed to Heroku
+#   web/    -> tag web-v<version>, deployed to GitHub Pages
+# For each, tag the merged commit and publish a GitHub release with the notes. Tags
+# only: nothing is committed to main. Run by .github/workflows/release.yml on every
+# push to main; that workflow then checks and deploys what was tagged.
 #
 #   scripts/release.sh --dry-run   show what would be released (safe locally)
 #
-# Bump from conventional commit messages since the last tag:
+# Bump from the conventional commits that touched the folder since its last tag:
 #   breaking ("type!:" or a "BREAKING CHANGE:" footer) -> major
 #   feat -> minor;  fix, perf, refactor, build -> patch;  anything else -> none
 # (refactor and build count because they can change what runs, e.g. the
@@ -66,34 +66,31 @@ if ! $DRY_RUN; then
   fi
 fi
 
-last_tag="$(git tag --list 'v[0-9]*' --sort=-v:refname --merged HEAD | head -n1)"
-if [[ -z "$last_tag" ]]; then
-  version="1.0.0"  # first release
-  echo "First release: $version"
-else
-  level="$(git log --format='%B%x00' "$last_tag..HEAD" | bump_level)"
-  if [[ "$level" == none ]]; then
-    echo "Nothing to release since $last_tag."
-    exit 0
+for name in server web; do
+  last_tag="$(git tag --list "$name-v[0-9]*" --sort=-v:refname --merged HEAD | head -n1)"
+  if [[ -z "$last_tag" ]]; then
+    version="1.0.0"
+    echo "$name: first release, $version"
+  else
+    level="$(git log --format='%B%x00' "$last_tag..HEAD" -- "$name" | bump_level)"
+    if [[ "$level" == none ]]; then
+      echo "$name: nothing to release since $last_tag"
+      continue
+    fi
+    version="$(next_version "${last_tag#"$name"-v}" "$level")"
+    echo "$name: $level bump, ${last_tag#"$name"-v} -> $version"
   fi
-  version="$(next_version "${last_tag#v}" "$level")"
-  echo "$level bump: ${last_tag#v} -> $version"
-fi
 
-tag="v$version"
-notes="$(cliff --unreleased --tag "$tag" --strip all)"
-if $DRY_RUN; then
-  printf '%s\n' "$notes"
-  exit 0
-fi
+  tag="$name-v$version"
+  notes="$(cliff --include-path "$name/**" --tag-pattern "^$name-v" --unreleased --tag "$tag" --strip all)"
+  if $DRY_RUN; then
+    printf '%s\n\n' "$notes"
+    continue
+  fi
 
-git tag "$tag"
-git push origin "$tag"
-
-notes_file="$(mktemp)"
-printf '%s\n' "$notes" > "$notes_file"
-gh release create "$tag" --title "$version" --notes-file "$notes_file" --verify-tag
-rm -f "$notes_file"
-
-[[ -n "${GITHUB_OUTPUT:-}" ]] && echo "version=$version" >> "$GITHUB_OUTPUT"
-echo "Released $version"
+  git tag "$tag"
+  git push origin "$tag"
+  gh release create "$tag" --title "$name $version" --notes "$notes" --verify-tag
+  if [[ -n "${GITHUB_OUTPUT:-}" ]]; then echo "$name=$version" >> "$GITHUB_OUTPUT"; fi
+  echo "Released $name $version"
+done

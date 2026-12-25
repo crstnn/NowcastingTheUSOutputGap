@@ -1,9 +1,9 @@
 """Run the MATLAB Coder workflow from a terminal, without opening MATLAB.
 
     python scripts/codegen.py            run update_model: model in MATLAB, regenerate
-                                         c/generated, check it, report THE SAME / CHANGED
-    python scripts/codegen.py --only-c   regenerate c/generated only (build_codegen)
-    python scripts/codegen.py --test     no MATLAB needed: check c/generated is up to date,
+                                         server/c/generated, check it, report THE SAME / CHANGED
+    python scripts/codegen.py --only-c   regenerate server/c/generated only (build_codegen)
+    python scripts/codegen.py --test     no MATLAB needed: check server/c/generated is up to date,
                                          compile it with gcc and compare with MATLAB's saved answers
 
 MATLAB is found from the MATLAB environment variable (path to the matlab
@@ -59,18 +59,18 @@ def test_c():
         return 1
     windows = platform.system() == 'Windows'
     target, lib = ('dll', 'gap_calc.dll') if windows else ('gap_calc.so', 'gap_calc.so')
-    lib_path = os.path.join('c', lib)
+    lib_path = os.path.join('server', 'c', lib)
     if os.path.exists(os.path.join(ROOT, lib_path)):
-        os.remove(os.path.join(ROOT, lib_path))  # always rebuild from c/generated
+        os.remove(os.path.join(ROOT, lib_path))  # always rebuild from server/c/generated
     return (run([sys.executable, os.path.join('scripts', 'source_hash.py')])
-            or run([make, '-C', 'c', target])
-            or run([sys.executable, os.path.join('c', 'test', 'check_gap_calc.py'), lib_path]))
+            or run([make, '-C', 'server/c', target])
+            or run([sys.executable, os.path.join('server', 'c', 'test', 'check_gap_calc.py'), lib_path]))
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     mode = ap.add_mutually_exclusive_group()
-    mode.add_argument('--only-c', action='store_true', help='regenerate c/generated only')
+    mode.add_argument('--only-c', action='store_true', help='regenerate server/c/generated only')
     mode.add_argument('--test', action='store_true', help='compile the C and compare with MATLAB (no MATLAB needed)')
     args = ap.parse_args()
     if args.test:

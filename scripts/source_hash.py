@@ -1,7 +1,7 @@
-"""Check that c/generated was regenerated from the current MATLAB code.
+"""Check that server/c/generated was regenerated from the current MATLAB code.
 
     python scripts/source_hash.py           exit 1 if any .m file listed in
-                                            c/generated/SOURCE_HASH changed
+                                            server/c/generated/SOURCE_HASH changed
 
 build_codegen.m writes SOURCE_HASH: "sha256 <hex>" followed by the .m files
 Coder compiled (paths from the repository root). The hash runs over each
@@ -12,7 +12,7 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RECORD = os.path.join(ROOT, 'c', 'generated', 'SOURCE_HASH')
+RECORD = os.path.join(ROOT, 'server', 'c', 'generated', 'SOURCE_HASH')
 
 
 def source_hash(paths):
@@ -26,7 +26,7 @@ def source_hash(paths):
 
 def main():
     if not os.path.exists(RECORD):
-        print('c/generated/SOURCE_HASH is missing: run update_model in MATLAB.')
+        print('server/c/generated/SOURCE_HASH is missing: run update_model in MATLAB.')
         return 1
     with open(RECORD) as f:
         lines = [line.strip() for line in f if line.strip()]
@@ -35,10 +35,10 @@ def main():
     if missing:
         print('Files the C was generated from no longer exist: ' + ', '.join(missing))
     elif source_hash(paths) == recorded:
-        print(f'c/generated is up to date with its {len(paths)} MATLAB files.')
+        print(f'server/c/generated is up to date with its {len(paths)} MATLAB files.')
         return 0
-    print('The MATLAB code changed since c/generated was made: run update_model '
-          '(or python scripts/codegen.py) and commit c/generated and c/test.')
+    print('The MATLAB code changed since server/c/generated was made: run update_model '
+          '(or python scripts/codegen.py) and commit server/c/generated and server/c/test.')
     return 1
 
 

@@ -1,0 +1,43 @@
+name: Deploy web (GitHub Pages)
+
+# Called by release.yml after CI passes. Run by hand to redeploy or roll back:
+# Actions > Deploy web (GitHub Pages) > Run workflow. Publishes web/ as it is.
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Website version to deploy (tag web-v<version>)
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Website version to deploy or roll back to (tag web-v<version>), e.g. 1.2.3
+        type: string
+        required: true
+
+concurrency:
+  group: deploy-web
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: web-v${{ inputs.version }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: pages
+        uses: actions/deploy-pages@v4

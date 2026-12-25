@@ -3,10 +3,10 @@ venv/
 __pycache__/
 .env
 
-# Written by the deploy only (deploy.yml)
-VERSION
+# Written by the deploy only (scripts/deploy.py)
+server/VERSION
 
-# MATLAB Coder build output (only c/generated is committed)
+# MATLAB Coder build output (only server/c/generated is committed)
 build/
-c/gap_calc.so
-c/gap_calc.dll
+server/c/gap_calc.so
+server/c/gap_calc.dll

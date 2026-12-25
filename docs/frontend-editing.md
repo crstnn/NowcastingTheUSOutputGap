@@ -10,7 +10,7 @@ Once downloaded and installed, follow these instructions up to, but not includin
 
 You may have to be added as a collaborator on the project if you just got a GitHub account, please contact me to do that for you.
 
-This is currently the link to the frontend repository (and is the repository you should clone): [github.com/crstnn/NowcastingTheUSOutputGap](https://github.com/crstnn/NowcastingTheUSOutputGap)
+This is the repository you should clone (the website is in its `web` folder): [github.com/crstnn/NowcastingTheUSOutputGap](https://github.com/crstnn/NowcastingTheUSOutputGap)
 
 Note that you must install the GitHub extension in VS Code in order for this to work (detailed in the first link, at the top of the page).
 
@@ -20,7 +20,7 @@ Also note that you should keep track of where the repository is saved locally on
 
 ![VS Code explorer showing index.html, plotly, README.md, script.js and style.css](images/frontend-vscode-explorer.png)
 
-Within the file structure you should see something like the above image (have the "two pages" button selected in order to see this menu, shown by the first arrow). Navigate to `index.html`. This contains most of the visual logic for the frontend and should be all you need to edit the text. There is also a fair portion of logic in `script.js` but do not change this unless you are familiar with the code's inner workings.
+Within the file structure you should see something like the above image (have the "two pages" button selected in order to see this menu, shown by the first arrow). Open the `web` folder and navigate to `index.html`. This contains most of the visual logic for the frontend and should be all you need to edit the text. There is also a fair portion of logic in `script.js` but do not change this unless you are familiar with the code's inner workings.
 
 Do not edit any file name prefixed with "plotly".
 
@@ -32,11 +32,9 @@ Ensure that it is tested out locally before pushing.
 
 ## 4. Committing the update to the live website
 
-Exactly as per the instructions in this article, it details the steps quite well:
+`main` only takes pull requests, so commit your change on a new branch, push it and open a pull request. This article details the committing and pushing steps quite well:
 [How to commit and push your changes to your GitHub repository in VS Code](https://zeroesandones.medium.com/how-to-commit-and-push-your-changes-to-your-github-repository-in-vscode-77a7a3d7dd02)
 
-It's quite simple to commit but the above link will give you a bit of a deeper understanding of VS Code's version control.
+Start the pull request's title with `fix(web): ` for a correction or `feat(web): ` for something new, e.g. `fix(web): correct the link to the paper`. A title starting with `docs:` or `chore:` won't update the site. Once the checks pass, press "Squash and merge".
 
-Note that adding a meaningful commit message helps debugging if an error is to occur in the future. Also, these commit messages can be seen publicly if someone were to view the repository directly.
-
-The update on the live website may not be instantaneous and can take up to 15 minutes.
+Commit messages and pull requests can be seen publicly. The update on the live website takes a few minutes.

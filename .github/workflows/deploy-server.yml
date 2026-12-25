@@ -1,20 +1,20 @@
-name: Deploy (Heroku)
+name: Deploy server (Heroku)
 
 # Called by release.yml after CI passes on the release commit.
-# Run by hand to redeploy or roll back: Actions > Deploy (Heroku) > Run workflow.
+# Run by hand to redeploy or roll back: Actions > Deploy server (Heroku) > Run workflow.
 # The work is done by scripts/deploy.py, the same script you can run on your own computer.
 # Needs the repository secret HEROKU_API_KEY (see RELEASING.md).
 on:
   workflow_call:
     inputs:
       version:
-        description: Version to deploy (tag v<version>)
+        description: Server version to deploy (tag server-v<version>)
         type: string
         required: true
   workflow_dispatch:
     inputs:
       version:
-        description: Version to deploy or roll back to (tag v<version>), e.g. 1.2.3
+        description: Server version to deploy or roll back to (tag server-v<version>), e.g. 1.2.3
         type: string
         required: true
 
@@ -41,4 +41,4 @@ jobs:
         run: |
           [[ -n "$HEROKU_API_KEY" ]] || { echo "::error::Repository secret HEROKU_API_KEY is not set (see RELEASING.md)."; exit 1; }
           python3 scripts/deploy.py "$VERSION"
-          echo "Deployed $VERSION" >> "$GITHUB_STEP_SUMMARY"
+          echo "Deployed server $VERSION" >> "$GITHUB_STEP_SUMMARY"
