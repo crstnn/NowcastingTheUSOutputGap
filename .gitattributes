@@ -1,7 +1,8 @@
-# Run on Linux (Heroku build, GitHub Actions); must keep LF line endings even when edited on Windows
+# Run on Linux (Heroku build, GitHub Actions, Cloud Shell); must keep LF line endings even when edited on Windows
 server/bin/post_compile text eol=lf
 server/c/Makefile text eol=lf
 scripts/release.sh text eol=lf
+infra/gcp-setup.sh text eol=lf
 # MATLAB on Windows writes CRLF; store LF so regenerating shows only real changes
 server/c/generated/* text
 server/c/test/expected_gap.csv text

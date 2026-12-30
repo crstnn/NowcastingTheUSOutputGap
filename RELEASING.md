@@ -5,10 +5,13 @@ halves of the repository have their own versions:
 
 | The pull request touches | Tag | Deployed to |
 |---|---|---|
-| `server/` | `server-v<version>` | Heroku |
+| `server/` | `server-v<version>` | Google Cloud (not Heroku, see below) |
 | `web/` | `web-v<version>` | GitHub Pages |
 | both | both, with the same kind of bump | both, server first |
 | only other folders | none | nothing |
+
+Until the [cutover](docs/google-cloud.md#cutover), the website reads from Heroku, which stays on
+the version it has. To update Heroku too, deploy to it by hand (below).
 
 A model change counts as `server/`, because regenerating the C changes `server/c/`.
 
@@ -29,11 +32,11 @@ A model change counts as `server/`, because regenerating the C changes `server/c
    It tags the merged commit and publishes a GitHub release with the notes. Nothing
    is committed to `main`: versions live only in the tags.
 2. **Check.** CI (`ci.yml`) runs on that commit: the Python compiles, and the model C
-   is built in Heroku's own build image and compared with MATLAB.
+   is built in Heroku's own build image and compared with MATLAB, and the Google Cloud job
+   runs on test data.
 3. **Deploy**, only what was released:
-   - `deploy-server.yml` pushes the `server/` folder to Heroku, which compiles and
-     checks the model again in `bin/post_compile`, then waits for `/version` to show
-     the new version.
+   - `deploy-cloud-run.yml` builds the `server/` image, which compiles and checks the
+     model again, and updates the Cloud Run job. Skipped until Google Cloud is set up.
    - `deploy-web.yml` publishes `web/` to GitHub Pages.
 
 If a step fails, the later ones don't run and the running version stays up. The fix
@@ -49,7 +52,9 @@ is the commit message, so it decides the bump.
 
 - Preview the next release locally (needs `git-cliff`, e.g. `pip install git-cliff`):
   `bash scripts/release.sh --dry-run`
-- Redeploy or roll back the server, e.g. to `1.0.9`, either way:
+- Redeploy or roll back the server on Google Cloud:
+  **Actions > Deploy server (Google Cloud) > Run workflow**
+- Deploy or roll back Heroku, e.g. to `1.0.9`, either way:
   - from your computer (needs `heroku login`): `python scripts/deploy.py 1.0.9`
   - on GitHub: **Actions > Deploy server (Heroku) > Run workflow**
 

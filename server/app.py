@@ -44,7 +44,10 @@ def fetch_data_frame_from_database(tableName, isGenericIndex=False):
 
 def fetch_processing_date_time(columnNames, tableName):
     table = fetch_data_frame_from_database(tableName, True)
-    return table[columnNames[0]].iloc[0]
+    latest_run = table[columnNames[0]].iloc[0]
+    if isinstance(latest_run, pd.Timestamp) and latest_run.tzinfo is None:
+        return latest_run.tz_localize('UTC')  # SQLite doesn't keep the time zone
+    return latest_run
 
 
 def fetch_recession_data(table=GLOBAL_VARS.recessions_table_name):

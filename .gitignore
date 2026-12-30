@@ -10,3 +10,6 @@ server/VERSION
 build/
 server/c/gap_calc.so
 server/c/gap_calc.dll
+
+# The database copy made by scripts/copy_database.py
+*.sqlite
