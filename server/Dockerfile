@@ -6,6 +6,9 @@ COPY c/ /c/
 RUN make -C /c && python /c/test/check_gap_calc.py /c/gap_calc.so
 
 FROM python:3.12-slim
+# To push the files to the data repository
+RUN apt-get update && apt-get install -y --no-install-recommends git openssh-client \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY requirements.txt .
 # psycopg2 (Postgres) and gunicorn (the web server) are only for Heroku

@@ -11,12 +11,13 @@ The website is a static page on GitHub Pages. It reads from a small Flask API on
 | `web/` | The website, published to GitHub Pages as it is |
 | `server/` | What Heroku runs: the API (`app.py`), the scheduled job (`do_nowcast_c_interface.py`), data scraping and database helpers |
 | `server/cloud_job.py`, `server/Dockerfile` | The Google Cloud version of the scheduled job, which publishes the API's answers as files |
+| `server/github_known_hosts` | GitHub's own SSH keys, from https://api.github.com/meta, so the job knows it is talking to GitHub |
 | `server/c/` | The model as generated C, its Makefile and the test that compares it with MATLAB |
 | `server/bin/post_compile` | Run by Heroku on each deploy: compiles and checks the model |
 | `matlab/` | The authors' MATLAB model |
 | `codegen-tools/` | Turns the model into C with MATLAB Coder (`update_model`) |
 | `scripts/` | Command-line helpers: code generation, deploying by hand, release, source hash check |
-| `infra/` | One-time Google Cloud setup |
+| `infra/` | One-time Google Cloud setup, and the starting files of the data repository |
 | `docs/` | How-to guides |
 | `.github/workflows/` | CI, releases and deploys |
 

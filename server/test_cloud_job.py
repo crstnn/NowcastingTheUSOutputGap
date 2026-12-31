@@ -1,13 +1,13 @@
-"""Runs the whole Cloud Run job offline: a stand-in for Cloud Storage, the MATLAB test
-data instead of the scraper, and the real compiled model.
+"""Runs the whole Cloud Run job offline: a stand-in for Cloud Storage, a local git
+repository for the data one, the MATLAB test data instead of the scraper, and the real
+compiled model. Needs git.
 
     python test_cloud_job.py      (in server/, with c/gap_calc.so or .dll built)
 """
-import base64
 import csv
-import hashlib
 import os
 import shutil
+import subprocess
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
@@ -25,36 +25,19 @@ import populate_database
 DATA = Path(__file__).parent / 'c' / 'test'
 
 
-class FakeBucket:
-    def __init__(self):
-        self.files, self.uploads = {}, []
+class FakeDatabaseFile:
+    """nowcast.sqlite in the state bucket"""
+    generation = 1
 
-    def list_blobs(self):
-        return [SimpleNamespace(name=name, md5_hash=base64.b64encode(hashlib.md5(blob.content).digest()).decode())
-                for name, blob in self.files.items()]
-
-    def get_blob(self, name):
-        return self.files.get(name)
-
-    def blob(self, name):
-        return FakeBlob(self, name)
-
-
-class FakeBlob:
-    def __init__(self, bucket, name, content=b''):
-        self.bucket, self.name, self.content, self.generation = bucket, name, content, 1
+    def __init__(self, content):
+        self.content = content
 
     def download_to_filename(self, path):
         Path(path).write_bytes(self.content)
 
     def upload_from_filename(self, path, if_generation_match):
         assert if_generation_match == self.generation
-        self.upload_from_string(Path(path).read_bytes(), None)
-
-    def upload_from_string(self, content, content_type):
-        self.content, self.content_type = content, content_type
-        self.bucket.files[self.name] = self
-        self.bucket.uploads.append(self.name)
+        self.content = Path(path).read_bytes()
 
 
 def seed(engine):
@@ -80,12 +63,17 @@ def main():
     engine = cloud_job.create_db_engine()
     seed(engine)
     engine.dispose()
-    state, public = FakeBucket(), FakeBucket()
     before = cloud_job.DB_FILE.read_bytes()
-    state.files['nowcast.sqlite'] = FakeBlob(state, 'nowcast.sqlite', before)
-    client = SimpleNamespace(bucket={'state': state, 'public': public}.get)
+    database = FakeDatabaseFile(before)
+    client = SimpleNamespace(bucket=lambda name: SimpleNamespace(get_blob=lambda name: database))
 
-    with mock.patch.dict(os.environ, STATE_BUCKET='state', PUBLIC_BUCKET='public'), \
+    data_repo = str(Path(tempfile.gettempdir()) / 'data.git')
+    subprocess.run(['git', 'init', '--quiet', '--bare', '--initial-branch=main', data_repo], check=True)
+
+    def git(*args):
+        return subprocess.run(['git', '-C', data_repo, *args], check=True, capture_output=True).stdout.decode()
+
+    with mock.patch.dict(os.environ, STATE_BUCKET='state', DATA_REPO=data_repo, DATA_DEPLOY_KEY='unused'), \
             mock.patch.object(cloud_job.storage, 'Client', return_value=client):
         # A run that fails part way changes nothing
         with mock.patch.object(populate_database, 'scrape_data', side_effect=RuntimeError('FRED is down')):
@@ -95,35 +83,33 @@ def main():
                 assert str(e) == 'FRED is down'
             else:
                 raise AssertionError('the job hid a failed scrape')
-        assert state.uploads == public.uploads == []
+        assert database.content == before and git('branch') == ''
 
         with mock.patch.object(populate_database, 'scrape_data', fake_scrape):
             cloud_job.main()
-    assert state.uploads == ['nowcast.sqlite'] and state.files['nowcast.sqlite'].content != before
+            assert database.content != before
+            cloud_job.main()  # and again, on top of the first run's files
+    assert git('log', '--format=%an').split('\n')[:2] == ['Nowcast job'] * 2
 
-    gap = public.files['time-series-data/gap.csv']
-    got = [float(row[1]) for row in csv.reader(gap.content.decode().splitlines()) if row]
+    published = git('ls-tree', '-r', '--name-only', 'main').split()
+    # The past quarters too, and downloads under the names the API gives them
+    assert {'gap-all-data.json', 'version.json', 'historical-data/data-series/2021.75.json',
+            'historical-data/data-series/historical_nowcasts_2021Q4.csv'} <= set(published)
+
+    gap = git('show', 'main:time-series-data/gap_data.csv')
+    got = [float(row[1]) for row in csv.reader(gap.splitlines()) if row]
     expected = [float(line) for line in (DATA / 'expected_gap.csv').read_text().split()]
     assert len(got) == len(expected) and all(abs(g - e) <= 1e-9 * abs(e) for g, e in zip(got, expected))
-    assert (gap.content_type, gap.content_disposition, gap.cache_control) == \
-           ('text/csv; charset=utf-8', 'attachment; filename=gap_data.csv', 'no-cache')
 
-    assert public.files['gap-all-data.json'].content_type == 'application/json'
-    assert 'historical-data/data-series/2021.75.json' in public.files  # the past quarters too
     # What SQLite would lose without help: the time zone, and digits in a column that also has "None"
-    assert b'2026-12-30 20:30:13+00:00' in public.files['time-series-data/monthly.text'].content
+    assert '2026-12-30 20:30:13+00:00' in git('show', 'main:time-series-data/monthly.html')
     engine = cloud_job.create_db_engine()
     last_4 = pd.read_sql_table(G.last_4_months_disp_results_table_name, engine)
     monthly = pd.read_sql_table(G.monthly_table_name, engine)
     engine.dispose()
     change = pd.to_numeric(monthly['INDPRO']).pct_change(fill_method=None).iloc[-4] * 100
     assert last_4['INDPROPERC'].iloc[0] == str(change)
-
-    # Publishing the same thing again uploads nothing
-    public.uploads.clear()
-    cloud_job.publish(public, {name: SimpleNamespace(data=blob.content) for name, blob in public.files.items()})
-    assert public.uploads == []
-    print(f'PASS: {len(public.files)} files published')
+    print(f'PASS: {len(published)} files published')
 
 
 if __name__ == '__main__':

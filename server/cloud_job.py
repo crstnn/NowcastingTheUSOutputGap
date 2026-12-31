@@ -1,14 +1,17 @@
 """The Cloud Run job: runs the nowcast on a SQLite file kept in Cloud Storage, then
-publishes what the API in app.py answers as static files for the website to read.
+publishes what the API in app.py answers as static files for the website to read. They
+are pushed to a public GitHub repository, which serves them with GitHub Pages: unlike a
+public bucket, that has no bill for traffic.
 
-    /time-series-data/gap/?type=csv  ->  time-series-data/gap.csv
+    /time-series-data/gap/?type=json  ->  time-series-data/gap.json
+    /time-series-data/gap/?type=csv   ->  time-series-data/gap_data.csv  (the download's name)
 
 Nothing is saved or published unless the whole nowcast succeeds.
 """
-import base64
-import hashlib
 import os
+import subprocess
 import tempfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 DB_FILE = Path(tempfile.gettempdir()) / 'nowcast.sqlite'
@@ -24,39 +27,52 @@ from do_nowcast_c_interface import perform_nowcast
 DATASETS = ['time-series-data/monthly', 'time-series-data/monthly-spread', 'time-series-data/quarterly',
             'time-series-data/gap', 'time-series-data/monthly-indicators-last-4-months',
             'historical-data/available-quarters']
-FORMATS = ['json', 'csv', 'xml', 'text']
+FORMATS = {'json': 'json', 'csv': 'csv', 'xml': 'xml', 'text': 'html'}  # the API's type: file extension
 
 
-def api_responses():
-    """{file name: the API's response} for everything the API serves"""
+def api_files():
+    """{file name: content} for everything the API serves"""
     urls = {'version.json': '/version', 'gap-all-data.json': '/gap-all-data/?type=json'}
     quarters = fetch_data_frame_from_database(GLOBAL_VARS.old_historical_quarters_table_name)['date']
-    for file_type in FORMATS:
+    for file_type, extension in FORMATS.items():
         for dataset in DATASETS:
-            urls[f'{dataset}.{file_type}'] = f'/{dataset}/?type={file_type}'
+            urls[f'{dataset}.{extension}'] = f'/{dataset}/?type={file_type}'
         for quarter in quarters.str.removeprefix(GLOBAL_VARS.gap_historical_table_name_prefix):
-            urls[f'historical-data/data-series/{quarter}.{file_type}'] = \
+            urls[f'historical-data/data-series/{quarter}.{extension}'] = \
                 f'/historical-data/data-series/?type={file_type}&yearquarter={quarter}'
 
     client = app.test_client()
-    responses = {name: client.get(url) for name, url in urls.items()}
-    failed = [name for name, response in responses.items() if response.status_code != 200]
-    if failed:
-        raise RuntimeError(f'the API could not produce {failed}')
-    return responses
+    files = {}
+    for name, url in urls.items():
+        response = client.get(url)
+        if response.status_code != 200:
+            raise RuntimeError(f'the API could not produce {name}')
+        if 'Content-Disposition' in response.headers:  # a download: keep the name it is saved under
+            name = f"{name.rpartition('/')[0]}/{response.headers['Content-Disposition'].partition('filename=')[2]}"
+        files[name] = response.data
+    return files
 
 
-def publish(bucket, responses):
-    """Uploads the files that changed, with the headers the API sends"""
-    published = {blob.name: blob.md5_hash for blob in bucket.list_blobs()}
-    for name, response in responses.items():
-        if published.get(name) == base64.b64encode(hashlib.md5(response.data).digest()).decode():
-            continue
-        blob = bucket.blob(name)
-        blob.cache_control = 'no-cache'  # otherwise public files can be an hour out of date
-        blob.content_disposition = response.headers.get('Content-Disposition')
-        blob.upload_from_string(response.data, content_type=response.headers['Content-Type'])
-        print(f'published {name}')
+def publish(files):
+    """Pushes the files to the data repository"""
+    with tempfile.TemporaryDirectory() as folder:
+        key, repo = Path(folder) / 'key', Path(folder) / 'repo'
+        key.touch(mode=0o600)
+        key.write_text(os.environ['DATA_DEPLOY_KEY'].strip() + '\n', newline='\n')
+        known_hosts = Path(__file__).parent / 'github_known_hosts'
+        env = {**os.environ, 'GIT_SSH_COMMAND': f'ssh -i "{key}" -o IdentitiesOnly=yes -o "UserKnownHostsFile={known_hosts}"'}
+
+        def git(*args):
+            subprocess.run(['git', *args], check=True, env=env)
+
+        git('clone', '--depth=1', os.environ['DATA_REPO'], str(repo))
+        for name, content in files.items():
+            (repo / name).parent.mkdir(parents=True, exist_ok=True)
+            (repo / name).write_bytes(content)
+        git('-C', str(repo), 'add', '--all')
+        git('-C', str(repo), '-c', 'user.name=Nowcast job', '-c', 'user.email=nowcast@outputgapnow.com',
+            'commit', '--quiet', '--allow-empty', '-m', f'Nowcast {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC')
+        git('-C', str(repo), 'push', 'origin', 'HEAD')
 
 
 def main():
@@ -69,11 +85,12 @@ def main():
     engine = create_db_engine()
     perform_nowcast(engine)
     engine.dispose()
-    responses = api_responses()
+    files = api_files()
 
     # Refused if another run has saved since the download, so neither run's results are lost
     database.upload_from_filename(DB_FILE, if_generation_match=database.generation)
-    publish(client.bucket(os.environ['PUBLIC_BUCKET']), responses)
+    publish(files)
+    print(f'published {len(files)} files')
 
 
 if __name__ == '__main__':

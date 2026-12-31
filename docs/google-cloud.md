@@ -1,25 +1,33 @@
 # The nowcast on Google Cloud
 
 The nowcast runs as a Cloud Run job. There is no web server and no Postgres: the
-database is a SQLite file, and the website's data are static files.
+database is a SQLite file, and the website's data are static files on GitHub Pages.
 
 ```
 Cloud Scheduler --> Cloud Run job "nowcast" (server/cloud_job.py)
                       1. copies nowcast.sqlite from the private bucket
                       2. scrapes the data and runs the model
-                      3. saves nowcast.sqlite and publishes the files --> public bucket --> website
+                      3. saves nowcast.sqlite and pushes the files --> output-gap-data repository
+                                                                       --> GitHub Pages --> website
 ```
 
 If a run fails before step 3, nothing is saved or published and the last nowcast stays up.
 
-The files are the answers the API in `app.py` gives. To get a file's address from the
-old API address, replace `/?type=` with a dot:
+Nothing on Google Cloud is public. A public bucket would be simpler, but Google charges for
+every download and can't cap that, so an attack could run up a large bill. GitHub Pages
+doesn't charge for traffic. New files take a minute or two to publish, and browsers can keep
+the old ones for 10 minutes.
 
-| API | File in `https://storage.googleapis.com/<project-id>-nowcast-public/` |
+The files are the answers the API in `app.py` gives, in every format it has:
+
+| API | File in `https://crstnn.github.io/output-gap-data/` |
 |---|---|
 | `/gap-all-data/?type=json` | `gap-all-data.json` |
-| `/time-series-data/gap/?type=csv` | `time-series-data/gap.csv` |
-| `/historical-data/data-series/?type=csv&yearquarter=2026.75` | `historical-data/data-series/2026.75.csv` |
+| `/time-series-data/gap/?type=json` (or `xml`) | `time-series-data/gap.json` (or `.xml`) |
+| `/time-series-data/gap/?type=text` | `time-series-data/gap.html` |
+| `/time-series-data/gap/?type=csv` | `time-series-data/gap_data.csv`, the name it downloads as |
+| `/historical-data/data-series/?type=json&yearquarter=2026.75` | `historical-data/data-series/2026.75.json` |
+| `/historical-data/data-series/?type=csv&yearquarter=2026.75` | `historical-data/data-series/historical_nowcasts_2026Q4.csv` |
 | `/version` | `version.json` |
 
 **The website still reads from Heroku.** Heroku keeps running its last version until the
@@ -31,8 +39,13 @@ cutover below, and new server releases go to Google Cloud only.
 2. In Cloud Shell, clone this repository and run
    `PROJECT_ID=<project-id> GITHUB_REPO=crstnn/NowcastingTheUSOutputGap bash infra/gcp-setup.sh`.
    It asks for the FRED key and can be run again safely.
-3. Add the five values it prints as GitHub Actions variables.
-4. Copy the database on your own computer, from the repository folder. This only reads from Heroku:
+3. Add the five values it prints as GitHub Actions variables in this repository.
+4. Create a public repository `output-gap-data` holding what is in `infra/output-gap-data/`
+   (including `.github`). In its settings:
+   - **Pages > Source**: GitHub Actions.
+   - **Deploy keys > Add deploy key**: the key the script printed, with **Allow write access** ticked.
+     It can only push to that repository and isn't tied to anyone's account.
+5. Copy the database on your own computer, from the repository folder. This only reads from Heroku:
 
    ```powershell
    pip install -r server/requirements.txt
@@ -42,13 +55,13 @@ cutover below, and new server releases go to Google Cloud only.
    ```
 
    Then upload `nowcast.sqlite` to the bucket `<project-id>-nowcast-state` in the Google Cloud console.
-5. **Actions > Deploy server (Google Cloud) > Run workflow**, with the latest `server-v` version.
-6. Run it once: Cloud Run > Jobs > nowcast > Execute. After that it follows the timetable.
+6. **Actions > Deploy server (Google Cloud) > Run workflow**, with the latest `server-v` version.
+7. Run it once: Cloud Run > Jobs > nowcast > Execute. After that it follows the timetable.
 
 ## Cutover
 
-1. Compare `time-series-data/gap.csv`, `monthly.csv`, `monthly-spread.csv` and `quarterly.csv` with
-   Heroku's, after both have run. Look at `UMCSENT` in `monthly.csv` in particular: if
+1. Compare the CSV files in `time-series-data/` with Heroku's, after both have run. Look at
+   `UMCSENT` in `monthly_data.csv` in particular: if
    TradingEconomics turns Google's servers away, the job carries on without the latest
    consumer sentiment and doesn't say so.
 2. Point the website's links (`web/script.js` and `web/index.html`) at the files, and merge.
@@ -62,5 +75,7 @@ cutover below, and new server releases go to Google Cloud only.
   (Cloud Storage > the bucket > Show deleted data).
 - **Timetable:** Cloud Scheduler. **Roll back:** run the deploy workflow with an older version.
 - **Look at the data:** download `nowcast.sqlite` and open it in DataGrip or any SQLite tool.
+- **Stop the job publishing:** delete its deploy key in the `output-gap-data` settings. For a new one,
+  delete the `data-deploy-key` secret, run the setup script again and add the key it prints.
 - **Costs:** expected to stay in the free tier. The setup script adds a Cloud Run spend cap and an
-  email alert; storage and downloads are covered by the alert only.
+  email alert.

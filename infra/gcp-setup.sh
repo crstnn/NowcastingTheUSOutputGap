@@ -53,26 +53,30 @@ if ! gcloud secrets describe fred-api-key >/dev/null 2>&1; then
   read -r -s -p "FRED API key: " FRED_KEY; echo
   printf '%s' "$FRED_KEY" | gcloud secrets create fred-api-key --data-file=- --replication-policy=automatic
 fi
-gcloud secrets add-iam-policy-binding fred-api-key --member="serviceAccount:${RUNTIME_SA}" \
-  --role=roles/secretmanager.secretAccessor >/dev/null
 
-# The database (private) and the files the website reads (public)
+# The key that lets the job push to the data repository, and to nothing else. Its private
+# half is only ever stored here; the public half is printed at the end.
+KEY_DIR="$(mktemp -d)"
+if ! gcloud secrets describe data-deploy-key >/dev/null 2>&1; then
+  ssh-keygen -q -t ed25519 -N '' -C 'nowcast job' -f "$KEY_DIR/new"
+  gcloud secrets create data-deploy-key --data-file="$KEY_DIR/new" --replication-policy=automatic
+fi
+(umask 077; gcloud secrets versions access latest --secret=data-deploy-key > "$KEY_DIR/key")
+DATA_PUBLIC_KEY="$(ssh-keygen -y -f "$KEY_DIR/key")"
+rm -rf "$KEY_DIR"
+
+for secret in fred-api-key data-deploy-key; do
+  gcloud secrets add-iam-policy-binding "$secret" --member="serviceAccount:${RUNTIME_SA}" \
+    --role=roles/secretmanager.secretAccessor >/dev/null
+done
+
+# The database. Nothing in this project is public: the website's files are on GitHub Pages
 STATE_BUCKET="gs://${PROJECT_ID}-nowcast-state"
-PUBLIC_BUCKET="gs://${PROJECT_ID}-nowcast-public"
 gcloud storage buckets describe "$STATE_BUCKET" >/dev/null 2>&1 || \
   gcloud storage buckets create "$STATE_BUCKET" --location="$REGION" \
     --uniform-bucket-level-access --public-access-prevention
-gcloud storage buckets describe "$PUBLIC_BUCKET" >/dev/null 2>&1 || \
-  gcloud storage buckets create "$PUBLIC_BUCKET" --location="$REGION" --uniform-bucket-level-access
-for bucket in "$STATE_BUCKET" "$PUBLIC_BUCKET"; do
-  gcloud storage buckets add-iam-policy-binding "$bucket" \
-    --member="serviceAccount:${RUNTIME_SA}" --role=roles/storage.objectUser >/dev/null
-done
-gcloud storage buckets add-iam-policy-binding "$PUBLIC_BUCKET" \
-  --member=allUsers --role=roles/storage.objectViewer >/dev/null
-# Any website may read the files, as with the API
-echo '[{"origin": ["*"], "method": ["GET"], "responseHeader": ["Content-Type"], "maxAgeSeconds": 3600}]' > /tmp/nowcast-cors.json
-gcloud storage buckets update "$PUBLIC_BUCKET" --cors-file=/tmp/nowcast-cors.json
+gcloud storage buckets add-iam-policy-binding "$STATE_BUCKET" \
+  --member="serviceAccount:${RUNTIME_SA}" --role=roles/storage.objectUser >/dev/null
 
 # The timetable (UTC): 13:00, 14:00, 14:30, 15:30, 19:30, 20:30 and 23:30.
 # Two entries, as three are free per billing account.
@@ -152,8 +156,12 @@ Done. Set these GitHub repository variables (Settings > Secrets and variables > 
   GCP_WIF_PROVIDER = projects/${PROJECT_NUMBER}/locations/global/workloadIdentityPools/github/providers/github-nowcast
   GCP_DEPLOY_SA    = ${DEPLOY_SA}
   GCP_RUNTIME_SA   = ${RUNTIME_SA}
-Then follow docs/google-cloud.md. The website's files will be at
-  https://storage.googleapis.com/${PROJECT_ID}-nowcast-public/ Check both budgets under Billing > Budgets & alerts.
+
+Add this deploy key to the output-gap-data repository, with "Allow write access" ticked
+(Settings > Deploy keys). It is the public half, so it isn't secret:
+  ${DATA_PUBLIC_KEY}
+
+Then follow docs/google-cloud.md. Check both budgets under Billing > Budgets & alerts.
 EOF
 if [[ "$BUDGETS_DONE" != true ]]; then
   cat >&2 <<EOF

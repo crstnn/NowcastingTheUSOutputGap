@@ -58,6 +58,6 @@ jobs:
         run: |
           gcloud run jobs deploy nowcast --project="$PROJECT" --region="$REGION" --image="$IMAGE" \
             --service-account="$RUNTIME_SA" --cpu=1 --memory=1Gi --max-retries=0 --task-timeout=30m \
-            --set-env-vars="STATE_BUCKET=$PROJECT-nowcast-state,PUBLIC_BUCKET=$PROJECT-nowcast-public" \
-            --set-secrets=FRED_API_KEY=fred-api-key:latest
+            --set-env-vars="STATE_BUCKET=$PROJECT-nowcast-state,DATA_REPO=git@github.com:$GITHUB_REPOSITORY_OWNER/output-gap-data.git" \
+            --set-secrets=FRED_API_KEY=fred-api-key:latest,DATA_DEPLOY_KEY=data-deploy-key:latest
           echo "Deployed server $VERSION" >> "$GITHUB_STEP_SUMMARY"
