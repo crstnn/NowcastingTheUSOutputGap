@@ -1,16 +1,10 @@
 name: Deploy server (Heroku)
 
-# Called by release.yml after CI passes on the release commit.
-# Run by hand to redeploy or roll back: Actions > Deploy server (Heroku) > Run workflow.
+# Only by hand, until the website moves to Google Cloud (docs/google-cloud.md): releases
+# no longer deploy here. To redeploy or roll back: Actions > Deploy server (Heroku) > Run workflow.
 # The work is done by scripts/deploy.py, the same script you can run on your own computer.
 # Needs the repository secret HEROKU_API_KEY (see RELEASING.md).
 on:
-  workflow_call:
-    inputs:
-      version:
-        description: Server version to deploy (tag server-v<version>)
-        type: string
-        required: true
   workflow_dispatch:
     inputs:
       version:

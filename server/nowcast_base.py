@@ -31,7 +31,8 @@ def update_last_4_months_results(engine, Mdf, MSdf, table_name=GLOBAL_VARS.last_
     last_4_months_disp_results_df["SP500PERC"] = (
             pd.to_numeric(Mdf["SP500"].iloc[-5:]).pct_change(fill_method=None).iloc[-4:] * 100)
 
-    last_4_months_disp_results_df = last_4_months_disp_results_df.replace(np.NaN, "None")
+    # All text: SQLite would round the numbers in a column that also holds "None"
+    last_4_months_disp_results_df = last_4_months_disp_results_df.replace(np.NaN, "None").astype(str)
 
     last_4_months_disp_results_df.to_sql(table_name, con=engine, if_exists='replace')
 

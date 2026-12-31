@@ -302,6 +302,7 @@ def write_recession_to_database(tableName, engine):
 
 
 def scrape_data(engine):
+    """Returns whether TradingEconomics had the latest consumer sentiment"""
     if not GLOBAL_VARS.FRED_API_KEY:
         raise RuntimeError('FRED_API_KEY is not set: on Heroku run `heroku config:set FRED_API_KEY=...`, '
                            'locally put it in a .env file')
@@ -336,8 +337,8 @@ def scrape_data(engine):
     FRED_monthly_spread_observations = list(map(FRED_req_to_obs_dict, FRED_monthly_spread_data))
     FRED_quarterly_data_observations = list(map(FRED_req_to_obs_dict, FRED_quarterly_data))
 
-    get_consumer_sentiment_by_year_month = process_consumer_sentiment(UMCSENT_req,
-                                                                      get_latest_consumer_sentiment_values())
+    latest_consumer_sentiment = get_latest_consumer_sentiment_values()
+    get_consumer_sentiment_by_year_month = process_consumer_sentiment(UMCSENT_req, latest_consumer_sentiment)
     get_s_and_p_500_by_str_date = process_S_AND_P_500()
     year_month_t = GLOBAL_VARS.OBSERVATION_START[:7]
 
@@ -407,6 +408,7 @@ def scrape_data(engine):
     nowcast_base.update_singleton_update_time(engine, DATE_TODAY, GLOBAL_VARS.latest_data_update_singleton_table_name)
 
     print("population of input data to database was successful")
+    return any(value is not None for value in latest_consumer_sentiment.values())
 
 
 if __name__ == "__main__":

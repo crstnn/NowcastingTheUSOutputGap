@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Release each half of the repository that changed since its own last tag:
-#   server/ -> tag server-v<version>, deployed to Heroku
+#   server/ -> tag server-v<version>, deployed to Google Cloud
 #   web/    -> tag web-v<version>, deployed to GitHub Pages
 # For each, tag the merged commit and publish a GitHub release with the notes. Tags
 # only: nothing is committed to main. Run by .github/workflows/release.yml on every

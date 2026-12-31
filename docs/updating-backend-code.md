@@ -37,11 +37,13 @@ This happens by itself after the merge:
 
 1. A version tag (e.g. `server-v1.0.10`) and a GitHub release listing the changes are created.
 2. The checks run again on the tagged code.
-3. The code goes to Heroku, which compiles the model and checks it once more. If anything fails, the site stays on the previous version.
-4. The version that's live is at https://nowcasting-the-us-output-gap.herokuapp.com/version
+3. The code goes to Google Cloud, where the model is compiled and checked once more. If anything fails, the previous version stays.
+
+   The website still reads from Heroku until the [cutover](google-cloud.md#cutover), and Heroku isn't updated by a merge. To update it too, deploy by hand as below.
+4. The version live on Heroku is at https://nowcasting-the-us-output-gap.herokuapp.com/version
 5. The nowcast keeps running at its usual scheduled times.
 
-To redeploy or roll back to a released version such as `1.0.9`:
+To deploy or roll back Heroku to a released version such as `1.0.9`:
 
 - from your computer: `python scripts/deploy.py 1.0.9` (needs `heroku login`)
 - or on GitHub: Actions, then "Deploy server (Heroku)", then "Run workflow"

@@ -5,7 +5,7 @@ name: Release
 #    conventional commits that touched them, tags the merged commit (server-v<version>,
 #    web-v<version>) and publishes GitHub releases. Nothing is pushed to main.
 # 2. check: runs CI (ci.yml) on that commit.
-# 3. deploy: the server to Heroku, then the website to GitHub Pages; only what was released.
+# 3. deploy: the server to Google Cloud, then the website to GitHub Pages; only what was released.
 on:
   push:
     branches: [main]
@@ -51,14 +51,17 @@ jobs:
 
   deploy-server:
     needs: [release, check]
-    if: needs.release.outputs.server != ''
-    uses: ./.github/workflows/deploy-server.yml
+    # Skipped until infra/gcp-setup.sh has been run and the variables are set
+    if: needs.release.outputs.server != '' && vars.GCP_PROJECT_ID != ''
+    uses: ./.github/workflows/deploy-cloud-run.yml
     with:
       version: ${{ needs.release.outputs.server }}
-    secrets: inherit
+    permissions:
+      contents: read
+      id-token: write
 
   deploy-web:
-    # After the server, so a release of both never serves a new site against an old API
+    # After the server, so a release of both never serves a new site against old data files
     needs: [release, check, deploy-server]
     if: >-
       ${{ !cancelled() && needs.release.outputs.web != '' && needs.check.result == 'success'

@@ -29,6 +29,18 @@ jobs:
           python-version-file: server/.python-version
       - run: python -m py_compile server/*.py scripts/*.py
 
+  cloud-job:
+    name: Cloud Run job works offline
+    # Builds the image as the deploy does, then runs the job in it on test data
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - run: docker build -t nowcast server
+      - run: docker run --rm --network none nowcast python test_cloud_job.py
+
   model:
     name: Model C matches MATLAB on Heroku-24
     # Builds the generated C in Heroku's own build image, as server/bin/post_compile

@@ -11,3 +11,4 @@ pandas==2.1.*
 numpy==1.26.*
 dicttoxml==1.7.*
 python-dotenv==1.2.*
+google-cloud-storage==3.18.*
