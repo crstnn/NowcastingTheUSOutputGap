@@ -57,6 +57,7 @@ def fake_scrape(engine):
         .to_sql(G.recessions_table_name, engine, if_exists='replace', index_label='index')
     nowcast_base.update_singleton_update_time(engine, pd.Timestamp('2026-12-30 20:30:13', tz='UTC'),
                                               G.latest_data_update_singleton_table_name)
+    return True
 
 
 def main():
@@ -88,8 +89,16 @@ def main():
         with mock.patch.object(populate_database, 'scrape_data', fake_scrape):
             cloud_job.main()
             assert database.content != before
-            cloud_job.main()  # and again, on top of the first run's files
-    assert git('log', '--format=%an').split('\n')[:2] == ['Nowcast job'] * 2
+
+        # Without the latest consumer sentiment it still publishes, on top of the first run, but reports a failure
+        with mock.patch.object(populate_database, 'scrape_data', lambda engine: fake_scrape(engine) and False):
+            try:
+                cloud_job.main()
+            except SystemExit as e:
+                assert 'TradingEconomics' in str(e)
+            else:
+                raise AssertionError('the job hid the missing consumer sentiment')
+    assert git('log', '--format=%an').splitlines() == ['Nowcast job'] * 2
 
     published = git('ls-tree', '-r', '--name-only', 'main').split()
     # The past quarters too, and downloads under the names the API gives them

@@ -49,7 +49,7 @@ def create_Empty_EMX_array():
 
 
 def perform_nowcast(engine):
-    populate_database.scrape_data(engine)
+    found_latest_sentiment = populate_database.scrape_data(engine)
 
     curr_utc_time_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 
@@ -125,6 +125,7 @@ def perform_nowcast(engine):
     ######################################################################################
 
     print("nowcast update successful")
+    return found_latest_sentiment
 
 
 if __name__ == "__main__":

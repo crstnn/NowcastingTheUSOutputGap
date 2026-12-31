@@ -38,7 +38,8 @@ cutover below, and new server releases go to Google Cloud only.
 1. Create a Google Cloud project and link a billing account.
 2. In Cloud Shell, clone this repository and run
    `PROJECT_ID=<project-id> GITHUB_REPO=crstnn/NowcastingTheUSOutputGap bash infra/gcp-setup.sh`.
-   It asks for the FRED key and can be run again safely.
+   It asks for the FRED key and for the email addresses to tell when the nowcast stops working
+   (they aren't stored in this repository). It can be run again safely.
 3. Add the five values it prints as GitHub Actions variables in this repository.
 4. Create a public repository `output-gap-data` holding what is in `infra/output-gap-data/`
    (including `.github`). In its settings:
@@ -62,15 +63,17 @@ cutover below, and new server releases go to Google Cloud only.
 
 1. Compare the CSV files in `time-series-data/` with Heroku's, after both have run. Look at
    `UMCSENT` in `monthly_data.csv` in particular: if
-   TradingEconomics turns Google's servers away, the job carries on without the latest
-   consumer sentiment and doesn't say so.
+   TradingEconomics turns Google's servers away, the job still publishes, but without the latest
+   consumer sentiment, and shows as failed.
 2. Point the website's links (`web/script.js` and `web/index.html`) at the files, and merge.
 3. Once the site is right, take a last Postgres backup and close the Heroku app. The past
    nowcasts can't be recreated.
 
 ## Day to day
 
-- **Run now:** Cloud Run > Jobs > nowcast > Execute. **Logs:** the same page. Nobody is told when a run fails.
+- **Run now:** Cloud Run > Jobs > nowcast > Execute. **Logs:** the same page.
+- **Emails:** Google emails the people entered during setup when no run has fully succeeded for 20 hours.
+  A single failed run is normal, as the next one catches up. Change who gets them in Monitoring > Alerting.
 - **Undo a bad run:** the private bucket keeps replaced copies of `nowcast.sqlite` for 7 days
   (Cloud Storage > the bucket > Show deleted data).
 - **Timetable:** Cloud Scheduler. **Roll back:** run the deploy workflow with an older version.

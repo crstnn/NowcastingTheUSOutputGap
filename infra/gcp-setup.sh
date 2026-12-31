@@ -18,7 +18,7 @@ PROJECT_NUMBER="$(gcloud projects describe "$PROJECT_ID" --format='value(project
 
 gcloud services enable run.googleapis.com artifactregistry.googleapis.com \
   iamcredentials.googleapis.com secretmanager.googleapis.com sts.googleapis.com storage.googleapis.com \
-  cloudscheduler.googleapis.com billingbudgets.googleapis.com
+  cloudscheduler.googleapis.com monitoring.googleapis.com billingbudgets.googleapis.com
 
 # Container images
 gcloud artifacts repositories describe nowcast --location="$REGION" >/dev/null 2>&1 || \
@@ -93,6 +93,40 @@ schedule() {  # name, cron times
 }
 schedule nowcast-on-the-hour "0 13,14 * * *"
 schedule nowcast-at-half-past "30 14,15,19,20,23 * * *"
+
+# An email when no nowcast has succeeded for 20 hours. The longest gap in the timetable is
+# 13.5 hours, so this means several failed runs in a row; a single one doesn't matter.
+if [[ -z "$(gcloud monitoring policies list --filter='displayName="Nowcast has stopped"' --format='value(name)')" ]]; then
+  read -r -p "Email addresses to tell when the nowcast stops working (spaces between): " -a ALERT_EMAILS
+  [[ ${#ALERT_EMAILS[@]} -gt 0 ]] || { echo "Enter at least one address." >&2; exit 1; }
+  CHANNELS=()
+  for email in "${ALERT_EMAILS[@]}"; do
+    CHANNELS+=("$(gcloud beta monitoring channels create --type=email --display-name="Nowcast alerts: $email" \
+      --channel-labels="email_address=$email" --format='value(name)')")
+  done
+  cat > /tmp/nowcast-alert.json <<'EOF'
+{
+  "displayName": "Nowcast has stopped",
+  "documentation": {
+    "content": "No nowcast has fully succeeded for 20 hours, so outputgapnow.com may be out of date or missing the latest consumer sentiment. See Cloud Run > Jobs > nowcast > Logs, and docs/google-cloud.md in the repository."
+  },
+  "combiner": "OR",
+  "conditions": [{
+    "displayName": "No successful run in 20 hours",
+    "conditionThreshold": {
+      "filter": "resource.type = \"cloud_run_job\" AND resource.labels.job_name = \"nowcast\" AND metric.type = \"run.googleapis.com/job/completed_execution_count\" AND metric.labels.result = \"succeeded\"",
+      "aggregations": [{"alignmentPeriod": "72000s", "perSeriesAligner": "ALIGN_SUM", "crossSeriesReducer": "REDUCE_SUM"}],
+      "comparison": "COMPARISON_LT",
+      "thresholdValue": 1,
+      "duration": "60s",
+      "evaluationMissingData": "EVALUATION_MISSING_DATA_ACTIVE"
+    }
+  }]
+}
+EOF
+  gcloud monitoring policies create --policy-from-file=/tmp/nowcast-alert.json \
+    --notification-channels="$(IFS=,; echo "${CHANNELS[*]}")" >/dev/null
+fi
 
 # Workload Identity Federation: only this GitHub repository may deploy
 gcloud iam workload-identity-pools describe github --location=global >/dev/null 2>&1 || \

@@ -10,6 +10,7 @@ Nothing is saved or published unless the whole nowcast succeeds.
 """
 import os
 import subprocess
+import sys
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -83,7 +84,7 @@ def main():
     database.download_to_filename(DB_FILE)
 
     engine = create_db_engine()
-    perform_nowcast(engine)
+    found_latest_sentiment = perform_nowcast(engine)
     engine.dispose()
     files = api_files()
 
@@ -91,6 +92,8 @@ def main():
     database.upload_from_filename(DB_FILE, if_generation_match=database.generation)
     publish(files)
     print(f'published {len(files)} files')
+    if not found_latest_sentiment:  # a failed run, so that the alert notices if it keeps happening
+        sys.exit('Published, but without the latest consumer sentiment: TradingEconomics gave nothing')
 
 
 if __name__ == '__main__':
